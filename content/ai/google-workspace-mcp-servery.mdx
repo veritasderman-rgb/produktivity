@@ -1,0 +1,33 @@
+---
+title: "Google otevřel Workspace AI agentům: oficiální MCP servery pro Gmail, Disk i Kalendář"
+excerpt: "Google 24. listopadu 2026 uvedl do ostrého provozu vlastní MCP servery pro osm aplikací Workspace. Claude nebo jiný asistent se tak k poště, souborům a kalendáři dostane oficiální cestou, kterou správce vidí a řídí."
+date: "2026-11-30"
+source: "https://workspaceupdates.googleblog.com/2026/11/mcp-servers-cli-standardized-usage-tiers-now-available.html"
+sourceName: "Google Workspace Updates"
+minutes: 4
+---
+
+**Co se stalo:** Google 24. listopadu 2026 oznámil, že jeho **MCP servery pro Workspace** jsou obecně dostupné. MCP (Model Context Protocol) je otevřený standard, přes který AI asistenti přistupují k datům v jiných službách. Servery provozuje přímo Google a pokrývají **Gmail, Disk, Dokumenty, Tabulky, Prezentace, Kalendář, Chat a Úkoly**, Keep má přibýt později. Spolu s nimi vyšel i nástroj pro příkazovou řádku Workspace CLI. Google zároveň stanovil, že AI agenti mají k datům Workspace přistupovat právě přes MCP servery nebo CLI, a ne přímým voláním starších rozhraní. Technicky to začne vynucovat od 1. února 2027. Zavádění do domén má podle oznámení trvat do dvou týdnů.
+
+**Co to znamená pro vás:** Dosud jste se spoléhali na konektor, který dodal výrobce asistenta, nebo na neoficiální řešení třetích stran. Teď existuje cesta, za kterou ručí Google a kterou dokumentace popisuje i pro Claude (web a Claude Desktop) nebo libovolného klienta s podporou vzdálených MCP serverů. V praxi:
+
+- **Ranní přehled z vlastních dat.** „Projdi dnešní kalendář a nepřečtené e-maily od klientů a navrhni, čemu se věnovat jako prvnímu."
+- **Koncept místo odeslání.** „Připrav odpověď na poptávku od firmy XY jako koncept v Gmailu." Vytvoření konceptu patří mezi běžné akce a e-mail odesíláte sami.
+- **Úkoly ze schůzky.** Asistent přečte zápis v Dokumentech a položky založí v Úkolech Google.
+
+Pro správce je podstatnější druhá půlka oznámení. Agent se musí při přihlášení označit jako agent, na jeho akce se automaticky vztahují stávající pravidla DLP a jeho kroky se zapisují do auditního logu. Správce navíc může určit, u kterých citlivých akcí musí uživatel výslovně potvrdit, že je chce provést. Zásada „AI navrhuje, člověk schvaluje" se tak dá nastavit centrálně a nezáleží jen na ukázněnosti jednotlivců.
+
+**Jak začít:**
+
+1. Ve firmě se nejdřív domluvte se správcem Workspace. Přístup externích AI nástrojů, MCP serverů a CLI řídí v Admin konzoli pod Security → API Controls.
+2. Podle [návodu Google](https://developers.google.com/workspace/guides/configure-mcp-servers) založte projekt v Google Cloud a v něm OAuth klienta s volbou „Use this client for an AI-powered agent". Pro jednotlivce na to má konzole zkrácený průvodce.
+3. V asistentovi přidejte server jako vlastní konektor, například pro Gmail adresu `https://gmailmcp.googleapis.com/mcp/v1`, a vložte ID a tajný klíč klienta. V Claude to vyžaduje placený plán.
+4. Přihlaste se účtem Google a schvalte jen rozsahy, které opravdu potřebujete. Začněte čtením kalendáře, ne zápisem do pošty.
+
+**Na co si dát pozor:**
+
+- **Není to funkce na jedno kliknutí.** Nastavení přes Google Cloud je krok pro technicky zdatnější uživatele nebo pro IT. Běžný uživatel počká, až to správce připraví pro celou firmu.
+- **Servery umí i zapisovat.** Rozsahy pokrývají zápis do pošty, souborů, kalendáře i úkolů. Citlivé akce, jako je odeslání e-mailu, změna sdílené události nebo přesun souboru do koše, si mohou vyžádat potvrzení. Nechte ho zapnuté.
+- **Pošta je vstup pro cizí text.** E-mail od neznámého odesílatele může obsahovat pokyny psané pro AI. Asistenta, který čte schránku, nenechávejte bez dozoru odesílat ani mazat.
+- **Vlastní skripty a integrace.** Pokud vaše firma provozuje agenta, který volá rozhraní Workspace přímo, má čas na přechod do 1. února 2027. Od 1. dubna 2027 se navíc na vyšší úrovni využití (Scaled) začne spotřeba účtovat, viz [přehled úrovní](https://developers.google.com/workspace/guides/quota-pricing). Základní úroveň (Standard) zůstává bez poplatku, má ale denní strop požadavků.
+- **Data klientů.** Nové podmínky pro AI nástroje zakazují dlouhodobé ukládání dat získaných z Workspace. Než agentovi otevřete firemní poštu, proberte to s tím, kdo má u vás na starosti GDPR.
