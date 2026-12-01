@@ -1,0 +1,33 @@
+---
+title: "Google opens Workspace to AI agents: official MCP servers for Gmail, Drive and Calendar"
+excerpt: "On 24 November 2026 Google made its own MCP servers for eight Workspace apps generally available. Claude or another assistant can now reach mail, files and calendar through an official path that admins can see and control."
+date: "2026-11-30"
+source: "https://workspaceupdates.googleblog.com/2026/11/mcp-servers-cli-standardized-usage-tiers-now-available.html"
+sourceName: "Google Workspace Updates"
+minutes: 4
+---
+
+**What happened:** On 24 November 2026 Google announced that its **MCP servers for Workspace** are generally available. MCP (Model Context Protocol) is an open standard through which AI assistants access data in other services. Google hosts the servers itself, and they cover **Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat and Tasks**, with Keep to come later. A command-line tool, the Workspace CLI, shipped alongside them. Google also set a rule that AI agents should reach Workspace data through the MCP servers or the CLI and not by calling the older interfaces directly. Technical enforcement starts on 1 February 2027. According to the announcement, the rollout to domains takes up to two weeks.
+
+**What it means for you:** Until now you relied on a connector supplied by the assistant's maker or on unofficial third-party solutions. Now there is a path that Google stands behind, and its documentation covers Claude (web and Claude Desktop) as well as any client that supports remote MCP servers. In practice:
+
+- **A morning overview from your own data.** "Go through today's calendar and unread emails from clients and suggest what to deal with first."
+- **A draft, not a send.** "Prepare a reply to the enquiry from company XY as a Gmail draft." Creating a draft is a routine action, and you send the email yourself.
+- **Tasks from a meeting.** The assistant reads the minutes in Docs and creates the items in Google Tasks.
+
+For admins, the second half of the announcement matters more. An agent has to identify itself as an agent when signing in, existing DLP rules apply to its actions automatically, and its steps are written to the audit log. An admin can also define which sensitive actions the user must explicitly confirm. The rule "AI proposes, you approve" can therefore be set centrally and doesn't depend only on each person's discipline.
+
+**How to get started:**
+
+1. At work, talk to your Workspace admin first. Access for external AI tools, MCP servers and the CLI is managed in the Admin console under Security → API Controls.
+2. Following [Google's guide](https://developers.google.com/workspace/guides/configure-mcp-servers), create a Google Cloud project and in it an OAuth client with the option "Use this client for an AI-powered agent". For individuals, the console has a shortened walkthrough.
+3. In your assistant, add the server as a custom connector, for example `https://gmailmcp.googleapis.com/mcp/v1` for Gmail, and enter the client ID and secret. In Claude this requires a paid plan.
+4. Sign in with your Google account and approve only the scopes you need. Start with reading the calendar, not writing to mail.
+
+**What to watch out for:**
+
+- **It isn't a one-click feature.** Setup through Google Cloud is a step for more technical users or for IT. Most people will wait until the admin prepares it for the whole company.
+- **The servers can write, too.** The scopes cover writing to mail, files, calendar and tasks. Sensitive actions such as sending an email, changing a shared event or moving a file to the trash can require confirmation. Leave it on.
+- **Mail is an entry point for other people's text.** An email from an unknown sender may contain instructions written for an AI. Don't let an assistant that reads your inbox send or delete things unattended.
+- **Your own scripts and integrations.** If your company runs an agent that calls Workspace interfaces directly, it has until 1 February 2027 to move. From 1 April 2027, usage on the higher tier (Scaled) will also be billed, see the [tiers overview](https://developers.google.com/workspace/guides/quota-pricing). The basic tier (Standard) stays free of charge but has a daily request cap.
+- **Client data.** The new terms for AI tools prohibit long-term storage of data obtained from Workspace. Before you open company mail to an agent, discuss it with whoever is responsible for GDPR at your company.
