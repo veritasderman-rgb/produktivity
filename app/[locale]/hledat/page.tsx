@@ -4,6 +4,7 @@ import { getAllChapters } from "@/lib/chapters";
 import { getAllNews } from "@/lib/news";
 import { getAllAgentMetas } from "@/lib/agents";
 import { getAllInterviews, interviewTitle } from "@/lib/interviews";
+import { getPromptArticles } from "@/lib/prompts";
 import { SearchAll, type SearchDoc } from "@/components/SearchAll";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { ogImage } from "@/lib/og";
@@ -11,17 +12,25 @@ import { ogImage } from "@/lib/og";
 const T = {
   cs: {
     title: "Hledat",
-    description: "Fulltextové hledání napříč příručkou, tipy a AI novinkami.",
+    description: "Fulltextové hledání napříč příručkou, tipy, prompty a AI novinkami.",
+    promptTitle: (title: string) => `Prompty: ${title}`,
     heading: "Hledat",
     count: (n: number) => `${n} položek obsahu`,
   },
   en: {
     title: "Search",
-    description: "Full-text search across the handbook, the tips and the AI updates.",
+    description: "Full-text search across the handbook, the tips, the prompts and the AI updates.",
+    promptTitle: (title: string) => `Prompts: ${title}`,
     heading: "Search",
     count: (n: number) => `${n} pieces of content`,
   },
 };
+
+/** Popisky promptů jednoho článku spojené do perexu (bez opakování, s rozumnou délkou). */
+function promptExcerpt(labels: string[]): string {
+  const joined = Array.from(new Set(labels)).join(" · ");
+  return joined.length > 260 ? `${joined.slice(0, 259).trimEnd()}…` : joined;
+}
 
 export async function generateMetadata({
   params,
@@ -36,6 +45,9 @@ export async function generateMetadata({
   return {
     title: t.title,
     description: t.description,
+    // Výsledky hledání do indexu nepatří (tenký, duplicitní obsah) — odkazy
+    // z nich ale vyhledávač sledovat smí.
+    robots: { index: false, follow: true },
     alternates: {
       canonical: locale === "en" ? enUrl : csUrl,
       languages: { cs: csUrl, en: enUrl, "x-default": csUrl },
@@ -90,6 +102,14 @@ export default async function SearchPage({
       slug: a.slug,
       title: a.title,
       excerpt: a.excerpt,
+    })),
+    // Prompty po článcích, ne po jednom: 1 600 záznamů by stránku zbytečně
+    // nafouklo. Popisky jednotlivých promptů slouží jako prohledávaný perex.
+    ...getPromptArticles(locale).map((a) => ({
+      type: "prompt" as const,
+      slug: a.slug,
+      title: t.promptTitle(a.title),
+      excerpt: promptExcerpt(a.prompts.map((p) => p.label)),
     })),
   ];
 

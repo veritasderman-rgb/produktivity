@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { localePath } from "@/lib/i18n";
+import { prepareField, searchIndex } from "@/lib/search";
 
 export type SearchDoc = {
-  type: "tip" | "kapitola" | "ai" | "rozhovor" | "agent";
+  type: "tip" | "kapitola" | "ai" | "rozhovor" | "agent" | "prompt";
   slug: string;
   title: string;
   excerpt: string;
@@ -13,24 +14,26 @@ export type SearchDoc = {
 
 const T = {
   cs: {
-    typeLabel: { tip: "Tip", kapitola: "Příručka", ai: "AI novinka", rozhovor: "Rozhovor", agent: "Agenti" } as Record<
+    typeLabel: { tip: "Tip", kapitola: "Příručka", ai: "AI novinka", rozhovor: "Rozhovor", agent: "Agenti", prompt: "Prompty" } as Record<
       SearchDoc["type"],
       string
     >,
     placeholder: "Hledat napříč webem… (např. „pomodoro“, „Excel“, „delegování“)",
     aria: "Hledat napříč webem",
-    results: "výsledků",
+    results: (n: number) => (n === 1 ? "výsledek" : n >= 2 && n <= 4 ? "výsledky" : "výsledků"),
+    partial: "Všechna slova najednou se nikde nenašla. Tohle jsou nejbližší shody:",
     empty:
       "Nic nenalezeno. Zkuste jiné slovo — nebo napište, co vám chybí, a rutina to doplní.",
   },
   en: {
-    typeLabel: { tip: "Tip", kapitola: "Handbook", ai: "AI update", rozhovor: "Interview", agent: "Agents" } as Record<
+    typeLabel: { tip: "Tip", kapitola: "Handbook", ai: "AI update", rozhovor: "Interview", agent: "Agents", prompt: "Prompts" } as Record<
       SearchDoc["type"],
       string
     >,
     placeholder: "Search the whole site… (e.g. “pomodoro”, “Excel”, “delegation”)",
     aria: "Search the whole site",
-    results: "results",
+    results: (n: number) => (n === 1 ? "result" : "results"),
+    partial: "No page contains all of those words. These are the closest matches:",
     empty:
       "Nothing found. Try another word — or tell us what you are missing and the daily routine will add it.",
   },
@@ -42,16 +45,11 @@ const typeHref: Record<SearchDoc["type"], string> = {
   ai: "/ai",
   rozhovor: "/rozhovory",
   agent: "/agenti",
+  prompt: "/prompty",
 };
 
-function normalize(s: string) {
-  // Spojovník pryč, ať „email“ najde „e-mail“ (a „wifi“ najde „wi-fi“).
-  return s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[-‐‑]/g, "")
-    .toLowerCase();
-}
+/** Kolik výsledků se vypíše najednou. */
+const LIMIT = 40;
 
 export function SearchAll({
   docs,
@@ -65,23 +63,21 @@ export function SearchAll({
   const t = T[locale] ?? T.cs;
   const [query, setQuery] = useState(initialQuery);
 
-  const results = useMemo(() => {
-    const q = normalize(query.trim());
-    if (q.length < 2) return [];
-    return docs
-      .map((d) => {
-        const title = normalize(d.title);
-        const excerpt = normalize(d.excerpt);
-        let score = 0;
-        if (title.includes(q)) score += title.startsWith(q) ? 6 : 4;
-        if (excerpt.includes(q)) score += 2;
-        return { d, score };
-      })
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 30)
-      .map((x) => x.d);
-  }, [docs, query]);
+  // Normalizace a dělení na slova se dělá jednou, ne při každém úhozu.
+  const index = useMemo(
+    () =>
+      docs.map((d) => ({
+        item: d,
+        title: prepareField(d.title),
+        excerpt: prepareField(d.excerpt),
+        // Sbírka promptů má stejný název jako její návod — návod má být výš.
+        boost: d.type === "prompt" ? -3 : 0,
+      })),
+    [docs],
+  );
+
+  const outcome = useMemo(() => searchIndex(index, query, LIMIT), [index, query]);
+  const results = outcome.items;
 
   return (
     <div>
@@ -96,9 +92,10 @@ export function SearchAll({
       />
       {query.trim().length >= 2 && (
         <p className="eyebrow mt-4 text-faint">
-          {results.length === 30 ? "30+" : results.length} {t.results}
+          {outcome.total} {t.results(outcome.total)}
         </p>
       )}
+      {outcome.partial && <p className="mt-3 text-[14.5px] text-muted">{t.partial}</p>}
       <ul className="mt-4 grid gap-3">
         {results.map((d) => (
           <li key={d.type + d.slug} className="border border-hairline bg-card p-4 transition-colors hover:border-hairline-strong">

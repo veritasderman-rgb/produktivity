@@ -24,12 +24,14 @@ export async function generateMetadata({
   const csUrl = "https://www.produktivni.cz";
   const enUrl = "https://www.productive.tips";
   return {
+    // absolute: šablona z layoutu („%s · značka“) by značku přidala podruhé.
+    title: { absolute: dict.homeTitle },
     alternates: {
       canonical: locale === "en" ? enUrl : csUrl,
       languages: { cs: csUrl, en: enUrl, "x-default": csUrl },
     },
     openGraph: {
-      title: dict.siteTitle,
+      title: dict.homeTitle,
       description: dict.siteDescription,
       images: [ogImage(dict.siteTitle, locale)],
     },
@@ -83,13 +85,28 @@ export default async function HomePage({
       <section className="border-b border-hairline">
         <div className="mx-auto max-w-[var(--page-max)] px-[var(--page-pad)] py-14 sm:py-16">
           <h1 className="display display-hero text-[clamp(34px,6vw,58px)]">
+            {/* Řádek s klíčovými slovy je součást H1: samotný slogan neříká,
+                o čem web je — ani člověku, ani vyhledávači. */}
+            <span className="eyebrow mb-3 block text-accent">{t.heroKicker}</span>
             {/* Nadpis je pevný: střídání znění při každé návštěvě mátlo vyhledávače,
                 které pod jednou adresou viděly pokaždé jiné H1. */}
             {t.heroClaims[0].a}
             <span className="text-accent">{t.heroClaims[0].accent}</span>
             {t.heroClaims[0].b}
           </h1>
-          <p className="mt-5 max-w-[58ch] text-[17px] leading-relaxed text-muted">{t.lead}</p>
+          {/* Živá čísla jsou přímo ve větě a každé vede do své části knihovny. */}
+          <p className="mt-5 max-w-[62ch] text-[17px] leading-relaxed text-muted">
+            {t.leadPre}
+            {stats.map((s, i) => (
+              <span key={s.label}>
+                {i > 0 && (i === stats.length - 1 ? t.leadAnd : ", ")}
+                <Link href={p(s.href)} className="draw-link tabular font-bold text-ink sm:whitespace-nowrap">
+                  {s.value} {s.label}
+                </Link>
+              </span>
+            ))}
+            {t.leadPost}
+          </p>
 
           <form
             action={p("/hledat")}
@@ -116,28 +133,23 @@ export default async function HomePage({
             </button>
           </form>
 
-          {/* Vstup podle času místo tématu — párový filtr k hledání výš. */}
-          <p className="mt-4">
-            <Link
-              href={p("/deset-minut")}
-              className="inline-block border-[1.5px] border-hairline-strong bg-card px-4 py-2 text-[13.5px] font-bold no-underline transition-colors hover:border-accent hover:text-accent"
-            >
-              {t.tenMinutes}
-            </Link>
-          </p>
-
-          <dl className="mt-9 grid grid-cols-2 gap-px border border-hairline bg-hairline sm:grid-cols-4">
-            {stats.map((s) => (
+          {/* Rychlé vstupy: nejčastější úlohy na jedno kliknutí, bez psaní.
+              Poslední je vstup podle času místo tématu. */}
+          <nav aria-label={t.quickLabel} className="mt-5 flex max-w-2xl flex-wrap items-center gap-2">
+            <span className="eyebrow mr-1 text-faint">{t.quickLabel}</span>
+            {t.quick.map((item) => (
               <Link
-                key={s.label}
-                href={p(s.href)}
-                className="group bg-paper px-5 py-4 no-underline transition-colors hover:bg-surface"
+                key={item.label}
+                href={p(item.href ?? `/hledat?q=${encodeURIComponent(item.q ?? item.label)}`)}
+                className="chip"
               >
-                <dt className="eyebrow text-faint transition-colors group-hover:text-accent">{s.label}</dt>
-                <dd className="display tabular mt-1.5 text-[clamp(21px,3vw,28px)]">{s.value}</dd>
+                {item.label}
               </Link>
             ))}
-          </dl>
+            <Link href={p("/deset-minut")} className="chip">
+              {t.tenMinutes}
+            </Link>
+          </nav>
         </div>
       </section>
 
@@ -165,22 +177,13 @@ export default async function HomePage({
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href={p("/tipy")}
-                className="linkblock h-full border border-hairline bg-card p-5 transition-colors hover:border-hairline-strong"
-              >
-                <span className="block text-[17px] leading-tight font-bold tracking-[-0.01em]">
-                  <span className="draw-link">{t.audienceNotSure}</span>
-                </span>
-                <span className="eyebrow tabular mt-3 block text-faint">
-                  {t.audienceNotSureMeta(tips.length)}
-                </span>
-              </Link>
-            </li>
           </ul>
-          <p className="mt-6 text-[14px] text-muted">
-            {t.startPre}{" "}
+          <p className="mt-6 text-[14px] leading-relaxed text-muted">
+            {t.audienceNotSure}{" "}
+            <Link href={p("/tipy")} className="draw-link font-bold text-ink">
+              {t.audienceNotSureMeta(tips.length)}
+            </Link>
+            . {t.startPre}{" "}
             <Link href={p("/start")} className="draw-link font-bold text-ink">
               {t.startLink}
             </Link>
@@ -188,6 +191,50 @@ export default async function HomePage({
           </p>
         </div>
       </section>
+
+      {/* Nejnovější + tip dne — hned pod rozcestníkem, ať vracející se čtenář
+          nemusí kvůli novinkám proscrollovat celou stránku. */}
+      {latest.length > 0 && (
+        <section className="border-b border-hairline">
+          <div className="mx-auto max-w-[var(--page-max)] px-[var(--page-pad)] py-12">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+              <div>
+                <p className="eyebrow text-faint">{t.latestEyebrow}</p>
+                <h2 className="display mt-2 text-[clamp(20px,3vw,26px)]">{t.latestTitle}</h2>
+              </div>
+              <Link href={p("/tipy")} className="draw-link text-[14px] font-bold">
+                {t.latestAll(tips.length)}
+              </Link>
+            </div>
+            <ul className="mt-6 border-t border-hairline">
+              {latest.map((tip) => (
+                <li
+                  key={tip.slug}
+                  className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-hairline py-3.5"
+                >
+                  <Link
+                    href={p(`/tipy/${tip.slug}`)}
+                    className="draw-link min-w-0 text-[15.5px] font-bold"
+                  >
+                    {tip.title}
+                  </Link>
+                  <span className="eyebrow flex-none text-faint">
+                    {tipMeta(tip.isGuide, tip.minutes)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {daily && (
+              <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14.5px]">
+                <span className="eyebrow flex-none text-faint">{t.dailyLabel}</span>
+                <Link href={p(`/tipy/${daily.slug}`)} className="draw-link min-w-0 font-bold">
+                  {daily.title}
+                </Link>
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Cesty — přirozený druhý krok po „kdo jste“ */}
       {learningPaths.length > 0 && (
@@ -261,8 +308,10 @@ export default async function HomePage({
                     </Link>
                   </div>
                   <ul className="grid gap-3 sm:grid-cols-2">
-                    {shelf.tips.map((tip) => (
-                      <li key={tip.slug}>
+                    {shelf.tips.map((tip, i) => (
+                      // Na mobilu jen dva návody na polici — čtyři z každé
+                      // dělaly ze sekce třetinu délky stránky. Zbytek je za odkazem.
+                      <li key={tip.slug} className={i >= 2 ? "max-sm:hidden" : undefined}>
                         <Link
                           href={p(`/tipy/${tip.slug}`)}
                           className="linkblock h-full border border-hairline bg-card p-4 transition-colors hover:border-hairline-strong"
@@ -367,49 +416,6 @@ export default async function HomePage({
           </Reveal>
         </div>
       </section>
-
-      {/* Nejnovější + tip dne */}
-      {latest.length > 0 && (
-        <section className="border-b border-hairline">
-          <div className="mx-auto max-w-[var(--page-max)] px-[var(--page-pad)] py-12">
-            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-              <div>
-                <p className="eyebrow text-faint">{t.latestEyebrow}</p>
-                <h2 className="display mt-2 text-[clamp(20px,3vw,26px)]">{t.latestTitle}</h2>
-              </div>
-              <Link href={p("/tipy")} className="draw-link text-[14px] font-bold">
-                {t.latestAll(tips.length)}
-              </Link>
-            </div>
-            <ul className="mt-6 border-t border-hairline">
-              {latest.map((tip) => (
-                <li
-                  key={tip.slug}
-                  className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-hairline py-3.5"
-                >
-                  <Link
-                    href={p(`/tipy/${tip.slug}`)}
-                    className="draw-link min-w-0 text-[15.5px] font-bold"
-                  >
-                    {tip.title}
-                  </Link>
-                  <span className="eyebrow flex-none text-faint">
-                    {tipMeta(tip.isGuide, tip.minutes)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {daily && (
-              <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14.5px]">
-                <span className="eyebrow flex-none text-faint">{t.dailyLabel}</span>
-                <Link href={p(`/tipy/${daily.slug}`)} className="draw-link min-w-0 font-bold">
-                  {daily.title}
-                </Link>
-              </p>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* Newsletter */}
       <section className="mx-auto max-w-[var(--page-max)] px-[var(--page-pad)] py-16">

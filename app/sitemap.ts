@@ -9,6 +9,7 @@ import { getPromptArticles } from "@/lib/prompts";
 import { getAllInterviews } from "@/lib/interviews";
 import { getAllPracticePosts } from "@/lib/practice";
 import { getPaths } from "@/lib/paths";
+import { themeIds } from "@/lib/shelves";
 
 const BASE = "https://www.produktivni.cz";
 const EN_BASE = "https://www.productive.tips";
@@ -32,7 +33,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/nastroje", "/nastroje/kviz", "/nastroje/diagnostika", "/nastroje/pomodoro", "/nastroje/sazba",
     "/nastroje/promptovac", "/nastroje/audit-casu",
     "/rozhovory", "/z-praxe", "/zmeny", "/nove", "/agenti",
-    "/o-projektu", "/hledat", "/ochrana-osobnich-udaju",
+    "/o-projektu", "/ochrana-osobnich-udaju",
+    // /hledat tu není schválně: výsledky hledání mají noindex.
+    ...themeIds().map((id) => `/temata/${id}`),
   ];
 
   const staticRoutes = staticPaths.flatMap((p) => [
@@ -231,9 +234,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return entries;
   });
 
-  return [
+  const all: MetadataRoute.Sitemap = [
     ...staticRoutes, ...proHub, ...proPages, ...chapters, ...tips, ...news,
     ...promptArticles, ...interviews, ...practice, ...learningPaths, ...agents,
     ...issues,
   ];
+
+  // Hreflang musí být vzájemný: když česká adresa odkazuje na anglickou,
+  // má anglická odkazovat zpět. Bloky výš dávají alternativy jen české
+  // adrese, tak je tady doplníme i jejímu anglickému protějšku.
+  const byEnUrl = new Map<string, NonNullable<MetadataRoute.Sitemap[number]["alternates"]>>();
+  for (const entry of all) {
+    const en = entry.alternates?.languages?.en;
+    // Homepage je v alternativách s lomítkem na konci, v `url` bez něj.
+    if (en && entry.alternates) byEnUrl.set(en.replace(/\/$/, ""), entry.alternates);
+  }
+  return all.map((entry) => {
+    const alternates = byEnUrl.get(entry.url.replace(/\/$/, ""));
+    return alternates && !entry.alternates ? { ...entry, alternates } : entry;
+  });
 }

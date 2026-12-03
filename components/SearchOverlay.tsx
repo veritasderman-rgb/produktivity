@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { localePath, type Locale } from "@/lib/i18n";
+import { prepareField, searchIndex } from "@/lib/search";
 
 /* ---------------------------------------------------------------------------
    Celowebové hledání jako vrstva (Ctrl+K / Cmd+K).
@@ -69,16 +70,6 @@ export function closeSearchOverlay() {
   }
 }
 
-/** Normalizace diakritiky — stejně jako v SearchAll, ať „príručka“ najde „příručka“. */
-function normalize(s: string) {
-  // Spojovník pryč, ať „email“ najde „e-mail“ (a „wifi“ najde „wi-fi“).
-  return s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[-‐‑]/g, "")
-    .toLowerCase();
-}
-
 function MagnifierIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -126,24 +117,13 @@ export function SearchOverlay({
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(() => {
-    const q = normalize(query.trim());
-    if (q.length < 2) return [];
-    return docs
-      .map((d, order) => {
-        const title = normalize(d.title);
-        // Shoda od začátku titulku má přednost před shodou kdekoli v titulku.
-        let score = 0;
-        if (title === q) score = 3;
-        else if (title.startsWith(q)) score = 2;
-        else if (title.includes(q)) score = 1;
-        return { d, score, order };
-      })
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score || a.order - b.order)
-      .slice(0, 8)
-      .map((x) => x.d);
-  }, [docs, query]);
+  // Stejné jádro jako /hledat (lib/search.ts): dotaz po slovech a kmenech.
+  // Index se připravuje až při prvním otevření, ne na každé stránce při načtení.
+  const index = useMemo(
+    () => (open ? docs.map((d) => ({ item: d, title: prepareField(d.title) })) : []),
+    [docs, open],
+  );
+  const results = useMemo(() => searchIndex(index, query, 8).items, [index, query]);
 
   // Když se seznam zkrátí, zvýraznění se jen přiskřípne — žádný setState v efektu.
   const active = results.length > 0 ? Math.min(activeIndex, results.length - 1) : -1;
