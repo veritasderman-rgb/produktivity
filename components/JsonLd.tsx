@@ -31,8 +31,8 @@ export function websiteJsonLd(locale: "cs" | "en") {
     url: isEn ? EN_BASE : BASE,
     name: isEn ? "Productive" : "Produktivní.cz",
     description: isEn
-      ? "Proven productivity systems, daily tips and tricks, shortcuts and AI news."
-      : "Ověřené systémy produktivity, denní tipy a triky, zkratky a AI novinky.",
+      ? "A library of guides and prompts for productivity and AI: proven systems, shortcuts and AI news."
+      : "Knihovna návodů, průvodců a promptů k produktivitě a AI: ověřené systémy, zkratky a AI novinky.",
     inLanguage: isEn ? "en" : "cs",
     publisher: personJsonLd,
     potentialAction: {

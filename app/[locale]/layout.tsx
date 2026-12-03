@@ -8,7 +8,8 @@ import { BookmarkLink } from "@/components/BookmarkLink";
 import { CookieConsent, CookieSettingsLink } from "@/components/CookieConsent";
 import { Keycap } from "@/components/Keycap";
 import { LangSwitch } from "@/components/LangSwitch";
-import { NavAi, NavAiChips, NavMore } from "@/components/NavAi";
+import { MobileMenu } from "@/components/MobileMenu";
+import { NavAi } from "@/components/NavAi";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SearchOverlay, SearchTrigger, type SearchIndexItem } from "@/components/SearchOverlay";
 import { getAllAgentMetas } from "@/lib/agents";
@@ -92,28 +93,17 @@ export default async function RootLayout({
   const t = getDict(locale);
   const p = (path: string) => localePath(locale, path);
 
-  const nav = [
+  // „Pro koho“ má vlastní položku s podmenu profesí. Dřív se profese
+  // schovávaly pod „AI“, kde je nikdo nehledal.
+  const nav: { href: string; label: string; dropdown?: boolean }[] = [
     { href: p("/prirucka"), label: t.nav.handbook },
     { href: p("/tipy"), label: t.nav.tips },
     { href: p("/cesty"), label: t.nav.paths },
-    { href: p("/ai"), label: t.nav.ai, dropdown: true },
-    { href: p("/agenti"), label: t.nav.agents },
-    { href: p("/prompty"), label: t.nav.prompts },
-    { href: p("/nastroje"), label: t.nav.tools },
-    { href: p("/gadgety"), label: t.nav.gadgets },
-  ];
-
-  // Mobilní řádek: čtyři hlavní položky + lupa; zbytek v rozbalovacím „Více“.
-  const mobileNav = [
-    { href: p("/prirucka"), label: t.nav.handbook },
-    { href: p("/tipy"), label: t.nav.tips },
-    { href: p("/cesty"), label: t.nav.paths },
-    { href: p("/nastroje"), label: t.nav.tools },
-  ];
-  const mobileMore = [
+    { href: p(audienceBase(locale)), label: t.nav.forWhom, dropdown: true },
     { href: p("/ai"), label: t.nav.ai },
     { href: p("/agenti"), label: t.nav.agents },
     { href: p("/prompty"), label: t.nav.prompts },
+    { href: p("/nastroje"), label: t.nav.tools },
     { href: p("/gadgety"), label: t.nav.gadgets },
   ];
 
@@ -131,15 +121,12 @@ export default async function RootLayout({
     ...getAllAgentMetas(locale).map((a) => ({ type: "agent" as const, slug: a.slug, title: a.title })),
   ];
 
-  // Podmenu profesí: v desktopové navigaci pod položkou „AI“, na mobilu pruh chipů.
+  // Profese: podmenu „Pro koho“ na desktopu, vlastní skupina v mobilním menu.
   const proMenu = audiences.map((a) => ({
-    href: audienceHref(a, locale),
-    label: `${t.pro.forPrefix} ${a.forWhom[locale]}`,
-  }));
-  const proChips = audiences.map((a) => ({
     href: audienceHref(a, locale),
     label: a.name[locale],
   }));
+  const allProfessions = { href: p(audienceBase(locale)), label: t.pro.allProfessions };
 
   return (
     <html lang={locale} className={`${schibsted.variable} ${lora.variable} ${jetbrainsMono.variable}`}>
@@ -156,30 +143,31 @@ export default async function RootLayout({
         <JsonLd data={websiteJsonLd(locale)} />
         <header className="sticky top-0 z-10 border-b border-hairline bg-paper">
           <div className="mx-auto flex max-w-[var(--page-max)] items-center justify-between gap-4 px-[var(--page-pad)] py-3.5">
-            <Link href={p("/")} className="flex items-center gap-3 no-underline">
+            {/* Logo se nesmí mačkat: navigace vedle něj by slogan zlomila do tří řádků. */}
+            <Link href={p("/")} className="flex flex-none items-center gap-3 no-underline">
               <Keycap size={38} />
-              <span className="leading-none">
+              <span className="max-w-[132px] leading-none">
                 <span className="display block text-[19px]">{t.siteName}</span>
                 <span className="eyebrow mt-1 block text-accent">{t.siteTld}</span>
               </span>
             </Link>
-            <nav className="flex items-center gap-1 max-sm:hidden" aria-label="Main navigation">
+            {/* Plná navigace až od 1100 px: devět položek se do užší hlavičky
+                nevejde bez lámání. Pod tím ji nahrazuje jedno tlačítko Menu. */}
+            <nav className="flex items-center gap-0.5 max-[1099px]:hidden" aria-label="Main navigation">
               {nav.map((item) =>
                 item.dropdown ? (
                   <NavAi
                     key={item.href}
                     label={item.label}
-                    menuLabel={t.nav.aiMenu}
-                    overview={{ href: item.href, label: t.nav.aiOverview }}
-                    groupLabel={t.nav.forProfession}
+                    menuLabel={t.nav.forWhomMenu}
                     items={proMenu}
-                    footer={{ href: p(audienceBase(locale)), label: t.pro.allProfessions }}
+                    footer={allProfessions}
                   />
                 ) : (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="draw-link px-2.5 py-2 text-[14px] font-semibold"
+                    className="draw-link px-2 py-2 text-[14px] font-semibold whitespace-nowrap"
                   >
                     {item.label}
                   </Link>
@@ -190,35 +178,43 @@ export default async function RootLayout({
               <LangSwitch locale={locale} />
               <Link
                 href={p("/newsletter")}
-                className="ml-1 bg-ink px-4 py-2.5 text-[13px] font-bold text-paper transition-colors hover:bg-accent hover:text-accent-ink"
+                className="ml-1 bg-ink px-3 py-2.5 text-[13px] font-bold whitespace-nowrap text-paper transition-colors hover:bg-accent hover:text-accent-ink"
               >
                 {t.nav.subscribe}
               </Link>
             </nav>
-            <div className="flex items-center gap-2 sm:hidden">
-              <LangSwitch locale={locale} />
-              <Link href={p("/newsletter")} className="bg-ink px-3 py-2 text-[12px] font-bold text-paper">
-                {t.nav.subscribe}
-              </Link>
+            {/* Telefon a tablet: jediná řada — logo, lupa, menu. */}
+            <div className="flex items-center gap-2 min-[1100px]:hidden">
+              <SearchTrigger
+                label={t.search.open}
+                className="inline-flex h-11 w-11 items-center justify-center"
+              />
+              <MobileMenu
+                labels={{
+                  menu: t.nav.menu,
+                  open: t.nav.menuOpen,
+                  close: t.nav.menuClose,
+                  sections: t.nav.sections,
+                }}
+                sections={nav.filter((item) => !item.dropdown)}
+                professionsLabel={t.nav.forProfession}
+                professions={proMenu}
+                allProfessions={allProfessions}
+                extras={[{ href: p("/ulozene"), label: t.footer.saved }]}
+                subscribe={{ href: p("/newsletter"), label: t.nav.subscribe }}
+              >
+                <LangSwitch locale={locale} />
+              </MobileMenu>
             </div>
           </div>
-          <nav className="flex items-center justify-center gap-x-3.5 border-t border-hairline px-3 py-2 whitespace-nowrap max-[359px]:gap-x-2 max-[359px]:px-2 max-[359px]:text-[12px] sm:hidden" aria-label="Mobile navigation">
-            {mobileNav.map((item) => (
-              <Link key={item.href} href={item.href} className="draw-link py-1 text-[13px] font-semibold max-[359px]:text-[12px]">
-                {item.label}
-              </Link>
-            ))}
-            <SearchTrigger label={t.search.open} className="draw-link inline-flex items-center py-1" />
-            <BookmarkLink
-              href={p("/ulozene")}
-              label={t.footer.saved}
-              className="draw-link inline-flex items-center py-1"
-            />
-            <NavMore label={t.nav.more} items={mobileMore} />
-          </nav>
-          <NavAiChips label={t.nav.forProfession} items={proChips} />
           <SearchOverlay docs={searchDocs} locale={locale} labels={t.search} />
         </header>
+
+        {/* Bez JavaScriptu by bloky .reveal (odhalované při scrollu) zůstaly
+            neviditelné — nadpisy sekcí by nikdo neviděl. */}
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
 
         <main>{children}</main>
         <Analytics />

@@ -1,5 +1,6 @@
-import { getTip, type Tip } from "@/lib/tips";
+import { getAllTipMetas, getTip, tipMeta, type Tip, type TipMeta } from "@/lib/tips";
 import { localePath, type Locale } from "@/lib/i18n";
+import { prepareField, searchIndex } from "@/lib/search";
 
 /**
  * Tematické police na homepage.
@@ -23,6 +24,12 @@ export type Shelf = {
   href: Record<Locale, string>;
   /** Slugy návodů v pořadí priority. */
   slugs: string[];
+  /**
+   * Police s vlastní tematickou stránkou /temata/<id>. Dotazy se pustí přes
+   * hledání v návodech a doplní kurátorský výběr o „další k tématu“ — stránka
+   * tak roste s knihovnou sama. Bez tohohle pole police stránku nemá.
+   */
+  related?: Record<Locale, string[]>;
 };
 
 /** Kolik návodů police maximálně ukáže. */
@@ -38,7 +45,12 @@ export const shelves: Shelf[] = [
       en: "From a bank statement to a report for the board — how to get an answer out of numbers you can actually trust.",
     },
     linkLabel: { cs: "Všechno k datům", en: "Everything about data" },
-    href: { cs: "/hledat?q=data", en: "/hledat?q=data" },
+    // Dřív odkaz mířil do výsledků hledání; teď má téma vlastní stránku.
+    href: { cs: "/temata/data", en: "/temata/data" },
+    related: {
+      cs: ["analýza dat", "Excel", "Tabulky Google", "report", "CSV", "kontingenční", "SQL"],
+      en: ["data analysis", "Excel", "Google Sheets", "report", "CSV", "pivot", "SQL"],
+    },
     slugs: [
       "analyza-dat-duckdb-skill",
       "reprodukovatelna-analyza-dat",
@@ -191,4 +203,63 @@ export function getShelves(locale: Locale): ResolvedShelf[] {
   }
 
   return resolved;
+}
+
+export type ThemePage = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  /** Kurátorský výběr — všechny návody police, ne jen čtyři jako na homepage. */
+  picks: TipMeta[];
+  /** Další návody nalezené dotazy z `related`, bez těch z výběru. */
+  more: TipMeta[];
+};
+
+/** Kolik „dalších k tématu“ stránka nejvýš ukáže. */
+const MAX_THEME_MORE = 30;
+
+/** Id polic, které mají tematickou stránku. */
+export function themeIds(): string[] {
+  return shelves.filter((s) => s.related).map((s) => s.id);
+}
+
+/** Data tematické stránky. Null = police neexistuje nebo stránku nemá (→ 404). */
+export function getThemePage(id: string, locale: Locale): ThemePage | null {
+  const shelf = shelves.find((s) => s.id === id);
+  if (!shelf?.related) return null;
+
+  const picks: TipMeta[] = [];
+  for (const slug of shelf.slugs) {
+    const tip = getTip(slug, locale);
+    if (tip) picks.push(tipMeta(tip));
+  }
+  if (picks.length === 0) return null;
+
+  const taken = new Set(picks.map((t) => t.slug));
+  const index = getAllTipMetas(locale).map((t) => ({
+    item: t,
+    title: prepareField(t.title),
+    excerpt: prepareField(t.excerpt),
+  }));
+  const more: TipMeta[] = [];
+  for (const query of shelf.related[locale]) {
+    const found = searchIndex(index, query, MAX_THEME_MORE);
+    // Částečné shody sem nepatří: u víceslovného dotazu by přitáhly cokoli s jedním slovem.
+    if (found.partial) continue;
+    for (const tip of found.items) {
+      if (taken.has(tip.slug)) continue;
+      taken.add(tip.slug);
+      more.push(tip);
+    }
+  }
+
+  return {
+    id: shelf.id,
+    eyebrow: shelf.eyebrow[locale],
+    title: shelf.title[locale],
+    lead: shelf.lead[locale],
+    picks,
+    more: more.slice(0, MAX_THEME_MORE),
+  };
 }
