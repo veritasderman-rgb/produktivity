@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
         source: "/zastupitele/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      {
+        // Nadstranická příručka pro obce (lead magnet stránky /skoleni/obce): jen pro odkaz z e-mailu.
+        source: "/obce/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };

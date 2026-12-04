@@ -105,6 +105,7 @@ export default async function RootLayout({
     { href: p("/prompty"), label: t.nav.prompts },
     { href: p("/nastroje"), label: t.nav.tools },
     { href: p("/gadgety"), label: t.nav.gadgets },
+    { href: p("/skoleni"), label: t.nav.training },
   ];
 
   // Index celowebového hledání pro overlay (Ctrl+K): schválně jen typ, slug

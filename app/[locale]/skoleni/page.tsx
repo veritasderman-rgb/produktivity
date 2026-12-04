@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LeadForm } from "@/components/LeadForm";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { ogImage } from "@/lib/og";
@@ -176,6 +177,22 @@ export default async function TrainingPage({
         ))}
       </div>
       <p className="mt-4 text-[14px] text-muted">{t.quoteNote}</p>
+
+      {locale === "cs" && (
+        <Link
+          href="/skoleni/obce"
+          className="mt-10 flex flex-col gap-2 border-2 border-ink bg-card p-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            <span className="eyebrow block text-faint">Pro obce, města a úřady</span>
+            <span className="mt-1 block text-[18px] font-bold">AI a veřejná data pro zastupitele a úředníky</span>
+            <span className="mt-1 block text-[14px] text-muted">
+              Podklady na jednání, smlouvy, rozpočet, dotazy a žádosti podle 106. S cenami a příručkou zdarma.
+            </span>
+          </span>
+          <span className="draw-link flex-none text-[15px] font-bold text-ink">Školení pro obce →</span>
+        </Link>
+      )}
 
       <h2 className="display mt-14 mb-6 text-[clamp(20px,3vw,28px)]">{t.modulesTitle}</h2>
       <ul className="grid gap-3 sm:grid-cols-2">

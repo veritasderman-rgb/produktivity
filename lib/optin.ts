@@ -74,6 +74,17 @@ const EBOOK_PATH = {
   en: "/ebook/productive-top-30-tips.pdf",
 };
 
+/**
+ * Nadstranická příručka pro zastupitele a úředníky — lead magnet stránky
+ * /skoleni/obce (zdroj „obce“). Jen česky; zdroj v docs/prirucka-obce.
+ */
+const HANDBOOK_OBCE = {
+  pdf: "/obce/ai-a-data-pro-zastupitele.pdf",
+  pc: "/obce/pc.html",
+  mobil: "/obce/mobil.html",
+};
+const isObce = (source: string) => source === "obce";
+
 /** Absolutní adresa na webu v daném jazyce. SITE_URL slouží pro preview a lokální běh. */
 export function siteUrl(locale: Locale, path: string): string {
   const override = process.env.SITE_URL;
@@ -153,6 +164,11 @@ const CONFIRM = {
       heading: "Ještě jedno kliknutí",
       lead: "Potvrďte prosím, že je tahle adresa vaše. Hned potom vám přijde první díl sedmidenního kurzu.",
     },
+    obce: {
+      subject: "Potvrďte e-mail a pošlu vám příručku pro zastupitele",
+      heading: "Ještě jedno kliknutí",
+      lead: "Potvrďte prosím, že je tahle adresa vaše. Hned potom vám pošlu příručku AI a data v práci zastupitele a jednou týdně jeden tip.",
+    },
   },
   en: {
     senderName: "Josef Pavlovic — Productive",
@@ -170,6 +186,12 @@ const CONFIRM = {
       heading: "One more click",
       lead: "Please confirm that this address is yours. The first part of the seven-day course arrives right after that.",
     },
+    // Příručka pro obce je jen česky; anglický formulář ji nenabízí.
+    obce: {
+      subject: "Confirm your email and I will send the e-book",
+      heading: "One more click",
+      lead: "Please confirm that this address is yours. Right after that I will send you the Top 30 tips e-book, and then one tip a week.",
+    },
   },
 };
 
@@ -183,7 +205,7 @@ export async function sendConfirmationEmail(
   const token = createOptinToken(email, locale, source);
   if (!token) return false;
   const t = CONFIRM[locale];
-  const v = source === "kurz" ? t.kurz : t.ebook;
+  const v = source === "kurz" ? t.kurz : isObce(source) && locale === "cs" ? t.obce : t.ebook;
   // API cesta nemá jazykový prefix — stačí správná doména.
   const url = `${process.env.SITE_URL ?? SITE[locale]}/api/subscribe/confirm?t=${encodeURIComponent(token)}`;
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -229,6 +251,17 @@ export async function completeSubscription(
     inCourse = contact.attributes?.SOURCE === "kurz" || Number(contact.attributes?.KURZ_DEN) >= 1;
   }
   const wantsCourse = source === "kurz";
+  const wantsHandbook = isObce(source) && locale === "cs";
+  // Stávající odběratel, který si přišel pro příručku pro obce, ji dostane
+  // i tak — kontakt ani SOURCE se mu nepřepisují.
+  if (subscribed && wantsHandbook) {
+    try {
+      await sendHandbookEmail(apiKey, email);
+    } catch (e) {
+      console.error("Handbook email failed:", e);
+    }
+    return true;
+  }
   if (subscribed && (!wantsCourse || inCourse)) return true;
   // /api/kurz-drip pozná účastníka kurzu podle SOURCE=kurz — nepřepisovat.
   const storedSource = inCourse ? "kurz" : source;
@@ -269,7 +302,8 @@ export async function completeSubscription(
   // Stávající odběratel ho už dostal.
   if (!subscribed) {
     try {
-      await sendWelcomeEmail(apiKey, email, locale);
+      if (wantsHandbook) await sendHandbookEmail(apiKey, email);
+      else await sendWelcomeEmail(apiKey, email, locale);
     } catch (e) {
       console.error("Welcome email failed:", e);
     }
@@ -337,6 +371,34 @@ async function sendWelcomeEmail(apiKey: string, email: string, locale: Locale) {
       to: [{ email }],
       subject: t.subject,
       htmlContent: emailHtml(locale, t, `${process.env.SITE_URL ?? SITE[locale]}${EBOOK_PATH[locale]}`, after),
+    }),
+  });
+}
+
+const HANDBOOK_EMAIL = {
+  senderName: "Josef Pavlovic — Produktivní.cz",
+  subject: "Vaše příručka: AI a data v práci zastupitele",
+  brand: "Produktivní.cz",
+  heading: "Díky, tady je příručka",
+  lead: "Pravidla pro data, úklid v počítači, konektory (Hlídač státu, Paragrafiq), podklady na jednání, usnesení, dotazy a žádosti o informace, kontrola hospodaření a dashboard. Všechny prompty najdete v příloze na konci.",
+  cta: "Stáhnout příručku (PDF)",
+  signature: "Josef Pavlovic · Produktivní.cz",
+};
+
+async function sendHandbookEmail(apiKey: string, email: string) {
+  const t = HANDBOOK_EMAIL;
+  const after =
+    `Webové verze se aktualizují častěji než PDF: ${link(siteUrl("cs", HANDBOOK_OBCE.pc), "pro počítač")} a ${link(siteUrl("cs", HANDBOOK_OBCE.mobil), "pro mobil")}. ` +
+    `Kdo chce postup projít naživo na vlastní agendě, najde workshop pro zastupitelstvo nebo úřad na ${link(siteUrl("cs", "/skoleni/obce"), "produktivni.cz/skoleni/obce")}. ` +
+    `Jednou týdně vám pak pošlu jeden tip.`;
+  await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: brevoHeaders(apiKey),
+    body: JSON.stringify({
+      sender: sender(t.senderName),
+      to: [{ email }],
+      subject: t.subject,
+      htmlContent: emailHtml("cs", t, `${process.env.SITE_URL ?? SITE.cs}${HANDBOOK_OBCE.pdf}`, after),
     }),
   });
 }

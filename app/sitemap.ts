@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/nastroje", "/nastroje/kviz", "/nastroje/diagnostika", "/nastroje/pomodoro", "/nastroje/sazba",
     "/nastroje/promptovac", "/nastroje/audit-casu",
     "/rozhovory", "/z-praxe", "/zmeny", "/nove", "/agenti",
-    "/o-projektu", "/ochrana-osobnich-udaju",
+    "/o-projektu", "/ochrana-osobnich-udaju", "/skoleni",
     // /hledat tu není schválně: výsledky hledání mají noindex.
     ...themeIds().map((id) => `/temata/${id}`),
   ];
@@ -234,8 +234,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return entries;
   });
 
+  // Školení pro obce je jen česky — bez anglického protějšku a hreflangu.
+  const csOnly: MetadataRoute.Sitemap = [
+    { url: `${BASE}/skoleni/obce`, changeFrequency: "monthly", priority: 0.8 },
+  ];
+
   const all: MetadataRoute.Sitemap = [
-    ...staticRoutes, ...proHub, ...proPages, ...chapters, ...tips, ...news,
+    ...staticRoutes, ...csOnly, ...proHub, ...proPages, ...chapters, ...tips, ...news,
     ...promptArticles, ...interviews, ...practice, ...learningPaths, ...agents,
     ...issues,
   ];

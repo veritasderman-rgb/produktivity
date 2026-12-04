@@ -39,7 +39,7 @@ export async function POST(req: Request) {
         FIRMA: String(data.company ?? ""),
         TYM: String(data.teamSize ?? ""),
         POZNAMKA: String(data.note ?? "").slice(0, 1000),
-        SOURCE: "skoleni-lead",
+        SOURCE: data.segment === "obce" ? "skoleni-obce" : "skoleni-lead",
       },
     }),
   });

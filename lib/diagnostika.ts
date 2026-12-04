@@ -631,6 +631,7 @@ export const PROFESSION_TIPS: Record<AudienceId, { low: string; high: string }> 
   freelancer: { low: "smlouva-pred-podpisem-ai", high: "sablony-z-odeslane-posty-ai" },
   rodic: { low: "ai-v-rodine-vychova-hry-pohadky", high: "jidelnicek-a-nakupni-seznam-ai" },
   novinar: { low: "text-na-presny-pocet-znaku", high: "ai-v-redakci-pruvodce" },
+  samosprava: { low: "podklady-na-zastupitelstvo-s-ai", high: "dotaz-zastupitele-nebo-zadost-106" },
 };
 
 /** Doporučené návody pro úroveň a (volitelnou) profesi — v pořadí, max 3. */
