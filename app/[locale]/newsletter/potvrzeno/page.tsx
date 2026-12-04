@@ -13,6 +13,19 @@ const EBOOK_HREF: Record<Locale, string> = {
   en: "/ebook/productive-top-30-tips.pdf",
 };
 
+/** Příručka pro obce (zdroj „obce“, jen česky) — viz lib/optin.ts. */
+const HANDBOOK_HREF = "/obce/ai-a-data-pro-zastupitele.pdf";
+const OBCE = {
+  heading: "Hotovo, příručka je na cestě",
+  lead: "Příručku AI a data v práci zastupitele jsem vám poslal e-mailem. Stáhnout si ji můžete i tady. Jeden tip týdně začne chodit od příštího čísla.",
+  download: "Stáhnout příručku (PDF)",
+  links: [
+    { href: "/skoleni/obce", label: "Školení pro obce a úřady" },
+    { href: "/pro/zastupitele", label: "Návody pro zastupitele a úředníky" },
+    { href: "/newsletter/archiv", label: "Archiv newsletteru" },
+  ],
+};
+
 const T = {
   cs: {
     title: "Potvrzení odběru",
@@ -99,11 +112,13 @@ export default async function ConfirmedPage({
   const locale: Locale = isLocale(raw) ? raw : "cs";
   const t = T[locale];
   const { stav, nabidka } = await searchParams;
-  const success = stav === "ok" || stav === "kurz";
+  const obce = locale === "cs" && stav === "obce";
+  const success = stav === "ok" || stav === "kurz" || obce;
   const retry = stav === "vyprselo" || stav === "neplatny" || !stav;
   const copy =
     stav === "ok" ? t.ok
     : stav === "kurz" ? t.kurz
+    : obce ? OBCE
     : stav === "vyprselo" ? t.expired
     : stav === "chyba" ? t.error
     : t.invalid;
@@ -114,7 +129,7 @@ export default async function ConfirmedPage({
         <TrackOnce
           event="newsletter-confirmed"
           gaEvent="newsletter_confirmed"
-          data={{ source: stav === "kurz" ? "kurz" : "newsletter", locale }}
+          data={{ source: stav === "kurz" ? "kurz" : obce ? "obce" : "newsletter", locale }}
         />
       )}
       <p className="eyebrow text-accent">{t.eyebrow}</p>
@@ -125,10 +140,10 @@ export default async function ConfirmedPage({
 
       {success && (
         <a
-          href={EBOOK_HREF[locale]}
+          href={obce ? HANDBOOK_HREF : EBOOK_HREF[locale]}
           className="mt-7 inline-block bg-ink px-5 py-3 text-[13px] font-bold text-paper transition-colors hover:bg-accent hover:text-accent-ink"
         >
-          {t.download}
+          {obce ? OBCE.download : t.download}
         </a>
       )}
 
@@ -137,6 +152,8 @@ export default async function ConfirmedPage({
           {/* Kdo žádal o kurz, dostane po obnovení odkazu zase kurz. */}
           {nabidka === "kurz" ? (
             <NewsletterForm source="kurz" locale={locale} offer="kurz" />
+          ) : nabidka === "obce" && locale === "cs" ? (
+            <NewsletterForm source="obce" locale="cs" offer="obce" />
           ) : (
             <NewsletterForm source="potvrzeni-znovu" locale={locale} />
           )}
@@ -147,7 +164,7 @@ export default async function ConfirmedPage({
         <div className="mt-12 border-t border-hairline-strong pt-6">
           <p className="eyebrow text-faint">{t.next}</p>
           <ul className="mt-3 space-y-2 text-[15.5px]">
-            {t.links.map((l) => (
+            {(obce ? OBCE.links : t.links).map((l) => (
               <li key={l.href}>
                 <Link href={localePath(locale, l.href)} className="draw-link font-semibold">
                   {l.label} →
