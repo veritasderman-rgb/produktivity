@@ -86,6 +86,17 @@ export function AudienceLanding({
         {audience.description[locale]}
       </p>
 
+      {/* Zastupitelé: odkaz na školení a příručku pro obce (jen česky). */}
+      {audience.id === "samosprava" && locale === "cs" && (
+        <Link
+          href="/skoleni/obce"
+          className="mt-6 inline-flex flex-wrap items-baseline gap-x-3 border-2 border-ink bg-card px-5 py-4 text-[15px]"
+        >
+          <span className="font-bold">Příručka AI a data v práci zastupitele zdarma a školení pro obce</span>
+          <span className="draw-link font-bold text-ink">Více →</span>
+        </Link>
+      )}
+
       {start.length > 0 && (
         <section className="mt-12 border-t-2 border-hairline-strong pt-9">
           <p className="eyebrow mb-2 text-faint">{t.startEyebrow}</p>

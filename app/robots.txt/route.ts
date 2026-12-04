@@ -27,7 +27,7 @@ const AI_BOTS = ["GPTBot", "ClaudeBot", "Claude-Web", "PerplexityBot", "Google-E
  * Ani jedno neřeší přístup: kdo adresu zná, PDF si stáhne dál. To je
  * v pořádku — přeposlat e-book známému je funkce, ne chyba.
  */
-const AI_BOTS_DISALLOW = ["/ebook/"];
+const AI_BOTS_DISALLOW = ["/ebook/", "/obce/"];
 
 export function GET(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").toLowerCase();

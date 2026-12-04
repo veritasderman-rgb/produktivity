@@ -13,6 +13,53 @@ import { tipOfTheDay } from "@/lib/related";
 import { formatCount, getDict, isLocale, localePath, type Locale } from "@/lib/i18n";
 import { ogImage } from "@/lib/og";
 
+/** Dva vchody pod hero: čtenář, který se chce učit sám, a firma nebo úřad, který chce školení. */
+const DOORS: Record<Locale, { eyebrow: string; title: string; text: string; strong: boolean; links: { label: string; href: string }[] }[]> = {
+  cs: [
+    {
+      eyebrow: "Pro jednotlivce",
+      title: "Naučte se to sami",
+      text: "Příručka, tipy, prompty a návody na AI agenty. Zdarma, česky a každý týden něco nového.",
+      strong: false,
+      links: [
+        { label: "Příručka", href: "/prirucka" },
+        { label: "Tipy", href: "/tipy" },
+        { label: "AI agenti", href: "/agenti" },
+      ],
+    },
+    {
+      eyebrow: "Pro týmy a úřady",
+      title: "Naučím to váš tým",
+      text: "Workshopy na vaší vlastní agendě. Pro firmy produktivita a AI, pro zastupitelstva a úřady práce s AI a veřejnými daty.",
+      strong: true,
+      links: [
+        { label: "Školení pro firmy", href: "/skoleni" },
+        { label: "Školení pro obce a úřady", href: "/skoleni/obce" },
+      ],
+    },
+  ],
+  en: [
+    {
+      eyebrow: "For individuals",
+      title: "Learn it yourself",
+      text: "A handbook, tips, prompts and guides to AI agents. Free, practical and updated every week.",
+      strong: false,
+      links: [
+        { label: "Handbook", href: "/prirucka" },
+        { label: "Tips", href: "/tipy" },
+        { label: "AI agents", href: "/agenti" },
+      ],
+    },
+    {
+      eyebrow: "For teams",
+      title: "I will teach your team",
+      text: "Hands-on workshops built around your own work: productivity and AI tools, set up and tried on everyone's own computer.",
+      strong: true,
+      links: [{ label: "Corporate training", href: "/skoleni" }],
+    },
+  ],
+};
+
 export async function generateMetadata({
   params,
 }: {
@@ -150,6 +197,31 @@ export default async function HomePage({
               {t.tenMinutes}
             </Link>
           </nav>
+        </div>
+      </section>
+
+      {/* Dvě cesty: učit se sám, nebo školení pro tým či úřad */}
+      <section className="border-b border-hairline">
+        <div className="mx-auto grid max-w-[var(--page-max)] gap-5 px-[var(--page-pad)] py-12 md:grid-cols-2">
+          {DOORS[locale].map((door) => (
+            <div
+              key={door.title}
+              className={`flex flex-col bg-card p-7 ${door.strong ? "border-2 border-ink" : "border border-hairline-strong"}`}
+            >
+              <p className="eyebrow text-faint">{door.eyebrow}</p>
+              <h2 className="display mt-2 text-[clamp(22px,3vw,30px)]">{door.title}</h2>
+              <p className="mt-3 max-w-[48ch] grow text-[15.5px] leading-relaxed text-muted">{door.text}</p>
+              <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                {door.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={p(l.href)} className="draw-link text-[15px] font-bold text-ink">
+                      {l.label} →
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 

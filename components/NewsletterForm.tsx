@@ -7,9 +7,10 @@ import { track } from "@vercel/analytics";
  * Co formulář nabízí. Výchozí `ebook` říká odměnu rovnou na tlačítku.
  * Přihlášení je dvoukrokové: po odeslání přijde e-mail s potvrzovacím
  * odkazem a e-book (nebo první díl kurzu) až po kliknutí na něj. `kurz` používá stránka /kurz, kde je nabídkou
- * sedmidenní e-mailový kurz, ne e-book.
+ * sedmidenní e-mailový kurz, ne e-book. `obce` používá /skoleni/obce: odměnou je příručka
+ * AI a data v práci zastupitele (jen česky, posílat se source="obce").
  */
-export type NewsletterOffer = "ebook" | "kurz";
+export type NewsletterOffer = "ebook" | "kurz" | "obce";
 
 /** Jméno skrytého pole-pasti. Schválně nic, co by vyplnil prohlížeč nebo správce hesel. */
 const HONEYPOT = "b_hp";
@@ -35,6 +36,12 @@ const T = {
         done: "Právě jsem vám poslal zprávu s odkazem. Klikněte na něj a první díl kurzu dorazí hned potom.",
         note: "Zdarma · žádný spam · odhlášení jedním klikem",
       },
+      obce: {
+        submit: "Chci příručku",
+        lead: "Příručka AI a data v práci zastupitele zdarma — 41 stran, PDF i webová verze.",
+        done: "Právě jsem vám poslal zprávu s odkazem. Klikněte na něj a příručka dorazí hned potom.",
+        note: "Pak 1 tip týdně · žádný spam · odhlášení jedním klikem",
+      },
     },
   },
   en: {
@@ -56,6 +63,13 @@ const T = {
         lead: "Seven days, seven emails, one skill a day.",
         done: "I have just sent you a message with a link. Click it and the first part of the course arrives right after.",
         note: "Free · no spam · unsubscribe in one click",
+      },
+      // Příručka pro obce je jen česky — anglický formulář nabízí e-book.
+      obce: {
+        submit: "Get the e-book",
+        lead: "The Top 30 tips e-book, free — it lands in your inbox right away.",
+        done: "I have just sent you a message with a link. Click it and the e-book arrives right after.",
+        note: "Then 1 tip a week · no spam · unsubscribe in one click",
       },
     },
   },

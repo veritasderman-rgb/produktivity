@@ -10,7 +10,8 @@ export type AudienceId =
   | "vyvojar"
   | "freelancer"
   | "rodic"
-  | "novinar";
+  | "novinar"
+  | "samosprava";
 
 export type Audience = {
   /** Hodnota v poli `audience` ve frontmatteru tipů. */
@@ -114,6 +115,17 @@ export const audiences: Audience[] = ([
     description: {
       cs: "Pro redaktory, editory a všechny, kdo píšou proti uzávěrce. Rešerše s dohledatelnými zdroji, data z veřejných registrů, krácení na přesný rozsah a práce s tónem — s jasnou čárou, kde končí pomocník a začíná autorská odpovědnost.",
       en: "For reporters, editors and anyone writing against a deadline. Research with sources you can trace, data from public registries, cutting to an exact length and working with tone — with a clear line where the assistant ends and your byline begins.",
+    },
+  },
+  {
+    id: "samosprava",
+    order: 9,
+    slug: { cs: "zastupitele", en: "local-government" },
+    name: { cs: "Zastupitelé a úředníci", en: "Local government" },
+    forWhom: { cs: "zastupitele a úředníky", en: "councillors and public officials" },
+    description: {
+      cs: "Pro zastupitele obcí, měst a krajů i pro úředníky, kteří jim chystají podklady. Stovky stran před jednáním, registr smluv, rozpočet, dotazy a žádosti podle 106 — s AI, která čte zdroj a cituje ho, a s jasným pravidlem, že podepisuje člověk.",
+      en: "For town and regional councillors and the officials who prepare their papers. Hundreds of pages before a meeting, the contract register, the budget and freedom-of-information requests — with AI that reads the source and cites it, and a clear rule that a human signs off.",
     },
   },
 ] satisfies Audience[]).sort((a, b) => a.order - b.order);

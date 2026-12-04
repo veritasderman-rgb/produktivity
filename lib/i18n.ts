@@ -223,6 +223,7 @@ const cs = {
     audiences: {
       manazer: "Manažeři", student: "Studenti", vyvojar: "Vývojáři", freelancer: "Freelanceři",
       ucitel: "Učitelé", marketer: "Marketing", rodic: "Rodiče", novinar: "Novináři",
+      samosprava: "Zastupitelé a úředníci",
     } as Record<string, string>,
   },
   cookies: {
@@ -438,6 +439,7 @@ const en: typeof cs = {
     audiences: {
       manazer: "Managers", student: "Students", vyvojar: "Developers", freelancer: "Freelancers",
       ucitel: "Teachers", marketer: "Marketers", rodic: "Parents", novinar: "Journalists",
+      samosprava: "Local government",
     },
   },
   cookies: {

@@ -33,8 +33,27 @@ const T = {
   },
 };
 
-export function LeadForm({ locale = "cs" }: { locale?: "cs" | "en" }) {
-  const t = T[locale] ?? T.cs;
+/** Úpravy textů formuláře pro poptávku školení obce, města nebo úřadu (/skoleni/obce). */
+const OBCE = {
+  done: "Díky za poptávku! Ozvu se vám do dvou pracovních dnů s návrhem termínu a programu.",
+  company: "Obec, město nebo úřad",
+  teamSize: "Kolik lidí by se školilo",
+  teamSizes: ["do 15 lidí", "15–30 lidí", "30–50 lidí", "víc než 50"],
+  note: "Co byste chtěli zvládnout?",
+  notePlaceholder:
+    "Např. podklady na jednání, kontrola smluv a rozpočtu, odpovědi občanům, datový web pro obec…",
+};
+
+export function LeadForm({
+  locale = "cs",
+  segment = "firmy",
+}: {
+  locale?: "cs" | "en";
+  /** `obce` přepne popisky na samosprávu a v Brevo uloží SOURCE=skoleni-obce. */
+  segment?: "firmy" | "obce";
+}) {
+  const base = T[locale] ?? T.cs;
+  const t = segment === "obce" && locale === "cs" ? { ...base, ...OBCE } : base;
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -74,6 +93,7 @@ export function LeadForm({ locale = "cs" }: { locale?: "cs" | "en" }) {
 
   return (
     <form onSubmit={submit} className="grid gap-4">
+      <input type="hidden" name="segment" value={segment} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="eyebrow text-faint">{t.name}</span>
