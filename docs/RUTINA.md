@@ -79,6 +79,11 @@ je jedna až dvě novinky a tři až čtyři stálé tipy.
 
 ### 4. Tvorba obsahu
 
+**Jazyk: nejdřív si přečti [`docs/STYL.md`](STYL.md).** Je závazný pro tipy, AI
+novinky, newsletter i návrhy social postů v češtině i angličtině. Háček je konkrétní
+situace, kroky píšeš jako kolega přes rameno, konec je další krok. Před kontrolou
+(krok 6) projdi tabulku zakázaných vzorců a každý nález přepiš.
+
 **Tip** (`content/tipy/<slug>.mdx`) — důkladný, okamžitě použitelný. Cílová
 délka je zhruba **2 normostrany (500–750 slov)** a struktura: úvodní háček →
 `## Vzorová situace` (konkrétní uvěřitelný scénář) → `## Jak na to` (podrobné
@@ -165,6 +170,7 @@ Po rozplánování spusť skript znovu a zkontroluj, že fronta odpovídá zám�
 - Build nejdřív zkontroluje interní odkazy (`scripts/check-links.mjs`) a na
   rozbitém odkazu skončí. Odkazuj jen na články, které v `content/` existují.
 - Diakritika, formát frontmatteru, unikátní slug.
+- Jazyk podle `docs/STYL.md`: v textu není žádný vzorec z tabulky „Čemu se vyhnout“.
 
 ### 7. Pull request
 
