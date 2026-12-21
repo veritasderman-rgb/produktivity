@@ -4,6 +4,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Základní bezpečnostní hlavičky pro celý web. CSP zatím ne — inline
+        // skripty (Consent Mode, JSON-LD) by potřebovaly nonce; viz README.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
         /*
          * E-book drží mimo výsledky vyhledávání hlavička, ne robots.txt.
          * `Disallow` totiž zakazuje jen stahování — adresa se ve výsledcích

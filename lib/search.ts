@@ -24,7 +24,7 @@ const STOPWORDS = new Set([
   // cs
   "a", "i", "o", "u", "k", "s", "v", "z", "ke", "ku", "se", "si", "ve", "ze", "na", "do", "od", "po",
   "pro", "pri", "bez", "nad", "pod", "za", "je", "to", "ten", "ta", "jak", "co", "kde", "kdy", "proc",
-  "nebo", "ani", "ale", "aby", "ze", "byt", "mam", "mit", "chci", "jde", "lze",
+  "nebo", "ani", "ale", "aby", "byt", "mam", "mit", "chci", "jde", "lze",
   // en
   "the", "an", "of", "to", "in", "on", "for", "and", "or", "is", "are", "how", "what", "with", "my", "do",
 ]);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { brevoListIds } from "@/lib/optin";
+import { rejectUnauthorizedCron } from "@/lib/api-guard";
 
 /**
  * Denní rozesílka sedmidenního kurzu — náhrada za Brevo Automations,
@@ -28,14 +29,10 @@ type BrevoContact = {
 };
 
 export async function GET(req: Request) {
-  // Autorizace: Vercel Cron posílá Bearer CRON_SECRET (pokud je nastavený),
-  // jinak aspoň hlavičku x-vercel-cron. Ručně jde spustit jen se secretem.
-  const secret = process.env.CRON_SECRET;
-  const auth = req.headers.get("authorization");
-  const isVercelCron = req.headers.get("x-vercel-cron") !== null;
-  if (secret ? auth !== `Bearer ${secret}` : !isVercelCron) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // Autorizace: Vercel Cron posílá Bearer CRON_SECRET. Bez secretu se nic
+  // nerozešle (lib/api-guard.ts). Ručně jde spustit se stejnou hlavičkou.
+  const rejected = rejectUnauthorizedCron(req);
+  if (rejected) return rejected;
 
   const apiKey = process.env.BREVO_API_KEY;
   // Anglická větev může mít vlastní seznam (BREVO_LIST_ID_EN) — projdeme oba.
@@ -80,20 +77,33 @@ export async function GET(req: Request) {
 
       const locale = attrs.LOCALE === "en" ? "en" : "cs";
       const nextDay = sentDays + 1;
-      const send = await brevo("/smtp/email", {
-        method: "POST",
-        body: JSON.stringify({ templateId: TEMPLATES[locale][nextDay - 1], to: [{ email: c.email }] }),
-      });
-      if (!send.ok) {
+      // Výjimka (síť) u jednoho kontaktu nesmí shodit rozesílku ostatním.
+      try {
+        const send = await brevo("/smtp/email", {
+          method: "POST",
+          body: JSON.stringify({ templateId: TEMPLATES[locale][nextDay - 1], to: [{ email: c.email }] }),
+        });
+        if (!send.ok) {
+          errors++;
+          console.error("kurz-drip: odeslání selhalo", c.email, send.status, await send.text());
+          continue;
+        }
+        sent++;
+        // Díl odešel — teď musí sednout i KURZ_DEN, jinak by zítřejší běh
+        // poslal stejný díl znovu. Při chybě jednou zopakujeme a nahlásíme to.
+        const mark = () =>
+          brevo(`/contacts/${encodeURIComponent(c.email)}`, {
+            method: "PUT",
+            body: JSON.stringify({ attributes: { KURZ_DEN: nextDay } }),
+          }).then((r) => r.ok, () => false);
+        if (!(await mark()) && !(await mark())) {
+          errors++;
+          console.error("kurz-drip: KURZ_DEN se neuložil, díl může odejít znovu", c.email, nextDay);
+        }
+      } catch (e) {
         errors++;
-        console.error("kurz-drip: odeslání selhalo", c.email, send.status, await send.text());
-        continue;
+        console.error("kurz-drip: chyba u kontaktu", c.email, e);
       }
-      await brevo(`/contacts/${encodeURIComponent(c.email)}`, {
-        method: "PUT",
-        body: JSON.stringify({ attributes: { KURZ_DEN: nextDay } }),
-      });
-      sent++;
     }
     if (offset + 500 >= data.count) break;
   }

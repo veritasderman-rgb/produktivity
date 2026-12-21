@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Jednorázové pomocné skripty k příručkám (CommonJS, cesty mimo repo).
+    "docs/**",
   ]),
 ]);
 

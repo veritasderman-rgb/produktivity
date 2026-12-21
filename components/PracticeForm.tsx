@@ -93,7 +93,12 @@ export function PracticeForm({ locale = "cs" }: { locale?: "cs" | "en" }) {
       const res = await fetch("/api/practice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, consent: data.consent === "on", locale }),
+        body: JSON.stringify({
+          ...data,
+          consent: data.consent === "on",
+          locale,
+          elapsed: Math.round(performance.now()),
+        }),
       });
       const body = await res.json();
       if (res.ok) {
@@ -154,6 +159,7 @@ export function PracticeForm({ locale = "cs" }: { locale?: "cs" | "en" }) {
           rows={5}
           required
           minLength={MIN_SOLVED}
+          maxLength={6000}
           placeholder={t.solvedPlaceholder}
           onChange={(e) => setSolvedLen(e.currentTarget.value.trim().length)}
           className={field}
@@ -169,6 +175,7 @@ export function PracticeForm({ locale = "cs" }: { locale?: "cs" | "en" }) {
           rows={8}
           required
           minLength={MIN_HOW}
+          maxLength={6000}
           placeholder={t.howPlaceholder}
           onChange={(e) => setHowLen(e.currentTarget.value.trim().length)}
           className={field}

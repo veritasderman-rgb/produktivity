@@ -116,6 +116,7 @@ export function PiratiSurvey() {
       grafika: fd.getAll("grafika"),
       pojmy: Object.fromEntries(POJMY.map((p) => [p, fd.get(`pojem-${p}`) ?? ""])),
       consent: fd.get("consent") === "on",
+      elapsed: Math.round(performance.now()),
     };
 
     if (OPEN.some((q) => String(fd.get(q.name) ?? "").trim().length < MIN_OPEN) ||

@@ -25,7 +25,7 @@ export function proxy(req: NextRequest) {
   if (isEnHost(host)) {
     if (pathname === "/cs" || pathname.startsWith("/cs/")) {
       const bare = pathname.replace(/^\/cs/, "") || "/";
-      return NextResponse.redirect(`https://${CS_DOMAIN}${bare === "/" ? "" : bare}` || `https://${CS_DOMAIN}`, 308);
+      return NextResponse.redirect(`https://${CS_DOMAIN}${bare === "/" ? "" : bare}`, 308);
     }
     if (pathname === "/en" || pathname.startsWith("/en/")) {
       const url = req.nextUrl.clone();

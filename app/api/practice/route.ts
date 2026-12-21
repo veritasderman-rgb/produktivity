@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clip, isBotSubmission } from "@/lib/api-guard";
 
 type Locale = "cs" | "en";
 
@@ -42,14 +43,18 @@ function esc(s: string): string {
     .replaceAll('"', "&quot;");
 }
 
-function str(v: unknown): string {
-  return typeof v === "string" ? v.trim() : "";
+/** Horní limit textů — e-mail s megabajty textu nikdo nepotřebuje. */
+const MAX_TEXT = 6000;
+
+function str(v: unknown, max = MAX_TEXT): string {
+  return clip(v, max);
 }
 
 // Příjem příspěvků do rubriky „Z praxe“ — nikam se neukládá, jde e-mailem
 // Josefovi přes Brevo transactional API. Vyžaduje env BREVO_API_KEY; bez něj
 // vrací srozumitelnou 503, aby formulář nikdy nepředstíral úspěch.
-// Anti-spam: honeypot pole `web` + minimální délky textů. Víc netřeba.
+// Anti-spam: honeypot pole `web`, časová pojistka (lib/api-guard.ts),
+// minimální i maximální délky textů.
 export async function POST(req: Request) {
   let data: Record<string, unknown>;
   try {
@@ -63,7 +68,7 @@ export async function POST(req: Request) {
 
   // Honeypot: lidé pole nevidí, roboti ho vyplní. Botovi předstíráme úspěch,
   // ať nezkouší varianty, a nic neodesíláme.
-  if (str(data.web) !== "") {
+  if (isBotSubmission(data.web, data.elapsed)) {
     return NextResponse.json({ ok: true });
   }
 
@@ -72,7 +77,7 @@ export async function POST(req: Request) {
   const role = str(data.role);
   const solved = str(data.solved);
   const how = str(data.how);
-  const tools = str(data.tools);
+  const tools = str(data.tools, 200);
 
   if (name.length < 2 || name.length > 100) {
     return NextResponse.json({ error: err.badName }, { status: 400 });

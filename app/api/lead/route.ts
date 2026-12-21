@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
+import { clip, isBotSubmission } from "@/lib/api-guard";
 
 // Poptávka školení — kontakt jde do Brevo s tagem "skoleni-lead".
 // Vyžaduje env BREVO_API_KEY (a volitelně BREVO_SKOLENI_LIST_ID).
+// Anti-spam: honeypot `web` + časová pojistka (lib/api-guard.ts); texty mají
+// horní limit délky. Existujícímu kontaktu se nepřepisuje SOURCE — jinak by
+// účastník kurzu (SOURCE=kurz) vypadl z /api/kurz-drip.
 export async function POST(req: Request) {
   let data: Record<string, unknown>;
   try {
@@ -13,6 +17,12 @@ export async function POST(req: Request) {
   const email = data.email;
   if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Zadejte platný e-mail." }, { status: 400 });
+  }
+
+  // Robot dostane stejnou odpověď jako člověk, jen se nic neuloží.
+  if (isBotSubmission(data.web, data.elapsed)) {
+    console.warn("Lead: odmítnuto jako bot");
+    return NextResponse.json({ ok: true });
   }
 
   const apiKey = process.env.BREVO_API_KEY;
@@ -27,19 +37,25 @@ export async function POST(req: Request) {
   }
 
   const listId = Number(process.env.BREVO_SKOLENI_LIST_ID);
+  const headers = { "api-key": apiKey, "Content-Type": "application/json" };
+  const existing = await fetch(`https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}`, {
+    headers,
+  });
   const res = await fetch("https://api.brevo.com/v3/contacts", {
     method: "POST",
-    headers: { "api-key": apiKey, "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({
       email,
       updateEnabled: true,
       ...(listId ? { listIds: [listId] } : {}),
       attributes: {
-        JMENO: String(data.name ?? ""),
-        FIRMA: String(data.company ?? ""),
-        TYM: String(data.teamSize ?? ""),
-        POZNAMKA: String(data.note ?? "").slice(0, 1000),
-        SOURCE: data.segment === "obce" ? "skoleni-obce" : "skoleni-lead",
+        JMENO: clip(data.name, 100),
+        FIRMA: clip(data.company, 150),
+        TYM: clip(data.teamSize, 40),
+        POZNAMKA: clip(data.note, 1000),
+        ...(existing.ok
+          ? {}
+          : { SOURCE: data.segment === "obce" ? "skoleni-obce" : "skoleni-lead" }),
       },
     }),
   });
