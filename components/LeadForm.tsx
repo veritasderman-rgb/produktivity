@@ -65,7 +65,7 @@ export function LeadForm({
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, elapsed: Math.round(performance.now()) }),
       });
       const body = await res.json();
       if (res.ok) {
@@ -94,6 +94,13 @@ export function LeadForm({
   return (
     <form onSubmit={submit} className="grid gap-4">
       <input type="hidden" name="segment" value={segment} />
+      {/* Honeypot proti spamu — lidé pole nevidí, roboti ho vyplní. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input name="web" type="text" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="eyebrow text-faint">{t.name}</span>

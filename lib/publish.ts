@@ -33,9 +33,14 @@ export function todayPrague(): string {
   return pragueDate.format(new Date());
 }
 
-/** Je položka s tímhle datem už venku? Chybějící nebo nečitelné datum nic neskrývá. */
+/**
+ * Je položka s tímhle datem už venku? Chybějící nebo nečitelné datum nic
+ * neskrývá — překlep v `date` proto zastaví už kontrola před buildem
+ * (scripts/check-links.mjs). Datum bez uvozovek vrací YAML jako Date.
+ */
 export function isPublished(date: unknown): boolean {
   if (process.env.SHOW_SCHEDULED === "1") return true;
+  if (date instanceof Date && !Number.isNaN(date.getTime())) date = date.toISOString();
   if (typeof date !== "string" || !DATE_RE.test(date)) return true;
   return date.slice(0, 10) <= todayPrague();
 }

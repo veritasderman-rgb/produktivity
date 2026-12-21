@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { createDraft, DRAFT_WEEKDAY, weekdayOf } from "@/lib/newsletter-draft";
 import { todayPrague } from "@/lib/publish";
+import { rejectUnauthorizedCron } from "@/lib/api-guard";
 
 /**
  * Denní obnova webu kvůli frontě publikování (lib/publish.ts).
@@ -19,13 +20,9 @@ import { todayPrague } from "@/lib/publish";
  * upravit nebo plánování zrušit. Ručně: `?newsletter=1`.
  */
 export async function GET(req: Request) {
-  // Stejná autorizace jako u /api/kurz-drip.
-  const secret = process.env.CRON_SECRET;
-  const auth = req.headers.get("authorization");
-  const isVercelCron = req.headers.get("x-vercel-cron") !== null;
-  if (secret ? auth !== `Bearer ${secret}` : !isVercelCron) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // Stejná autorizace jako u /api/kurz-drip — bez CRON_SECRET se neprovede nic.
+  const rejected = rejectUnauthorizedCron(req);
+  if (rejected) return rejected;
 
   revalidatePath("/", "layout");
 

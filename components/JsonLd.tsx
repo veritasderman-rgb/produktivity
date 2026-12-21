@@ -3,8 +3,9 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      // JSON.stringify výstup je bezpečný — data jsou naše vlastní, ne uživatelská
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // Data jsou naše vlastní (frontmatter), ale „</script>“ v titulku by
+      // tag ukončil — `<` proto escapujeme, JSON zůstává platný.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isBotSubmission } from "@/lib/api-guard";
 import { neon } from "@neondatabase/serverless";
 import {
   GRAFIKA,
@@ -98,7 +99,8 @@ Josef Pavlovic`;
 // Odpovědi se ukládají do Neonu (env DATABASE_URL, tabulka pirati_dotaznik),
 // vyplňující pak dostane přes Resend (env RESEND_API_KEY) doporučené čtení.
 // Když selže jen e-mail, odpověď zůstává uložená a formulář hlásí úspěch.
-// Anti-spam: honeypot pole `web` + povinné délky otevřených odpovědí.
+// Anti-spam: honeypot pole `web`, časová pojistka (lib/api-guard.ts)
+// a povinné délky otevřených odpovědí.
 export async function POST(req: Request) {
   let data: Record<string, unknown>;
   try {
@@ -108,7 +110,7 @@ export async function POST(req: Request) {
   }
 
   // Honeypot: lidé pole nevidí, roboti ho vyplní. Botovi předstíráme úspěch.
-  if (str(data.web) !== "") {
+  if (isBotSubmission(data.web, data.elapsed)) {
     return NextResponse.json({ ok: true, emailSent: true });
   }
 

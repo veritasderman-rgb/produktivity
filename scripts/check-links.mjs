@@ -9,6 +9,10 @@
  *
  * Odkaz na článek, který ještě čeká ve frontě publikování (budoucí `date`),
  * se počítá jako platný — soubor existuje, jen ještě nevyšel.
+ *
+ * Zároveň hlídá pole `date` ve frontmatteru: musí to být skutečné datum
+ * v uvozovkách ("YYYY-MM-DD"). Překlep by jinak článek z fronty publikování
+ * vydal hned (lib/publish.ts nečitelné datum neskrývá).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -73,6 +77,24 @@ function* walk(dir) {
   }
 }
 
+/** Vrátí důvod, proč je řádek `date:` ve frontmatteru špatně, nebo null. */
+function checkDate(lines) {
+  if (lines[0]?.trim() !== "---") return null;
+  for (let i = 1; i < lines.length && lines[i].trim() !== "---"; i++) {
+    const m = lines[i].match(/^date:\s*(.*?)\s*(#.*)?$/);
+    if (!m) continue;
+    const q = m[1].match(/^(["'])(\d{4})-(\d{2})-(\d{2})\1$/);
+    if (!q) return { line: i + 1, reason: `datum ${m[1]} není ve tvaru "YYYY-MM-DD"` };
+    const [y, mo, d] = [Number(q[2]), Number(q[3]), Number(q[4])];
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+      return { line: i + 1, reason: `datum ${m[1]} neexistuje` };
+    }
+    return null;
+  }
+  return null;
+}
+
 const LINK_RE = /\]\((\/[^)\s]*)\)|href=["'](\/[^"']*)["']/g;
 const problems = [];
 let files = 0;
@@ -83,6 +105,9 @@ for (const file of walk(CONTENT)) {
   const rel = path.relative(ROOT, file);
   const fileLocale = rel.startsWith(path.join("content", "en") + path.sep) ? "en" : "cs";
   const lines = fs.readFileSync(file, "utf8").split("\n");
+  // SABLONA.md je pracovní podklad s ukázkovým datem, web ho nenačítá.
+  const badDate = path.basename(file) === "SABLONA.md" ? null : checkDate(lines);
+  if (badDate) problems.push(`${rel}:${badDate.line}  date  — ${badDate.reason}`);
   let fenced = false;
   lines.forEach((line, i) => {
     // Ukázky kódu obsahují příklady adres, ne odkazy.
@@ -99,7 +124,7 @@ for (const file of walk(CONTENT)) {
 }
 
 if (problems.length > 0) {
-  console.error(`Rozbité interní odkazy (${problems.length}):\n`);
+  console.error(`Rozbité interní odkazy nebo data (${problems.length}):\n`);
   for (const p of problems) console.error("  " + p);
   console.error(`\nZkontrolováno ${links} odkazů v ${files} souborech.`);
   process.exit(1);

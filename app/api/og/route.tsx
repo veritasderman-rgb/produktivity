@@ -74,6 +74,11 @@ export async function GET(req: Request) {
         />
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      // Karta pro stejné parametry je vždy stejná — ať ji CDN nerenderuje znovu.
+      headers: { "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable" },
+    },
   );
 }

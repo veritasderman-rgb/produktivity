@@ -1,0 +1,37 @@
+# Kontrola každého PR a pushe: typy, lint, testy, odkazy a build.
+# Na Vercelu běží jen `prebuild` (kontrola odkazů) — tohle chytí chybu dřív,
+# než se PR sloučí.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [claude/produktivni-cz-web-71w45t]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Testy
+        run: npm test
+      - name: Build (včetně kontroly odkazů a dat)
+        run: npm run build
