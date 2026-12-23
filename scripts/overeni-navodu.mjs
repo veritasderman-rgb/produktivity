@@ -104,15 +104,16 @@ export function zkontroluj(navod, vystup) {
   };
 }
 
-export function zprava(hotove, celkem, duvod) {
+export function zprava(hotove, celkem, duvod, selhalo = []) {
   const r = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
   const poradi = { vysoka: 0, stredni: 1, nizka: 2 };
   const nalezu = (h, z) => h.nalezy.filter((n) => n.verdikt !== "nelze_overit" && n.zavaznost === z).length;
-  const cena = hotove.reduce((s, h) => s + h.cena_usd, 0);
+  const soucet = (pole) => pole.reduce((s, h) => s + h.cena_usd, 0);
+  const nedokonceno = selhalo.length ? ` a ${soucet(selhalo).toFixed(2)} USD za ${selhalo.length} nedokončených pokusů` : "";
   const o = [
     "# Ověření velkých návodů na Produktivni.cz",
     "",
-    `Prošlo ${hotove.length} z ${celkem} návodů. Odhad ceny ${cena.toFixed(2)} USD. Konec: ${duvod}.`,
+    `Prošlo ${hotove.length} z ${celkem} návodů. Odhad ceny ${soucet(hotove).toFixed(2)} USD${nedokonceno}. Konec: ${duvod}.`,
     "",
     "Nálezy jsou návrhy k ověření člověkem. Texty ani pole `tested` se nezměnily.",
     "",
@@ -183,7 +184,9 @@ export async function spust(navody, { slozka, strop, stropNavodu, konec, soubezn
   let bezi = 0;
   let chybRadou = 0;
   let duvod = "hotovo";
-  const selhalo = [];
+  // Pokusy z předchozího běhu zůstávají v přehledu, aby v součtu nechyběla jejich cena.
+  const souborSelhalo = path.join(slozka, "selhalo.json");
+  const selhalo = fs.existsSync(souborSelhalo) ? JSON.parse(fs.readFileSync(souborSelhalo, "utf8")) : [];
   const stop = new AbortController();
   const casovac = setTimeout(
     () => {
@@ -220,7 +223,7 @@ export async function spust(navody, { slozka, strop, stropNavodu, konec, soubezn
         fs.writeFileSync(soubor(n), JSON.stringify(h, null, 1));
         log(`✓ ${n.slug} · nálezů ${h.nalezy.length} · celkem ${utraceno.toFixed(2)} USD`);
       } else if (!stop.signal.aborted) {
-        selhalo.push({ slug: n.slug, chyba: r.chyba });
+        selhalo.push({ slug: n.slug, chyba: r.chyba, cena_usd: r.cena });
         log(`✗ ${n.slug} · ${r.chyba}`);
         // Prázdný kredit nebo neplatný klíč: nemá smysl pokračovat.
         if (++chybRadou >= 4) {
@@ -233,8 +236,8 @@ export async function spust(navody, { slozka, strop, stropNavodu, konec, soubezn
   await Promise.all(Array.from({ length: soubezne }, delnik));
   clearTimeout(casovac);
   const hotove = navody.filter((n) => fs.existsSync(soubor(n))).map((n) => JSON.parse(fs.readFileSync(soubor(n), "utf8")));
-  fs.writeFileSync(path.join(slozka, "zprava.md"), zprava(hotove, navody.length, duvod));
-  fs.writeFileSync(path.join(slozka, "selhalo.json"), JSON.stringify(selhalo, null, 1));
+  fs.writeFileSync(path.join(slozka, "zprava.md"), zprava(hotove, navody.length, duvod, selhalo));
+  fs.writeFileSync(souborSelhalo, JSON.stringify(selhalo, null, 1));
   return { utraceno, duvod, hotovo: hotove.length, celkem: navody.length };
 }
 

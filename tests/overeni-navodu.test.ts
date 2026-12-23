@@ -37,10 +37,12 @@ describe("ověření návodů", () => {
 
   it("po čtyřech chybách za sebou skončí", async () => {
     let volani = 0;
-    const r = await spust(Array.from({ length: 20 }, (_, i) => navod(`n${i}`)), volby({
-      soubezne: 1, zavolej: async () => { volani++; return { cena: 0, vystup: null, chyba: "kredit" }; },
-    }));
+    const v = volby({
+      soubezne: 1, zavolej: async () => { volani++; return { cena: 1.5, vystup: null, chyba: "kredit" }; },
+    });
+    const r = await spust(Array.from({ length: 20 }, (_, i) => navod(`n${i}`)), v);
     expect(volani).toBe(4);
+    expect(fs.readFileSync(path.join(v.slozka, "zprava.md"), "utf8")).toContain("6.00 USD za 4 nedokončených");
     expect(r.duvod).toBe("čtyři chyby za sebou");
   });
 });
