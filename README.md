@@ -51,7 +51,7 @@ CI (`.github/workflows/ci.yml`) na každém PR spouští typy, lint, testy a bui
 | Endpoint | Kdy (UTC) | Co dělá |
 |---|---|---|
 | `/api/kurz-drip` | denně 6:00 | rozešle další díl sedmidenního kurzu |
-| `/api/publikace` | denně 23:10 | obnoví web kvůli frontě publikování; ve středu připraví newsletter na čtvrtek 8:00 |
+| `/api/publikace` | denně 23:10 | obnoví web kvůli frontě publikování; ve středu připraví newsletter na čtvrtek 8:00; ve čtvrtek ho dožene jako koncept, když ve středu nevznikl |
 | `/api/flash` | denně 4:20, záloha 5:20 | připraví krátké zprávy na celý den (`docs/FLASH.md`) |
 
 Všechny vyžadují hlavičku `Authorization: Bearer $CRON_SECRET` (Vercel ji posílá sám, když je proměnná nastavená).
