@@ -1,0 +1,70 @@
+# Ověření velkých návodů bez pole `tested` proti dokumentaci nástrojů
+# (scripts/overeni-navodu.mjs, Claude Agent SDK). Jen ruční spuštění.
+# Repozitář nemění: výsledek je artefakt „overeni-navodu“ (zprava.md + JSON).
+# Repo je veřejné, artefakt si může stáhnout každý přihlášený na GitHubu.
+#
+# Vyžaduje repo secret ANTHROPIC_API_KEY.
+
+name: Overeni navodu
+
+on:
+  workflow_dispatch:
+    inputs:
+      strop:
+        description: "Strop útraty v USD"
+        default: "40"
+      limit:
+        description: "Nejvýš kolik návodů (od nejkratších)"
+        default: "60"
+      konec:
+        description: "Kdy nejpozději skončit"
+        default: "2026-12-24T23:00:00+01:00"
+      navazat:
+        description: "Číslo předchozího běhu z URL (runs/ČÍSLO), jehož hotové návody se nemají platit znovu"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: overeni-navodu
+
+jobs:
+  overeni:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Převzít hotové návody z předchozího běhu
+        if: inputs.navazat != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEH: ${{ inputs.navazat }}
+        run: gh run download "$BEH" --name overeni-navodu --dir "$RUNNER_TEMP/overeni"
+
+      # SDK je mimo repozitář, aby se nedostalo do package.json webu.
+      - name: Ověření
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STROP: ${{ inputs.strop }}
+          LIMIT: ${{ inputs.limit }}
+          KONEC: ${{ inputs.konec }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sdk" --no-audit --no-fund @anthropic-ai/claude-agent-sdk@0.3.357
+          export OVERENI_SDK="$RUNNER_TEMP/sdk/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs"
+          node scripts/overeni-navodu.mjs --strop "$STROP" --limit "$LIMIT" --konec "$KONEC" --slozka "$RUNNER_TEMP/overeni"
+
+      - name: Uložit výsledek
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: overeni-navodu
+          path: ${{ runner.temp }}/overeni
+          if-no-files-found: warn
+          retention-days: 30
