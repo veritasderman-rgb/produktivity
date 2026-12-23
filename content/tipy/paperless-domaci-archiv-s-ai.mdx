@@ -225,7 +225,14 @@ Na Docker Desktopu se `host.docker.internal` překládá sám. Na Linuxu přidej
       - "host.docker.internal=host-gateway"
 ```
 
-Ollama poslouchá ve výchozím stavu jen na `127.0.0.1`, takže z kontejneru na Linuxu ji neuvidíte. Upravíte to přes `systemctl edit ollama.service` s řádkem `Environment="OLLAMA_HOST=0.0.0.0:11434"`, potom `systemctl daemon-reload` a restart služby. Takto otevřená Ollama je dostupná i ostatním v síti, proto přístup omezte firewallem. Po změnách spusťte `docker compose up -d`.
+Ollama poslouchá ve výchozím stavu jen na `127.0.0.1`, takže z kontejneru na Linuxu ji neuvidíte. Spusťte `sudo systemctl edit ollama.service` a vložte oba řádky, bez hlavičky `[Service]` systém nastavení ignoruje:
+
+```ini
+[Service]
+Environment="OLLAMA_HOST=0.0.0.0:11434"
+```
+
+Potom spusťte `sudo systemctl daemon-reload` a `sudo systemctl restart ollama`. Takto otevřená Ollama je dostupná i ostatním v síti, proto přístup omezte firewallem. Po změnách spusťte `docker compose up -d`.
 
 ### Aby nic neodcházelo ven
 
