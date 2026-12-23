@@ -12,6 +12,9 @@ import { Reveal } from "@/components/Reveal";
 import { tipOfTheDay } from "@/lib/related";
 import { formatCount, getDict, isLocale, localePath, type Locale } from "@/lib/i18n";
 import { ogImage } from "@/lib/og";
+import { FlashList } from "@/components/FlashList";
+import { latestFlashes } from "@/lib/flash";
+import { FLASH_T } from "@/lib/flash-texts";
 
 /** Dva vchody pod hero: čtenář, který se chce učit sám, a firma nebo úřad, který chce školení. */
 const DOORS: Record<Locale, { eyebrow: string; title: string; text: string; strong: boolean; links: { label: string; href: string }[] }[]> = {
@@ -85,7 +88,7 @@ export async function generateMetadata({
   };
 }
 
-export const revalidate = 3600; // tip dne se obměňuje bez nového deploye
+export const revalidate = 900; // zprávy Flash vycházejí po hodině, tip dne se mění denně
 
 export default async function HomePage({
   params,
@@ -96,6 +99,7 @@ export default async function HomePage({
   const locale: Locale = isLocale(raw) ? raw : "cs";
   const t = getDict(locale).home;
   const p = (path: string) => localePath(locale, path);
+  const flashes = await latestFlashes(locale, 5);
 
   // Živá čísla — všechno se počítá za běhu buildu, nic není napsané natvrdo.
   const tips = getAllTips(locale);
@@ -224,6 +228,22 @@ export default async function HomePage({
           ))}
         </div>
       </section>
+
+      {/* Flash: posledních pět krátkých zpráv. Dokud žádná nevyšla, blok tu není. */}
+      {flashes.length > 0 && (
+        <section className="border-b border-hairline">
+          <div className="mx-auto max-w-[var(--page-max)] px-[var(--page-pad)] py-14">
+            <p className="eyebrow mb-2 text-accent">Flash</p>
+            <h2 className="display text-[clamp(24px,3.6vw,34px)]">{FLASH_T[locale].homeTitle}</h2>
+            <div className="mt-4 border-t border-hairline">
+              <FlashList items={flashes} locale={locale} showDay />
+            </div>
+            <Link href={p("/flash")} className="draw-link mt-6 inline-block text-[14px] font-bold">
+              {FLASH_T[locale].all}
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Profesní dlaždice */}
       <section className="border-b border-hairline bg-surface">
