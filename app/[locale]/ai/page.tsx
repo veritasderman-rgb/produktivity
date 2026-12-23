@@ -16,7 +16,7 @@ const T = {
     heading: "AI & produktivita",
     leadA: "AI mění pravidla produktivity rychleji, než stíháme číst. Tady najdete novinky ",
     leadStrong: "přeložené do praxe",
-    leadB: ": co nový nástroj či funkce umí, co to znamená pro vaši práci a jak to zapojit ještě dnes. Novinky sbírá automatizovaná rutina — a každou schvaluje lidská redakce.",
+    leadB: ": co nový nástroj či funkce umí, co to znamená pro vaši práci a jak to zapojit ještě dnes. Články na této stránce sbírá automatizovaná rutina a každý schvaluje lidská redakce. Krátké zprávy bez schvalování najdete ve ",
     itemLabel: "AI novinka",
     readTime: "min čtení",
     readMore: "Číst celou novinku",
@@ -36,7 +36,7 @@ const T = {
     heading: "AI & productivity",
     leadA: "AI is rewriting the rules of productivity faster than anyone can read. What you get here is news ",
     leadStrong: "translated into practice",
-    leadB: ": what the new tool or feature does, what it means for your work and how to put it to use today. An automated routine collects the news — a human editor approves every single item.",
+    leadB: ": what the new tool or feature does, what it means for your work and how to put it to use today. An automated routine collects the articles on this page and a human editor approves each one. Short items without human approval are in ",
     itemLabel: "AI update",
     readTime: "min read",
     readMore: "Read the full update",
@@ -111,6 +111,7 @@ export default async function AiPage({
         {t.leadA}
         <strong className="text-ink">{t.leadStrong}</strong>
         {t.leadB}
+        <Link href={localePath(locale, "/flash")} className="draw-link font-semibold">Flash</Link>.
       </p>
 
       {news.length > 0 ? (

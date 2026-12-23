@@ -10,6 +10,7 @@ import { getAllInterviews } from "@/lib/interviews";
 import { getAllPracticePosts } from "@/lib/practice";
 import { getPaths } from "@/lib/paths";
 import { themeIds } from "@/lib/shelves";
+import { flashDays } from "@/lib/flash";
 
 const BASE = "https://www.produktivni.cz";
 const EN_BASE = "https://www.productive.tips";
@@ -23,13 +24,21 @@ function withAlternates(csPath: string, hasEn: boolean) {
 // Fronta publikování: článek vyjde v den svého `date`, stránka se proto obnovuje sama (lib/publish.ts).
 export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const flash = (await flashDays()).flatMap((day) => {
+    const path = `/flash/${day}`;
+    return [
+      { url: `${BASE}${path}`, lastModified: day, changeFrequency: "yearly" as const, priority: 0.4, ...withAlternates(path, true) },
+      { url: `${EN_BASE}${path}`, lastModified: day, changeFrequency: "yearly" as const, priority: 0.3 },
+    ];
+  });
+
   const enTips = new Set(getAllTips("en").map((t) => t.slug));
   const enChapters = new Set(getAllChapters("en").map((c) => c.slug));
   const enNews = new Set(getAllNews("en").map((n) => n.slug));
 
   const staticPaths = [
-    "", "/prirucka", "/tipy", "/deset-minut", "/cesty", "/ai", "/prompty", "/sablony", "/kurz", "/gadgety", "/slovnik", "/kam-dal", "/konektory", "/newsletter", "/newsletter/ukazka", "/newsletter/archiv", "/start",
+    "", "/prirucka", "/tipy", "/deset-minut", "/cesty", "/ai", "/flash", "/prompty", "/sablony", "/kurz", "/gadgety", "/slovnik", "/kam-dal", "/konektory", "/newsletter", "/newsletter/ukazka", "/newsletter/archiv", "/start",
     "/nastroje", "/nastroje/kviz", "/nastroje/diagnostika", "/nastroje/pomodoro", "/nastroje/sazba",
     "/nastroje/promptovac", "/nastroje/audit-casu",
     "/rozhovory", "/z-praxe", "/zmeny", "/nove", "/agenti",
@@ -240,7 +249,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const all: MetadataRoute.Sitemap = [
-    ...staticRoutes, ...csOnly, ...proHub, ...proPages, ...chapters, ...tips, ...news,
+    ...staticRoutes, ...flash, ...csOnly, ...proHub, ...proPages, ...chapters, ...tips, ...news,
     ...promptArticles, ...interviews, ...practice, ...learningPaths, ...agents,
     ...issues,
   ];

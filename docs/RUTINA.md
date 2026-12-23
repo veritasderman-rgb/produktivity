@@ -9,7 +9,8 @@ změny chování dělejte úpravou tohoto souboru, ne úpravou triggeru.
 Jednou týdně najít pět skutečně nových, hodnotných tipů nebo AI novinek,
 napsat je ve formátu webu, **rozplánovat je na pondělí až pátek následujícího
 týdne** a otevřít jeden pull request ke schválení. **Nic se nepublikuje bez
-lidského schválení (merge).**
+lidského schválení (merge).** Jedinou výjimkou je rubrika Flash, která běží
+mimo tuto rutinu a má vlastní pravidla v `docs/FLASH.md`.
 
 ### Proč pět najednou a postupně
 

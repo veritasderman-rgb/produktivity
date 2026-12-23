@@ -37,7 +37,11 @@ CI (`.github/workflows/ci.yml`) na každém PR spouští typy, lint, testy a bui
 | `OPTIN_SECRET` | klíč podpisu potvrzovacích odkazů; bez něj se odvozuje z `BREVO_API_KEY` a rotace klíče zneplatní rozeslané odkazy |
 | `CRON_SECRET` | **povinné** — bez něj crony vrací 503 a nic neprovedou |
 | `NEWSLETTER_AUTOSEND` | `0` = newsletter jen jako koncept, bez naplánování |
-| `DATABASE_URL`, `RESEND_API_KEY`, `PIRATI_DOTAZNIK_FROM` | dotazník ke školení |
+| `DATABASE_URL` | Neon: dotazník ke školení a rubrika Flash |
+| `RESEND_API_KEY`, `PIRATI_DOTAZNIK_FROM` | dotazník ke školení |
+| `ANTHROPIC_API_KEY` | rubrika Flash (výběr, psaní a kontrola zpráv) |
+| `FLASH_ENABLED` | `0` = denní běh Flash se vypne, vydané zprávy zůstanou |
+| `FLASH_MODEL` | jiný model pro Flash (výchozí je v `lib/flash-ai.ts`) |
 | `SITE_URL`, `CS_DOMAIN`, `EN_DOMAIN` | domény (výchozí hodnoty v kódu) |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics (Consent Mode v2) |
 | `SHOW_SCHEDULED`, `PUBLISH_TODAY` | náhled naplánovaných článků / podvržené dnešní datum |
@@ -48,8 +52,9 @@ CI (`.github/workflows/ci.yml`) na každém PR spouští typy, lint, testy a bui
 |---|---|---|
 | `/api/kurz-drip` | denně 6:00 | rozešle další díl sedmidenního kurzu |
 | `/api/publikace` | denně 23:10 | obnoví web kvůli frontě publikování; ve středu připraví newsletter na čtvrtek 8:00 |
+| `/api/flash` | denně 4:20, záloha 5:20 | připraví krátké zprávy na celý den (`docs/FLASH.md`) |
 
-Oba vyžadují hlavičku `Authorization: Bearer $CRON_SECRET` (Vercel ji posílá sám, když je proměnná nastavená).
+Všechny vyžadují hlavičku `Authorization: Bearer $CRON_SECRET` (Vercel ji posílá sám, když je proměnná nastavená).
 
 ## Bezpečnost
 

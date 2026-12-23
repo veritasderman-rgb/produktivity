@@ -45,6 +45,8 @@ export async function GET() {
     "",
     "## AI novinky",
     "",
+    "Krátké zprávy během dne, sestavené AI bez lidské kontroly, vždy s odkazem na zdroj: https://www.produktivni.cz/flash",
+    "",
     ...news.map((n) => `- [${n.title}](https://www.produktivni.cz/ai/${n.slug}): ${n.excerpt}`),
     "",
     "## Agenti a vlastní AI",

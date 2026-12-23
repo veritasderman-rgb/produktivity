@@ -101,6 +101,7 @@ export default async function RootLayout({
     { href: p("/cesty"), label: t.nav.paths },
     { href: p(audienceBase(locale)), label: t.nav.forWhom, dropdown: true },
     { href: p("/ai"), label: t.nav.ai },
+    { href: p("/flash"), label: "Flash" },
     { href: p("/agenti"), label: t.nav.agents },
     { href: p("/prompty"), label: t.nav.prompts },
     { href: p("/nastroje"), label: t.nav.tools },
@@ -152,9 +153,9 @@ export default async function RootLayout({
                 <span className="eyebrow mt-1 block text-accent">{t.siteTld}</span>
               </span>
             </Link>
-            {/* Plná navigace až od 1100 px: devět položek se do užší hlavičky
+            {/* Plná navigace až od 1260 px: deset položek se do užší hlavičky
                 nevejde bez lámání. Pod tím ji nahrazuje jedno tlačítko Menu. */}
-            <nav className="flex items-center gap-0.5 max-[1099px]:hidden" aria-label="Main navigation">
+            <nav className="flex items-center gap-0.5 max-[1260px]:hidden" aria-label="Main navigation">
               {nav.map((item) =>
                 item.dropdown ? (
                   <NavAi
@@ -185,7 +186,7 @@ export default async function RootLayout({
               </Link>
             </nav>
             {/* Telefon a tablet: jediná řada — logo, lupa, menu. */}
-            <div className="flex items-center gap-2 min-[1100px]:hidden">
+            <div className="flex items-center gap-2 min-[1260px]:hidden">
               <SearchTrigger
                 label={t.search.open}
                 className="inline-flex h-11 w-11 items-center justify-center"
@@ -290,6 +291,7 @@ gtag('config', '${GA_ID}');`}
                 <li><Link href={p("/slovnik")} className="draw-link">{t.footer.glossary}</Link></li>
                 <li><Link href={p("/kam-dal")} className="draw-link">{t.footer.resources}</Link></li>
                 <li><Link href={p("/konektory")} className="draw-link">{t.footer.connectors}</Link></li>
+                <li><Link href={p("/flash")} className="draw-link">{t.footer.flash}</Link></li>
                 <li><Link href={p("/nove")} className="draw-link">{t.footer.whatsNew}</Link></li>
                 <li><Link href={p("/zmeny")} className="draw-link">{t.footer.changes}</Link></li>
                 <li><Link href={p("/ulozene")} className="draw-link">{t.footer.saved}</Link></li>

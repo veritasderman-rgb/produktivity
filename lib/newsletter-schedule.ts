@@ -37,7 +37,7 @@ function pragueParts(at: Date): Parts {
 }
 
 /** Posun českého času proti UTC v minutách pro daný okamžik (60 v zimě, 120 v létě). */
-function pragueOffsetMinutes(at: Date): number {
+export function pragueOffsetMinutes(at: Date): number {
   const p = pragueParts(at);
   const wall = Date.UTC(p.y, p.m - 1, p.d, p.hh, p.mm);
   return Math.round((wall - Math.floor(at.getTime() / 60000) * 60000) / 60000);
