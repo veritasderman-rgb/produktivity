@@ -26,9 +26,35 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
+
+      # Akce níže při odmítnutém klíči hlásí jen „is_error:true“. Tenhle krok
+      # pošle nejmenší možný dotaz a vypíše skutečný důvod (kredit, klíč, model).
+      # Hodnotu klíče nikdy nevypisuje; repozitář i záznamy jsou veřejné.
+      - name: Kontrola klice Claude API
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Secret ANTHROPIC_API_KEY je prázdný. Doplňte ho v Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          case "$KEY" in
+            *[[:space:]]*) echo "::error::V ANTHROPIC_API_KEY je mezera nebo konec řádku. Vložte klíč znovu bez nich."; exit 1 ;;
+            sk-ant-oat*) echo "::error::V ANTHROPIC_API_KEY je token předplatného, ne API klíč. Klíč začíná sk-ant-api."; exit 1 ;;
+          esac
+          status=$(curl -sS -m 60 -o odpoved.json -w '%{http_code}' https://api.anthropic.com/v1/messages \
+            -H "x-api-key: $KEY" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
+            -d '{"model":"claude-haiku-5-5","max_tokens":16,"messages":[{"role":"user","content":"ok"}]}')
+          if [ "$status" != "200" ]; then
+            reason=$(jq -r '"\(.error.type): \(.error.message)"' odpoved.json 2>/dev/null | head -c 300 | tr '\n' ' ')
+            echo "::error::Claude API odmítlo klíč (HTTP $status). $reason"
+            exit 1
+          fi
+          rm -f odpoved.json
+          echo "Klíč funguje."
 
       - name: Redakcni rutina (Claude)
         uses: anthropics/claude-code-action@v1
