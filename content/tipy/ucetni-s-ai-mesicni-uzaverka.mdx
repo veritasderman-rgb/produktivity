@@ -1,0 +1,322 @@
+---
+title: "Účetní a AI: měsíční uzávěrka od dokladů po upomínky"
+excerpt: "Jak projít jeden měsíc s AI krok za krokem: sběr dokladů, párování plateb, kontroly, otázky na klienta a upomínky. Co dělá asistent a co vždy účetní."
+category: "workflow"
+platform: "vsude"
+audience: ["freelancer"]
+keys: []
+saves: "hodiny ručního dohledávání a přepisování měsíčně"
+date: "2027-01-12"
+updated: "2026-12-23"
+tldr: >-
+  AI v uzávěrce třídí doklady, páruje je s platbami a píše seznam dotazů i upomínky. Nerozhoduje o DPH, nepotvrzuje zaúčtování a nic neodesílá bez schválení. Každá část má kontrolní součet, který nezávisí na tom, co asistent napsal.
+faq:
+  - q: >-
+      Může AI za účetní podat přiznání k DPH?
+    a: >-
+      Nemělo by. Podklady vám může připravit a zkontrolovat, ale odpovědnost za podané přiznání a kontrolní hlášení nese plátce a ten, kdo je za něj sestavuje.
+  - q: >-
+      Můžu do AI nahrát bankovní výpis klienta?
+    a: >-
+      Jen do nástroje, na který máte smluvní podmínky odpovídající zpracování cizích dat, a po odstranění zbytečných údajů. Osobní tarify mají jiné podmínky než firemní a placený účet sám o sobě ochranu nezaručuje.
+  - q: >-
+      Jak dlouho musím daňové doklady uchovávat?
+    a: >-
+      Zákon o DPH (§ 35) ukládá plátcům a identifikovaným osobám uchovávat daňové doklady 10 let od konce zdaňovacího období, ve kterém se plnění uskutečnilo.
+  - q: >-
+      Kolik úroků si můžu účtovat za pozdní platbu?
+    a: >-
+      Zákonný úrok z prodlení je repo sazba ČNB k prvnímu dni pololetí, ve kterém prodlení začalo, plus 8 procentních bodů. Ve vztahu mezi podnikateli lze žádat i náklady spojené s uplatněním pohledávky nejméně 1 200 Kč.
+  - q: >-
+      Jaký nástroj na to potřebuji?
+    a: >-
+      Stačí tabulkový procesor a chatovací asistent, který umí číst soubory. Pokud fakturujete ve Fakturoidu, dá se asistent napojit přímo na něj přes MCP.
+sources:
+  - name: "Zákon č. 235/2004 Sb., o DPH, znění od 1. 1. 2027 (§ 35, 101e, 101f, 101h) — zakonyprolidi.cz"
+    url: "https://www.zakonyprolidi.cz/cs/2004-235/zneni-20270101"
+  - name: "Nařízení vlády č. 351/2013 Sb. (úrok z prodlení a náklady) — zakonyprolidi.cz"
+    url: "https://www.zakonyprolidi.cz/cs/2013-351"
+  - name: "Jak propojit Fakturoid s AI přes MCP server — Fakturoid"
+    url: "https://www.fakturoid.cz/podpora/automatizace/mcp-server"
+  - name: "Povinná digitalizace faktur: od kdy se vás týká — Fakturoid"
+    url: "https://www.fakturoid.cz/almanach/zacatky-podnikani/povinna-digitalizace-faktur"
+  - name: "Is my data used for model training? — Anthropic Privacy Center"
+    url: "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training"
+  - name: "How your data is used to improve model performance — OpenAI"
+    url: "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance"
+---
+
+Třetího v měsíci přijde od klienta e-mail s předmětem „posílám doklady“. V příloze je 40 fotek účtenek, dvě PDF z mobilní aplikace, výpis z banky ve dvou formátech a věta „zbytek pošlu zítra“. Zbytek nepřijde a pětadvacátého je termín.
+
+Uzávěrka není jeden úkol. Je to řetěz drobných porovnání, z nichž každé má jasnou odpověď, jen jich je moc. Na to se AI hodí, když má pevně daný postup a kontrolní čísla. Nehodí se na to, aby rozhodovala, co smí jít do nákladů. Stav je k 23. prosinci 2026.
+
+## Vzorová situace
+
+Hana Pokorná vede účetnictví třem malým firmám z Jihlavy. Klient, instalatérská firma se čtyřmi lidmi, je měsíční plátce DPH. Za prosinec 2026 má 62 přijatých dokladů, 28 vydaných faktur a jeden firemní účet. Cíl je, aby do 10. ledna měla kompletní podklady a seznam toho, co chybí, a do 25. ledna bylo podáno. Postup platí i pro OSVČ, která si vede evidenci sama a účetní dává jen podklady.
+
+## Harmonogram měsíce
+
+Uzávěrka se rozpadne, když se všechno dělá dvacátého. Hana si ji rozložila a každý krok má datum, od kterého se ostatní odvíjí.
+
+| Kdy | Co se děje | Kdo |
+| --- | --- | --- |
+| Poslední den měsíce | klientovi odejde krátká připomínka, ať doklady pošle | účetní |
+| Do 5. dne | doklady a výpis ve sdílené složce | klient |
+| 6. až 8. | inventura a párování | AI a kontrola |
+| 9. | jeden e-mail s dotazy | účetní |
+| Do 15. | doplnění a účtování | účetní |
+| Do 20. | kontrola součtů proti účetnímu programu | AI a účetní |
+| Do 25. | podání a platba | účetní a klient |
+
+Datum v prvních dvou řádcích patří do smlouvy s klientem. AI ho neohlídá, ale umí z kalendáře připravit připomínku:
+
+```text
+Připrav klientovi připomínku na konec měsíce. Vyjmenuj, co od něj pravidelně potřebuju (podle přiloženého seznamu), do kdy a kam to nahrát. Tři až čtyři věty plus seznam, přátelský tón.
+[seznam]
+```
+
+## Kdo co dělá
+
+| Úkol | AI | Člověk |
+| --- | --- | --- |
+| Přepis údajů z dokladů do tabulky | dělá | namátkově kontroluje |
+| Spárování plateb s doklady | navrhuje | potvrzuje sporné |
+| Seznam chybějících dokladů | dělá | posílá klientovi |
+| Zařazení do účtů a členění DPH | navrhne s důvodem | rozhoduje |
+| Uznatelnost nákladu | neřeší | rozhoduje |
+| Upomínky dlužníkům | píše koncept | schvaluje a odesílá |
+| Podání na finanční úřad | ne | ano |
+
+## Krok 0: než cokoli nahrajete
+
+Doklady klienta jsou cizí data. Výpis z účtu obsahuje jména, čísla účtů a někdy i zdravotní nebo jiné citlivé stopy (platba lékaři, příspěvek spolku). Domluvte s klientem písemně, že používáte AI, jaké a s čím.
+
+Z osobních účtů u ChatGPT i Claude se rozhovory mohou použít ke zlepšování modelů, pokud máte tuto volbu v nastavení zapnutou (ChatGPT v Data controls, Claude v nastavení soukromí). Firemní tarify mají jiné výchozí podmínky. Ani vypnutí ale neznamená smlouvu o zpracování osobních údajů, a hodnocení palcem může celou konverzaci poslat k využití i po vypnutí. Zkontrolujte tedy, co vám váš poskytovatel skutečně smluvně dává. Obecný přehled je v [co nikdy neposílat do cloudu](/agenti/co-nikdy-neposilat-do-cloudu).
+
+Do promptů nedávejte rodná čísla, přihlašovací údaje k bankovnictví ani k daňové schránce. Čísla účtů protistran stačí zkrátit na poslední čtyři číslice.
+
+## Krok 1: inventura dokladů
+
+Všechno uložte do jedné složky podle měsíce a pojmenujte jednotně, například `2026-12_prijate_001.pdf`. Fotky otočte a oříznete. Teprve pak přepis:
+
+```text
+Jsi asistent účetní. Z přiložených dokladů vytvoř tabulku se sloupci: číslo souboru, typ dokladu (faktura, zjednodušený doklad, účtenka, dobropis, jiný), dodavatel, IČO, DIČ, číslo dokladu, datum vystavení, datum zdanitelného plnění, splatnost, základ daně, sazba, daň, celkem, forma úhrady.
+Co na dokladu není nebo nejde přečíst, napiš CHYBÍ, nikdy nedopočítávej ani neodhaduj. Pod tabulku vypiš soubory, které nejsou doklad nebo jsou zdvojené.
+```
+
+Delší dávky posílejte po dvaceti, asistent u stovek stránek přestává být přesný. Přesnost přepisu z fotek zlepší postup z [tabulky z PDF](/tipy/ai-tabulka-z-pdf).
+
+Kontrola, která nestojí na AI: počet řádků se musí rovnat počtu souborů minus vypsané výjimky. U náhodných pěti řádků otevřete originál a porovnejte částky.
+
+## Krok 2: párování s bankou
+
+```text
+Přikládám tabulku dokladů a výpis z účtu za [měsíc]. Spáruj platby s doklady.
+Pravidla: hlavní klíč je variabilní symbol a částka. Když se shoduje jen částka, označ PRAVDĚPODOBNÉ a uveď proč. Jedna platba může hradit více dokladů, pak vypiš součet.
+Vrať tři seznamy: A) spárováno, B) doklad bez platby, C) platba bez dokladu. U každé položky datum, částku a číslo dokladu nebo popis z výpisu. Nic nevynechávej. Na konci uveď počet a součet každého seznamu.
+```
+
+Kontrolní součet: součet plateb v seznamech A a C se musí rovnat součtu odchozích a příchozích pohybů na výpisu. Když nesedí, asistent něco vypustil. Žádejte znovu jen chybějící, nebo si rozdíl najděte filtrem. Pro opakované měsíce stojí za to postup z [bankovních výpisů ve firmě](/tipy/bankovni-vypisy-firma-ai).
+
+Ukázka, jak vypadá použitelný výstup seznamu C:
+
+| Datum | Částka | Popis z výpisu | Co chybí |
+| --- | --- | --- | --- |
+| 4. 12. | -1 815,00 Kč | platba kartou, stavebniny | účtenka |
+| 11. 12. | -12 100,00 Kč | převod, pronájem | faktura nebo smlouva |
+| 18. 12. | +6 050,00 Kč | příchozí, bez VS | k čemu patří |
+
+## Hotovost a pokladna
+
+Hotovost na výpisu není, takže ji zpracujte zvlášť. Klient potřebuje pokladní deník se sloupci datum, doklad, popis, příjem, výdej a zůstatek. Zůstatek nesmí klesnout pod nulu; když klesne, chybí doklad o vkladu nebo je chyba v datech.
+
+```text
+Zkontroluj pokladní deník: přepočítej průběžný zůstatek po řádcích od počátečního [částka], označ řádky, kde je zůstatek záporný nebo nesedí s uvedeným, a výdaje bez čísla dokladu. Opravy nenavrhuj.
+```
+
+Od ledna 2027 k tomu přibývá evidence tržeb u kontaktních plateb. Porovnejte denní součty hotovosti a karet s tím, co klient odeslal do EET, pokud evidovat musí. Rozdíl neznamená hned chybu (záloha na dálku se neeviduje, hotovost ano), ale má mít vysvětlení. Seznam rozdílů patří do e-mailu s dotazy.
+
+## Vydané faktury: číselná řada
+
+```text
+Z exportu vydaných faktur za [měsíc] zkontroluj: díry a duplicity v číselné řadě, faktury bez data zdanitelného plnění u plátce DPH, faktury se splatností před datem vystavení, dobropisy bez odkazu na původní doklad. Vypiš nálezy s číslem faktury.
+```
+
+Díra v řadě bývá stornovaná nebo smazaná faktura. Od klienta chtějte vysvětlení, ne domněnku asistenta.
+
+## Krok 3: dotazy na klienta v jednom e-mailu
+
+Tři e-maily s jednou otázkou nikdo nezodpoví. Jeden s číslovanou tabulkou ano.
+
+```text
+Z přiložených seznamů B a C napiš klientovi jeden e-mail. Číslované body, u každého datum, částka, popis a co konkrétně potřebuji (doklad, vysvětlení, účel). Stejný dodavatel u sebe. Na konci uveď termín [datum] a větu, co se stane, když doklad nedorazí: do tohoto měsíce ho nezařadím. Bez omluv a bez odborných zkratek.
+```
+
+Odpovědi si vraťte do tabulky a stav veďte u každé položky: vyřízeno, čekám, nebude. Jednoduché [zaškrtávátko v Sheets](/tipy/sheets-zaskrtavatka) stačí.
+
+## Vzor e-mailu, který dostane odpověď
+
+Takto může vypadat výstup z promptu, po vaší úpravě:
+
+> Dobrý den, k prosinci mi chybí tři věci. 1) 4. 12. platba kartou 1 815 Kč ve stavebninách: pošlete prosím účtenku. 2) 11. 12. převod 12 100 Kč za pronájem: faktura nebo smlouva. 3) 18. 12. přijato 6 050 Kč bez variabilního symbolu: od koho a za co. Prosím do 9. 1. Co nedorazí, v prosinci nezařadím.
+
+Čísla v bodech odpovídají seznamu, takže klient může odpovědět jen „1 v příloze, 3 je doplatek za koupelnu“. Odpovědi přikládejte k položkám a nechte asistenta jen aktualizovat stavy.
+
+## Krok 4: kontroly před zaúčtováním
+
+```text
+Zkontroluj tabulku dokladů a vypiš jen problémy, nic neopravuj:
+1. duplicitní číslo dokladu od stejného dodavatele
+2. základ + daň neodpovídá celkové částce o víc než 1 Kč
+3. datum zdanitelného plnění mimo [měsíc]
+4. chybí DIČ u dokladu s daní
+5. neobvyklá sazba nebo částka proti předchozím měsícům
+U každého nálezu uveď řádek a proč ti připadá podezřelý. Když žádný není, napiš to.
+```
+
+U dodavatelů, které neznáte, zkontrolujte v registru, že jsou plátci DPH, nejsou vedeni jako nespolehliví a účet, na který platíte, je zveřejněný. To patří do registru Finanční správy, ne do paměti modelu.
+
+Zařazení na účty chtějte jako návrh se zdůvodněním a sloupcem jistota. Řádky s nízkou jistotou projděte všechny, s vysokou namátkově. Výsledky, které opravíte, si ukládejte do malé tabulky „dodavatel, účet, poznámka“ a přikládejte ji příští měsíc. Asistent si z jednoho měsíce do druhého sám nic nepamatuje spolehlivě.
+
+## Krok 5: DPH a termíny
+
+Samotné přiznání a hlášení sestavuje účetní ve svém programu. AI poslouží jako druhá dvojice očí: porovná součty v programu s tabulkou dokladů a vypíše rozdíly.
+
+Termíny si hlídejte podle zákona, ne podle chatu. U kontrolního hlášení platí podle § 101e zákona o DPH: právnická osoba ho podává měsíčně do 25 dnů po skončení měsíce, fyzická osoba ve lhůtě pro podání přiznání. Lhůty nejdou prodloužit. Zjistíte-li po termínu chybu, následné hlášení musíte podat do 5 pracovních dnů od zjištění. Pokuta za pozdní hlášení začíná na 1 000 Kč a po výzvě roste na 10 000, 30 000 nebo 50 000 Kč (u fyzických osob jsou tři vyšší pokuty poloviční).
+
+```text
+Z přiložené tabulky dokladů a exportu z účetního programu porovnej součty základu a daně podle sazeb a podle přijatých a vydaných plnění. Rozdíly vypiš po dokladech. Nepočítej daňovou povinnost a neraď, co zahrnout.
+```
+
+## Poslední pohled před podáním
+
+Než účetní klikne na odeslat, nechte asistenta projít vlastní shrnutí proti seznamu otevřených bodů. Nehledá nové chyby, jen to, co zůstalo viset.
+
+```text
+Přikládám seznam dotazů na klienta se stavy a tabulku nálezů z kontrol. Vypiš všechno, co nemá stav VYŘÍZENO nebo NEBUDE, a u každé položky napiš, jestli mění součty za [měsíc]. Když to z podkladů nepoznáš, napiš NEVÍM.
+```
+
+Otevřená položka, která mění součty, znamená buď doplnit, nebo vědomě nezařadit a napsat to klientovi. Tiché vynechání se po roce při kontrole vysvětluje špatně.
+
+## Krok 6: upomínky a úroky
+
+Z vydaných faktur vyberte po splatnosti. Asistent napíše tón, částky a data si ověřte vy.
+
+| Fáze | Kdy | Tón |
+| --- | --- | --- |
+| Připomínka | pár dní po splatnosti | přátelský, předpokládáme přehlédnutí |
+| Upomínka | po 14 dnech | věcný, s novým termínem |
+| Poslední výzva | po 30 dnech | formální, s úrokem a náklady, případně postupem |
+
+Zákonný úrok z prodlení je repo sazba ČNB platná k prvnímu dni pololetí, v němž prodlení nastalo, zvýšená o 8 procentních bodů. Pro prodlení, které začalo ve druhém pololetí 2026, je sazba 3,75 % plus 8, tedy 11,75 % ročně. Příklad: faktura 24 200 Kč splatná 14. prosince 2026, první den prodlení 15. prosince, zaplacená 13. ledna 2027, tedy 30 dní prodlení. Úrok vyjde 24 200 × 11,75 % × 30 / 365, to je 233,71 Kč. Mezi podnikateli lze vedle toho žádat náklady spojené s uplatněním každé pohledávky, nejméně 1 200 Kč.
+
+Smlouva může mít jinou sazbu, tak ji zkontrolujte dřív než zákon.
+
+```text
+Napiš upomínku k faktuře č. [číslo] na [částka] Kč se splatností [datum]. Fáze: [připomínka/upomínka/poslední výzva]. Uveď nový termín [datum] a účet [číslo]. Úrok a náklady zmiň jen v poslední výzvě a jen částky, které ti napíšu: [částky]. Žádné hrozby, které jsem nezmínil.
+```
+
+Jak psát, aby na e-mail někdo odpověděl, je v [e-mailu, který dostane odpověď](/tipy/email-ktery-dostane-odpoved).
+
+## Paměť uzávěrky: tabulka pravidel
+
+Asistent si mezi měsíci spolehlivě nepamatuje, že faktury od Shellu jsou pohonné hmoty a nákupy ve stavebninách režie. Ta znalost má být ve vašem souboru, ne v jeho paměti. Stačí tabulka se sloupci dodavatel, IČO, obvyklý účel, navržený účet, členění DPH, poznámka a datum poslední změny.
+
+Po každé uzávěrce ji nechte doplnit:
+
+```text
+Porovnej moje opravy účtování za tento měsíc s přiloženou tabulkou pravidel. Navrhni nové řádky a změny, u každé napiš, z kolika dokladů vychází. Pravidlo z jediného dokladu označ NOVÉ, OVĚŘIT. Nic do tabulky nezapisuj, jen vypiš návrh.
+```
+
+Jednou za čtvrt roku ji projděte celou. Pravidlo, které přestalo platit, protože dodavatel začal dodávat něco jiného, je horší než žádné.
+
+## Sdílená složka bez chaosu
+
+Jednotné uspořádání ušetří víc času než jakýkoli model. Jedna složka na klienta, v ní rok, v něm měsíc a tři podsložky: přijaté, vydané, banka. Názvy souborů začínají datem ve tvaru rok-měsíc-den, pak dodavatel a částka. Takto pojmenovaný soubor se dá spárovat i bez otevření.
+
+```text
+Ke každému přiloženému souboru navrhni název ve tvaru RRRR-MM-DD_dodavatel_částka.pdf podle obsahu dokladu. Bez diakritiky, mezery nahraď pomlčkou. Co nepřečteš, nech s původním názvem a vypiš zvlášť. Jen navrhni, nic nepřejmenovávej.
+```
+
+Přejmenování udělejte sami, nebo ho nechte provést nástroj, kterému jste dali přístup jen ke kopii složky. Originály klienta se nepřepisují.
+
+## Když součty nesedí
+
+Rozdíl mezi výpisem a tabulkou hledejte systematicky, ne od oka:
+
+1. Je rozdíl roven jedné platbě? Seřaďte podle částky a najděte ji.
+2. Rovná se rozdíl dvojnásobku některé platby? Pohyb má opačné znaménko, nejčastěji jde o vratku.
+3. Je rozdíl malé číslo? Zkontrolujte haléře, zaokrouhlení hotovosti a poplatky banky.
+4. Je velké a kulaté? Převod mezi vlastními účty nebo splátka, která není nákladem.
+
+```text
+Celkový rozdíl mezi výpisem a tabulkou je [částka] Kč. Přikládám oba. Projdi možné příčiny v tomto pořadí: chybějící pohyb, opačné znaménko, duplicita, poplatek nebo zaokrouhlení, převod mezi vlastními účty. U každé nalezené položky ukaž řádek. Když nic nenajdeš, napiš to, nevymýšlej vysvětlení.
+```
+
+## Měsíční nebo čtvrtletní plátce
+
+Zdaňovací období se liší a s ním i rytmus. Plátce může zvolit čtvrtletí, pokud jeho obrat za předchozí rok nepřesáhl 15 000 000 Kč, není nespolehlivým plátcem ani skupinou a změnu oznámí do konce ledna. V roce registrace k DPH to nejde vůbec a v následujícím roce jen s povolením správce daně. Kontrolní hlášení ale právnická osoba podává měsíčně i při čtvrtletním období, takže u s. r. o. uzávěrka DPH každý měsíc zůstává. U klienta si to zapište jednou nahoru do tabulky pravidel, ať to asistentovi nemusíte psát pokaždé.
+
+## Uzávěrka bez DPH
+
+Neplátce, který vede daňovou evidenci, má kratší cyklus: příjmy a výdaje, pohledávky, závazky a archiv. AI postup je stejný, jen bez sazeb a hlášení. Zato hlídejte dvě věci, které plátci řeší jinak: obrat kvůli registraci k DPH a u paušálního režimu rozhodné příjmy. Obě čísla nechte jednou měsíčně sečíst a ověřte je proti výpisu. Když se blíží hranici, řešte to s účetní hned, ne v lednu.
+
+```text
+Z tabulky vydaných faktur a hotovostních příjmů sečti po měsících obrat od ledna. Ukaž každý měsíc, kumulativní součet a kolik zbývá do částky [limit, který ti dodá účetní]. Neodvozuj žádné daňové důsledky.
+```
+
+## Když fakturujete ve Fakturoidu
+
+Fakturoid má MCP server, díky kterému se Claude, ChatGPT nebo jiný nástroj napojí na účet a čte faktury, náklady i Krabici s doklady. Vyžádáte si pohledávky po splatnosti, náklady za měsíc nebo nahrajete doklad. Pozor, umí i upravovat a mazat, takže asistentovi dejte pro uzávěrku jen čtení a zápisy potvrzujte. Automatické upomínky a párování plateb s bankou nabízí Fakturoid sám od tarifu Na každý den, a tam je spolehlivější než chat.
+
+```text
+Z Fakturoidu jen čti, nic neměň. Vypiš vydané faktury za [měsíc] po splatnosti a neuhrazené, se splatností, částkou a počtem dní po splatnosti. Vypiš náklady za [měsíc] bez přiložené přílohy. Na konci uveď počty a součty.
+```
+
+## E-faktury, kvůli kterým se bude měnit postup
+
+Čistě české firmy zatím elektronické faktury vystavovat nemusejí. Povinnost přijímat je mají v Česku ze zákona jen veřejné instituce. Na Slovensku je od 1. ledna 2027 e-fakturace povinná pro tamní plátce DPH mezi sebou a přes síť Peppol. Českého podnikatele se to týká, jen když má na Slovensku provozovnu nebo dceřinou firmu. Od 1. července 2030 nastoupí povinnost u přeshraničních obchodů mezi firmami v EU pro plátce DPH a identifikované osoby. Strukturovaný soubor ISDOC nebo Peppol se do programu načte bez přepisování, takže kdo ho dostane, ušetří si krok 1. Poproste o něj dodavatele, kteří fakturují nejčastěji.
+
+## Předání klientovi
+
+Uzávěrka končí tím, že klient rozumí tomu, co dostal. Jedna stránka stačí: kolik příjmů a výdajů, co dluží zákazníci, co chybělo, jaká je daňová povinnost (to číslo z vašeho programu) a do kdy ji zaplatit.
+
+```text
+Napiš klientovi shrnutí uzávěrky za [měsíc] na nejvýš 150 slov pro člověka bez účetních znalostí. Použij jen čísla, která ti dávám: [čísla]. Uveď, co se má zaplatit a do kdy, co chybělo a co po něm chci příště jinak. Žádné hodnocení firmy, žádné rady k penězům.
+```
+
+## Kolik času to opravdu ušetří
+
+Odhad si neberte od nikoho, změřte si ho. U minulého uzavřeného měsíce si zapište čas na každý krok. Totéž udělejte, až projdete stejný měsíc s AI, a k němu připočtěte kontrolu a opravy. Když kontrola trvá stejně dlouho jako ruční přepis, problém bývá v kvalitě fotek nebo ve velikosti dávky, ne v modelu. Zkuste menší dávky a ostřejší snímky a změřte znovu.
+
+```text
+Mám čas na kroky uzávěrky ručně a s AI (minuty): [tabulka]. Vypočítej rozdíl po krocích a celkem a ukaž, kde kontrola sežrala úsporu. Nic nedoplňuj.
+```
+
+Krok, kde AI neušetří nic, klidně dělejte ručně. Cílem je, aby do 25. bylo podáno správně.
+
+## Kde to selhává
+
+- Asistent dopočítá chybějící daň nebo datum plnění. V promptu to zakazujte a namátkově kontrolujte.
+- Sloučí dva podobné doklady do jednoho řádku. Proto počítejte řádky.
+- U ručně psaných paragonů čte čísla špatně, hlavně 1 a 7.
+- Sebejistě zařadí náklad do účtu, i když jde o soukromý nákup. To z účtenky nepozná.
+- Tvrdí, že všechno sedí, protože sčítal jen to, co sám přepsal. Součet proti výpisu z banky je nezávislý, proto ho dělejte.
+
+A jedna věc k archivu. Plátce a identifikovaná osoba uchovávají daňové doklady 10 let od konce zdaňovacího období, ve kterém se plnění uskutečnilo, v čitelné podobě a s možností doložit původ a neporušenost. Konverzace v chatu archiv není.
+
+## Kontrolní seznam uzávěrky
+
+- [ ] Klient ví, že používáte AI, a máte to sepsané
+- [ ] Počet dokladů v tabulce sedí s počtem souborů
+- [ ] Součet spárovaných a nespárovaných plateb sedí s výpisem
+- [ ] Jeden e-mail s dotazy odešel a má termín
+- [ ] Kontroly duplicit a součtů prošly, nálezy vyřízené
+- [ ] Navržené účtování prošla účetní
+- [ ] Termíny přiznání a hlášení v kalendáři
+- [ ] Upomínky schválené a odeslané člověkem
+- [ ] Originály a tabulka uložené v archivu
+
+## První krok
+
+Vezměte minulý uzavřený měsíc, ne ten aktuální. Projděte kroky 1 a 2 a porovnejte výsledek s tím, co jste udělali ručně. Uvidíte, kde asistent chybuje u vašich dokladů, a teprve pak ho pusťte na ten živý.

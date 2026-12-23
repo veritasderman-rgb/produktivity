@@ -7,14 +7,14 @@ audience: ["manazer", "student", "freelancer"]
 keys: []
 saves: "~1 den vývoje na nástroj"
 date: "2026-08-12"
-updated: "2026-10-22"
+updated: "2026-12-23"
 tested: "2026-10-22"
 tldr: >-
   Claude umí přímo v konverzaci postavit funkční mini-aplikaci — kalkulačku, kvíz, prototyp — kterou sdílíte odkazem, bez instalace a bez vývojáře. Návod vede od zadání s kontrolním příkladem přes iteraci po jedné změně a testování okrajových hodnot až po sdílení, údržbu a hranici, kdy artefakt přestane stačit. Dvě pravidla nad vším: artefakt počítá, člověk rozhoduje — a citlivá data do něj nepatří.
 faq:
   - q: "Co artefakt zvládne a co od něj nečekat?"
     a: >-
-      Zvládne kalkulačky, interaktivní nástroje, kvízy, trackery, prototypy a vizualizace — cokoli, co je „vzorec plus pravidla plus výjimky“. Data si ale pamatuje jen tam, kde to výslovně zapnete: trvalé úložiště (jen text, do 20 MB na artefakt) mají placené plány a je buď osobní, nebo sdílené pro všechny uživatele. Nemá role ani auditní stopu a artefakt napojený na vaše aplikace nebo na Claude jde sdílet jen s lidmi s účtem.
+      Zvládne kalkulačky, interaktivní nástroje, kvízy, trackery, prototypy a vizualizace — cokoli, co je „vzorec plus pravidla plus výjimky“. Data si ale pamatuje jen tam, kde to výslovně zapnete: trvalé úložiště (do 100 MB a 25 000 záznamů na artefakt) mají placené plány a je buď osobní, nebo sdílené pro všechny uživatele. Nemá auditní stopu a části napojené na vaše aplikace nebo na Claude nepřihlášenému člověku nefungují.
   - q: "Jak poznám, že kalkulačka počítá správně?"
     a: >-
       Dejte do zadání kontrolní příklad s výsledkem, který jste spočítali ručně — bez něj nemáte jak poznat, že nástroj počítá špatně, protože chyba ve vzorci je tichá. Před rozesláním si navíc nechte vypsat pravidla, podle kterých nástroj počítá, a zvlášť hodnoty, které si model doplnil sám — ten seznam bývá delší, než čekáte.
@@ -23,7 +23,7 @@ faq:
       Jedna změna, jedna věta — po dávce deseti úprav nevíte, která věc se rozbila. Popisujte chování, ne řešení, řekněte, co se měnit nemá, a po každé dávce si nechte přepočítat kontrolní příklad. Když se verze nepovede, panel drží starší verze a dá se vrátit.
   - q: "Můžu do artefaktu dát data klientů nebo mzdy?"
     a: >-
-      Ne — pracujte se sazbami, pravidly a vzorci, ne s databází klientů, mzdami ani zdravotními údaji. Když s citlivými daty pracovat musíte, jedině na placeném či firemním účtu se smluvní ochranou dat a s anonymizací všeho, co jde anonymizovat.
+      Ne — pracujte se sazbami, pravidly a vzorci, ne s databází klientů, mzdami ani zdravotními údaji. Když s citlivými daty pracovat musíte, jedině na firemním účtu se smluvní ochranou dat a s anonymizací všeho, co jde anonymizovat.
   - q: "Může nástroj sám rozhodovat nebo odesílat?"
     a: >-
       Ne — artefakt smí počítat a navrhovat, rozhodnutí zůstává na člověku. Semafor, doporučení i skóre jsou podklad; jakmile nástroj něco odesílá, schvaluje nebo známkuje, překročili jste hranici a jde o automatizaci, která si zaslouží jiný přístup.
@@ -36,7 +36,7 @@ Ve firmách se pořád opakuje stejná scéna: někdo potřebuje jednoduchý ná
 
 Tenhle návod je celý o tom, jak z „potřeboval bych něco, co…“ udělat nástroj, který tým skutečně používá. Projdeme zadání, ze kterého vznikne použitelná první verze, iteraci v konverzaci, testování před rozesláním, sdílení a údržbu, čtyři hotové scénáře podle rolí a nakonec hranici, za kterou artefakt přestane stačit. Každá fáze má prompty k okopírování — stačí doplnit hranaté závorky. Nemusíte číst všechno najednou; první nástroj postavíte z fází 1 až 3, zbytek je o tom, aby vydržel.
 
-Dvě pravidla platí nad celým návodem. Za prvé: **artefakt smí počítat a navrhovat, rozhodnutí zůstává na člověku.** Nástroj, který sám odešle nabídku, provede platbu nebo někoho oznámkuje, není zjednodušení, ale přenesení odpovědnosti na něco, co se nemá jak omluvit. Za druhé: **do artefaktu nedávejte citlivá data.** Pracujte se sazbami, pravidly a vzorci — ne s databází klientů, mzdami ani zdravotními údaji. Když s citlivými daty pracovat musíte, jedině na placeném či firemním účtu se smluvní ochranou dat a s anonymizací všeho, co jde anonymizovat. Kam tenhle způsob práce zapadá mezi ostatní úrovně používání AI, popisuje [kapitola o AI a automatizaci](/prirucka/ai-a-automatizace).
+Dvě pravidla platí nad celým návodem. Za prvé: **artefakt smí počítat a navrhovat, rozhodnutí zůstává na člověku.** Nástroj, který sám odešle nabídku, provede platbu nebo někoho oznámkuje, není zjednodušení, ale přenesení odpovědnosti na něco, co se nemá jak omluvit. Za druhé: **do artefaktu nedávejte citlivá data.** Pracujte se sazbami, pravidly a vzorci — ne s databází klientů, mzdami ani zdravotními údaji. Když s citlivými daty pracovat musíte, jedině na firemním účtu se smluvní ochranou dat a s anonymizací všeho, co jde anonymizovat. Kam tenhle způsob práce zapadá mezi ostatní úrovně používání AI, popisuje [kapitola o AI a automatizaci](/prirucka/ai-a-automatizace).
 
 ## Vzorová situace
 
@@ -56,7 +56,7 @@ Než začnete stavět, vyplatí se deset minut na to, abyste věděli, s čím p
 
 Napíšete, co potřebujete. Claude odpoví běžným textem a vedle konverzace se otevře panel, ve kterém běží hotová věc — kalkulačka s poli, kvíz s otázkami, graf, se kterým jde hýbat. Není to popis nástroje ani návod, jak si ho udělat: je to nástroj sám, spuštěný, k okamžitému vyzkoušení. Když napíšete „přidej pole na dopravu“, panel se během chvilky překreslí s novou verzí. Původní verze nezmizí, dá se k ní vrátit.
 
-Když je nástroj hotový, sdílíte ho odkazem. Nový artefakt je zpočátku soukromý; tlačítkem Sdílet (Share) určíte, kdo ho otevře — na Pro a Max jen vy, kdokoli s odkazem, nebo pozvaní e-mailem. Kdo odkaz dostane, otevře ho v prohlížeči a nic neinstaluje, ale **musí mít účet Claude**: bez něj se sdílený artefakt neotevře. Veřejné Publikovat (Publish) bez účtu zůstalo jen u starších artefaktů z konverzací; nový artefakt tak nepublikujete.
+Když je nástroj hotový, sdílíte ho odkazem. Nový artefakt je zpočátku soukromý; tlačítkem Sdílet (Share) určíte, kdo ho otevře — na Pro a Max jen vy, kdokoli s odkazem, nebo pozvaní e-mailem (na bezplatném plánu jde podle nápovědy odkazem sdílet jen dokumenty, prezentace a tabulky, ne mini-aplikaci). Kdo odkaz dostane, otevře ho v prohlížeči a nic neinstaluje. Většina artefaktů sdílených s kýmkoli s odkazem se dnes otevře **i bez účtu Claude**, ale co potřebuje Claude nebo vaše aplikace, nepřihlášenému nefunguje a uložená data neuvidí. Pozvaní e-mailem se přihlašují vždycky.
 
 ### Co artefakt zvládne dobře
 
@@ -69,7 +69,7 @@ Když je nástroj hotový, sdílíte ho odkazem. Nový artefakt je zpočátku so
 
 ### Co od artefaktu nečekat
 
-Artefakt je stránka, která běží u toho, kdo ji otevřel. Počítejte s tím, že **data se mezi lidmi nesdílejí sama od sebe**: bez trvalého úložiště se to, co do něj zadá jeden člověk, po zavření okna ztratí a druhý to neuvidí. Trvalé úložiště existuje na placených plánech (Pro, Max, Team, Enterprise), ukládá jen text a má limit 20 MB na artefakt; může být osobní, nebo sdílené — pak data vidí všichni, kdo artefakt používají, takže do něj citlivé údaje nepatří. Pro kalkulačku je to jedno, pro evidenci docházky celého týmu je to stále slabé místo. Ke svým aplikacím (např. kalendář, Slack) se artefakt připojí jen se schválením a každý uživatel používá vlastní připojení; nemá role ani auditní stopu, kdo co kdy změnil.
+Artefakt je stránka, která běží u toho, kdo ji otevřel. Počítejte s tím, že **data se mezi lidmi nesdílejí sama od sebe**: bez trvalého úložiště se to, co do něj zadá jeden člověk, po zavření okna ztratí a druhý to neuvidí. Trvalé úložiště existuje na placených plánech (Pro, Max, Ultra, Team, Enterprise), pojme do 100 MB a 25 000 záznamů na artefakt a může být osobní, nebo sdílené — pak data vidí všichni, kdo artefakt používají, takže do něj citlivé údaje nepatří. Pro kalkulačku je to jedno, pro evidenci docházky celého týmu je to stále slabé místo. Ke svým aplikacím (např. kalendář, Slack) se artefakt připojí jen se schválením a každý uživatel používá vlastní připojení; nemá auditní stopu, kdo co kdy změnil, a práva se nastavují jen na úrovni sdílení (kdo smí číst, komentovat nebo upravovat).
 
 To není nedostatek, je to volba: přesně díky téhle jednoduchosti vznikne nástroj za odpoledne. Jakmile ale potřebujete data, která přetrvají a sdílí je víc lidí, jste v jiné kategorii — a to řeší fáze 7.
 
@@ -266,7 +266,7 @@ Nástroj, který používá jen jeho autor, není nástroj, ale zápisník. Roze
 
 ### Rozeslání
 
-Hotový artefakt sdílíte odkazem přes tlačítko Sdílet. Kdo ho dostane, otevře ho v prohlížeči, nic si neinstaluje, ale potřebuje účet Claude. Než odkaz pošlete, zkontrolujte tři věci: jestli se nástroj otevře i na telefonu, jestli je z první obrazovky poznat, k čemu je, a jestli v něm nezůstala testovací data z vašeho zkoušení.
+Hotový artefakt sdílíte odkazem přes tlačítko Sdílet. Kdo ho dostane, otevře ho v prohlížeči a nic si neinstaluje (účet Claude potřebuje jen u pozvání e-mailem a u částí, které volají Claude, vaše aplikace nebo uložená data). Než odkaz pošlete, zkontrolujte tři věci: jestli se nástroj otevře i na telefonu, jestli je z první obrazovky poznat, k čemu je, a jestli v něm nezůstala testovací data z vašeho zkoušení.
 
 K odkazu napište tři věty: co to je, kdy to použít a co dělat při divném výsledku (odpověď má znít „napiš mi, nepřepisuj to ručně“). Bez toho vzniká nejhorší možný stav — lidé nástroj používají, výsledek si po svém opravují a nikdo neví, že něco nesedí.
 
@@ -400,9 +400,9 @@ Tohle je nejlevnější způsob, jak zjistit, že si klient představoval něco 
 
 Artefakt je skvělý začátek a špatný konec, když nástroj přeroste. Pět signálů, že je čas na skutečnou aplikaci:
 
-- **Data mají přetrvat a sdílet je víc lidí.** Jakmile potřebujete, aby to, co zadal jeden člověk, viděl druhý a zůstalo to tam za měsíc, potřebujete databázi.
+- **Data mají přetrvat a sdílet je víc lidí.** Jakmile potřebujete, aby to, co zadal jeden člověk, viděl druhý, zůstalo to tam za měsíc a dalo se to spravovat a zálohovat po svém, potřebujete vlastní databázi.
 - **Jsou v tom osobní nebo citlivá data.** Klienti, zaměstnanci, zdravotní nebo finanční údaje — tohle patří do systému s řízeným přístupem a jasným zpracovatelem, ne do odkazu, který koluje po firmě.
-- **Potřebujete vědět, kdo co udělal.** Auditní stopa, schvalování, role a oprávnění jsou přesně ta věc, kterou artefakt nemá.
+- **Potřebujete vědět, kdo co udělal.** Auditní stopa, schvalování a jemná oprávnění jsou přesně ta věc, kterou artefakt nemá.
 - **Musí to mluvit s vašimi systémy.** Napojení na sklad, CRM nebo účetnictví je jiná liga — tam vede cesta přes [MCP a konektory](/tipy/mcp-konektory-usb-c-pro-ai) nebo přes vlastní vývoj.
 - **Nástroj se stal kritickým.** Když by výpadek nebo tichá chyba znamenaly reálnou škodu, potřebujete něco, co má vlastníka, testy a zálohu — ne odkaz z konverzace.
 
@@ -433,7 +433,7 @@ Vrátí dokument, se kterým jde jít za IT nebo za dodavatelem. Bod 5 si projd�
 - **Poslat první verzi lidem.** První verze je návrh k vyzkoušení. Mezi ní a nástrojem, který tým používá, leží dvacet minut testování okrajových hodnot.
 - **Měnit deset věcí najednou.** Když po dávce úprav něco přestane fungovat, nevíte co. Jedna změna, jedna kontrola, další změna.
 - **Nechat artefakt rozhodovat.** Semafor, doporučení, skóre — všechno je podklad pro člověka. Jakmile nástroj něco odesílá, schvaluje nebo známkuje, překročili jste hranici.
-- **Nahrát do artefaktu osobní údaje.** Sazby a pravidla ano, databáze klientů nebo mzdy ne. Citlivá data patří jen do placeného či firemního účtu se smluvní ochranou dat a i tam jen anonymizovaná.
+- **Nahrát do artefaktu osobní údaje.** Sazby a pravidla ano, databáze klientů nebo mzdy ne. Citlivá data patří jen do firemního účtu se smluvní ochranou dat a i tam jen anonymizovaná.
 - **Zapomenout na datum platnosti.** Nástroj počítá spolehlivě dál i s loňskými sazbami. Datum v patičce a čtvrtletní revize stojí pár minut a šetří trapné situace.
 - **Stavět artefaktem něco, co má být aplikace.** Když potřebujete sdílená data, přihlašování a auditní stopu, artefakt vás donese k lepšímu zadání — ne k cíli.
 
@@ -443,7 +443,7 @@ Vrátí dokument, se kterým jde jít za IT nebo za dodavatelem. Bod 5 si projd�
 - **Projekty v Claude** — trvalé místo pro ceník, sazby a firemní pravidla; každá další verze nástroje z nich vychází a aktualizace je jedna věta.
 - **Claude Code** — když nástroj přeroste jednu stránku, má žít v repozitáři a pracovat se soubory a gitem.
 - **Konektory a MCP** — cesta k datům z vašich systémů ve chvíli, kdy nástroji nestačí, co do něj člověk zrovna zadal.
-- **Google Forms a Sheets** — poctivá alternativa tam, kde jde jen o sběr odpovědí a žádnou logiku navíc; sbírají data trvale, což artefakt neumí.
+- **Google Forms a Sheets** — poctivá alternativa tam, kde jde jen o sběr odpovědí a žádnou logiku navíc; sbírají data i od lidí bez účtu Claude a máte je rovnou v tabulce.
 
 ## Co vám to přinese
 

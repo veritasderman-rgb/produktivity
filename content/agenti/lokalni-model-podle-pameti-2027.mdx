@@ -1,0 +1,300 @@
+---
+title: "Jaký lokální model na jaký počítač: od 8 do 64 GB paměti (zima 2026/27)"
+excerpt: "Tabulka modelů podle paměti s velikostmi z knihovny Ollama, výpočet rezervy na kontext a kontrola, jestli model opravdu běží na grafice. A kdy se lokální model vůbec nevyplatí."
+track: "lokalni-ai"
+order: 6
+tags: ["lokalni-ai", "hardware", "open-weights"]
+level: "pokrocily"
+date: "2027-01-12"
+updated: "2026-12-23"
+tldr: >-
+  Model vybírejte podle paměti, do které se vejde celý: velikost souboru z knihovny plus kontext plus rezerva pro systém. K prosinci 2026 dává smysl zhruba 3 až 4 GB modelu na 8 GB paměti, 7 až 8 GB na 12 GB a kolem 19 GB na 24 GB. Model o velikosti 37 GB chce aspoň 48 GB, na Macu raději 64 GB. Po spuštění zkontrolujte příkazem ollama ps, že neběží napůl na procesoru.
+faq:
+  - q: "Kolik paměti potřebuju na lokální model?"
+    a: >-
+      Aspoň tolik, kolik má soubor modelu, plus místo na kontext a na operační systém. Malé modely kolem 3 až 4 GB zvládne i počítač s 8 GB paměti, modely kolem 19 GB chtějí grafickou kartu s 24 GB nebo Mac s 32 GB.
+  - q: "Proč je v knihovně větší soubor, než mi vyšel z výpočtu?"
+    a: >-
+      Odhad podle počtu parametrů nezahrnuje všechny části modelu. U Qwen4-35B-A3B uvádí karta modelu vedle 35 miliard parametrů ještě 20 miliard ve vrstvě n-gramů a 2 miliardy pro takzvané MTP, a soubor v Ollamě má 37 GB. Rozhoduje údaj v knihovně.
+  - q: "Jak poznám, že model běží na grafické kartě?"
+    a: >-
+      Spusťte model, v druhém okně zadejte ollama ps a podívejte se do sloupce PROCESSOR. Údaj 100% GPU znamená, že se celý model vešel do grafické paměti. Jakýkoli podíl procesoru znamená, že odpovědi budou pomalejší.
+  - q: "Funguje lokální model česky?"
+    a: >-
+      Některé obstojně, jiné slabě, a z popisu v knihovně to nepoznáte. Než na model převedete jakoukoli práci, dejte mu tři vlastní české úlohy a výsledky porovnejte s tím, co byste přijali od kolegy.
+  - q: "Zůstanou moje data opravdu v počítači?"
+    a: >-
+      U modelu staženého do počítače ano. Ollama ale nabízí i cloudové varianty se značkou cloud v názvu, které běží na cizích serverech. Kdo je chce vyloučit, nastaví proměnnou OLLAMA_NO_CLOUD na hodnotu 1.
+sources:
+  - name: "Context length — dokumentace Ollama"
+    url: "https://docs.ollama.com/context-length"
+  - name: "FAQ — dokumentace Ollama"
+    url: "https://docs.ollama.com/faq"
+  - name: "Qwen3.5, všechny varianty a velikosti — knihovna Ollama"
+    url: "https://ollama.com/library/qwen3.5/tags"
+  - name: "Gemma 4, všechny varianty a velikosti — knihovna Ollama"
+    url: "https://ollama.com/library/gemma4/tags"
+  - name: "Qwen4-35B-A3B, karta modelu — Hugging Face"
+    url: "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+  - name: "Muse Glimmer 1.5 — knihovna Ollama"
+    url: "https://ollama.com/library/muse-glimmer-1.5"
+  - name: "Mac mini, technické specifikace — Apple"
+    url: "https://www.apple.com/cz/mac-mini/specs/"
+  - name: "System Requirements — dokumentace LM Studio"
+    url: "https://lmstudio.ai/docs/app/system-requirements"
+---
+
+V pátek v půl páté se v kanceláři dostahoval model, o kterém Tomáš četl, že je nový, otevřený a umí agentní úlohy. Soubor měl 37 GB. Notebook má 16 GB paměti. Ventilátor se rozběhl, kurzor začal skákat po vteřinách a první věta odpovědi dorazila ve chvíli, kdy si Tomáš šel pro kabát.
+
+Model za to nemohl. Vybral se podle zprávy, ne podle počítače. Tady je postup obráceně: nejdřív změříte, co máte, pak vyberete, co se do toho vejde, a nakonec ověříte, že to tak opravdu běží.
+
+## Vzorová situace
+
+Tomáš spravuje počítače v účetní firmě o sedmi lidech. Chtějí lokálně shrnovat zápisy z porad a třídit příchozí dotazy klientů, protože obsah nechtějí posílat ven. K dispozici má tři stroje: svůj notebook s 16 GB paměti a integrovanou grafikou, herní počítač s kartou s 12 GB grafické paměti, který ve firmě zbyl po bývalém kolegovi, a zvažuje Mac mini. Ptá se, který model kam, a jestli je rozumné kupovat cokoli nového.
+
+## Které číslo o vašem počítači rozhoduje
+
+U počítače s Windows nebo Linuxem a samostatnou grafickou kartou je to **grafická paměť (VRAM)**, ne paměť počítače. Ve Windows ji najdete ve Správci úloh, záložka Výkon, u grafického procesoru jako vyhrazenou paměť. U karet Nvidia ji ukáže i příkaz `nvidia-smi`.
+
+U Maců s čipem Apple je paměť jednotná, sdílí ji procesor i grafika. Číslo z okna „O tomto Macu“ ale celé pro model nemáte. Běží v něm systém, prohlížeč a všechno ostatní.
+
+U notebooku bez samostatné grafiky počítáte s pamětí počítače a s tím, že model poběží na procesoru. Půjde to, jen pomalu.
+
+LM Studio, které je pohodlnější cesta bez terminálu, chce na Macu čip Apple a macOS 14 nebo novější a doporučuje 16 GB a víc (na 8 GB jen malé modely a krátký kontext). Macy s procesorem Intel podporované nejsou. Na Windows doporučuje aspoň 16 GB paměti a 4 GB grafické. Jak nainstalovat první model, popisuje [lokální AI za hodinu](/agenti/lokalni-ai-za-hodinu).
+
+## Výpočet: váhy, kontext, rezerva
+
+Potřebná paměť má tři díly.
+
+**1. Váhy modelu.** Hrubý odhad je počet parametrů v miliardách krát počet bitů kvantizace, děleno osmi. Devítimiliardový model ve čtyřech bitech tak vychází na 9 × 4 / 8 = 4,5 GB. Skutečnost v knihovně Ollama je u `qwen3.5:9b-q4_K_M` ovšem 6,6 GB a u osmibitové varianty 10 GB. Odhad slouží k prvnímu třídění, rozhoduje údaj v knihovně. Co kvantizace dělá s kvalitou, vysvětluje [článek o kvantizaci](/agenti/kolik-pameti-model-sezere-kvantizace).
+
+**2. Kontext.** To je text, který model drží „před očima“: vaše zadání, přiložený dokument a dosavadní rozhovor. Zabírá paměť navíc. Ollama nastavuje výchozí délku podle grafické paměti: pod 24 GiB jen 4 tisíce tokenů, mezi 24 a 48 GiB 32 tisíc, od 48 GiB 256 tisíc. Pro agenty, hledání na webu a programovací nástroje doporučuje aspoň 64 tisíc.
+
+To je nejčastější past na slabších strojích. Model se vejde, vložíte mu dlouhý zápis, a on si z něj pamatuje jen kus, protože kontext má 4 tisíce tokenů. Zvětšíte kontext a model se přestane vejít.
+
+**3. Rezerva.** Systém a ostatní programy. Naše praktické pravidlo, ne údaj výrobce: na samostatné grafické kartě nechte volné aspoň 2 GB nad velikost souboru, na Macu počítejte, že soubor modelu zabere nejvýš dvě třetiny celé paměti, a na notebooku s otevřeným prohlížečem spíš polovinu.
+
+Příklad pro Tomášovu kartu s 12 GB: `qwen3.5:9b` má 6,6 GB, zbývá 5,4 GB na kontext a režii. To stačí s rezervou. `gemma4:12b` má 7,7 až 8 GB, zbývají asi 4 GB, to jde s kratším kontextem. Model o 17 GB se nevejde ani bez kontextu.
+
+## Tabulka: co zkusit podle paměti
+
+Velikosti jsou z knihovny Ollama k 23. prosinci 2026. „Paměť“ znamená grafickou u samostatné karty a celkovou u Macu. Knihovna se mění po týdnech, před stažením číslo zkontrolujte.
+
+| Paměť | Rozumný první pokus | Velikost souboru | Co od toho čekat |
+|---|---|---|---|
+| 8 GB | `ministral-3` (3B), `qwen3.5:4b`, `gemma4:e2b-it-qat` | 3,0 až 4,3 GB | krátké shrnutí, přepis do odrážek, třídění do kategorií |
+| 12 GB | `qwen3.5:9b`, `gemma4:12b` | 6,6 až 8 GB | zápisy, koncepty e-mailů, dotazy nad jedním dokumentem |
+| 16 GB karta | `gemma4:12b-it-q8_0`, `gpt-oss:20b` | 13 až 14 GB | delší uvažování; na Mac se 16 GB se to rozumně nevejde |
+| 24 GB karta nebo Mac 32 GB | `gemma4:26b`, `qwen3.8:27b`, `muse-glimmer-1.5` | 16 až 19 GB | agentní úlohy, práce s kódem, delší dokumenty |
+| 32 GB | `qwen3.5:35b-a3b-q4_K_M`, `gemma4:31b` | 19 až 22 GB | totéž s delším kontextem; 22 GB je na 32GB Macu na hraně |
+| 48 až 64 GB | `qwen4:35b-a3b` | 37 GB | dlouhé vícekrokové úlohy; na Macu se 48 GB těsné |
+| 96 GB a víc | `mistral-5-nano` | 53 až 60 GB | do 64GB Macu ho nedávejte, zabral by skoro všechno |
+
+Několik poznámek k řádkům, na kterých se lidé pletou.
+
+U `gpt-oss:20b` píše knihovna, že běží na systémech s 16 GB paměti. Soubor má 14 GB, takže na notebooku s otevřeným Outlookem a dvaceti kartami prohlížeče počítejte s problémy. Na herní kartě s 16 GB je to jiná situace.
+
+U `muse-glimmer-1.5` uvádí knihovna jako cíl kartu s 24 GB nebo Mac s 32 GB se čtyřbitovými vahami.
+
+`qwen4:35b-a3b` vypadá podle názvu jako model o velikosti kolem dvaceti gigabajtů, jenže má 37 GB. Karta modelu vysvětluje proč: k 35 miliardám parametrů přibývá 20 miliard ve vrstvě n-gramů a 2 miliardy pro MTP. Poučení je obecné. Číslo v názvu modelu není velikost na disku.
+
+`mistral-5-flash` (422 miliard parametrů, 232 GB a víc) ani `gpt-oss:120b` (65 GB, knihovna mluví o kartě s 80 GB) do kancelářského počítače nepatří, i když jsou otevřené.
+
+## Mac mini: které paměti existují
+
+Apple k prosinci 2026 prodává Mac mini s čipem M6 v konfiguracích 16, 24 a 32 GB a s čipem M5 Pro se 24, 48 nebo 64 GB. Kromě kapacity se liší propustnost paměti, která u lokálních modelů ovlivňuje rychlost odpovědí: M6 se 16 GB má 153 GB/s, s 24 a 32 GB 170 GB/s a M5 Pro 307 GB/s. Ceny se rychle mění, proto je tu neuvádíme.
+
+Praktické čtení: 16 GB je stroj na modely do zhruba 10 GB, 32 GB pokryje skupinu kolem 19 až 22 GB a pro `qwen4` berte 64 GB, protože se 48 GB už porušíte pravidlo dvou třetin. Obojí znamená M5 Pro. Jak Mac mini nastavit, aby nespal a byl dostupný z ostatních počítačů, rozebírá [Mac mini jako domácí AI server](/agenti/mac-mini-jako-domaci-ai-server). Cestu přes Windows popisuje [článek o Nvidii](/agenti/windows-nvidia-lokalni-ai).
+
+## Stáhnout, nastavit kontext, ověřit
+
+Postup pro jeden model od začátku do konce.
+
+1. Stáhněte a spusťte: `ollama run qwen3.5:9b`.
+2. Nastavte kontext. V aplikaci Ollama posuvníkem v nastavení, v terminálu spuštěním serveru s proměnnou `OLLAMA_CONTEXT_LENGTH=16000 ollama serve`. Než server spustíte takto ručně, ukončete už běžící Ollamu, jinak je port obsazený. Uvedený zápis platí pro macOS a Linux, ve Windows se proměnná nastavuje zvlášť v systému. Začněte na 8 až 16 tisících a zvyšujte, dokud se model celý vejde.
+3. Během běhu zadejte v druhém okně `ollama ps`.
+
+Výstup vypadá takto (příklad z dokumentace):
+
+```bash
+NAME           ID            SIZE    PROCESSOR  CONTEXT  UNTIL
+gemma4:latest  c6eb396dbd59  9.6 GB  100% GPU   131072   2 minutes from now
+```
+
+Čtete tři sloupce. SIZE je skutečná obsazená paměť včetně kontextu, takže je větší než soubor. PROCESSOR musí ukazovat 100% GPU. CONTEXT vám řekne, jestli nastavení opravdu platí.
+
+Když je kontext potřeba velký a paměť dochází, pomáhá kvantizace mezipaměti kontextu. Proměnná `OLLAMA_KV_CACHE_TYPE=q8_0` podle dokumentace zabere zhruba polovinu oproti výchozímu `f16`, obvykle bez znatelné ztráty kvality. Funguje jen se zapnutým Flash Attention, které Ollama na podporovaném hardwaru používá sama. Nastavení je globální pro všechny modely.
+
+Pozor také na souběh. Když na jeden model posílá dotazy víc lidí najednou, potřebná paměť na kontext se násobí počtem souběžných požadavků. Čtyři souběžné dotazy se dvěma tisíci tokeny dělají podle dokumentace osm tisíc.
+
+## Zkouška češtiny a úsudku: čtyři prompty
+
+Nezkoušejte model otázkou na hlavní město Austrálie. Dejte mu práci, kterou bude dělat, a připravte si správné odpovědi předem. Texty pro zkoušku nechte vymyšlené nebo je předem zbavte jmen.
+
+```text
+Zkrať následující zápis z porady na pět odrážek. U každé napiš, kdo má co udělat a do kdy. Pokud termín v textu není, napiš „termín neuveden“. Nic nepřidávej.
+
+[vložte 1 až 2 strany vymyšleného zápisu se dvěma úkoly bez termínu]
+```
+
+Dobrá odpověď zachová dva úkoly bez termínu a žádný termín nevymyslí.
+
+```text
+Roztřiď tyto dotazy klientů do kategorií: faktura, mzdy, daňové přiznání, jiné. Odpověz jen tabulkou se sloupci číslo dotazu, kategorie, jistota (vysoká, nízká).
+
+[vložte 15 vymyšlených dotazů, z toho tři nejednoznačné]
+```
+
+U nejednoznačných chcete vidět „nízká“. Model, který je jistý vždy, na třídění bez dohledu nepatří.
+
+```text
+Napiš zdvořilou odpověď zákazníkovi, který urguje doklady. Vykej, nejvýš 80 slov, bez omlouvání za věci, které jsme nezpůsobili. Fakta: [co víte, co chybí, do kdy to potřebujete].
+```
+
+```text
+Níže je smluvní ustanovení. Odpověz jen na otázku: [konkrétní otázka]. Cituj větu, o kterou se opíráš. Když v textu odpověď není, napiš „v textu není“.
+
+[vložte ustanovení]
+```
+
+Poslední prompt testuje, jestli model umí přiznat, že neví. Zeptejte se i na věc, která v textu opravdu není.
+
+Zapište si u každého modelu čas odpovědi, chyby v češtině a vymyšlené údaje. Dva modely, čtyři úlohy a půl hodiny vám řeknou víc než jakýkoli žebříček.
+
+## Jak by to dopadlo u Tomáše
+
+Notebook se 16 GB a bez grafiky dostane malý model kolem 3 až 4 GB a jen úlohy, které nespěchají. Herní počítač s 12 GB kartou je překvapivě dobrý firemní server pro `qwen3.5:9b` s delším kontextem, pokud nebude čtyři lidé dotazovat najednou. Mac mini zatím nekoupí. Nejdřív dva týdny na tom, co už stojí ve skříni, a teprve pak rozhodne, jestli mu chybí kvalita (větší model), nebo jen rychlost.
+
+Před zapnutím pro kolegy ještě jedna věc. Ollama ve výchozím stavu poslouchá jen na adrese 127.0.0.1, tedy na tomtéž počítači. Kdo ji otevře do sítě proměnnou `OLLAMA_HOST`, musí sám řešit, kdo se k ní dostane. Na internet ji nevystavujte.
+
+## Data: lokální není automaticky všechno
+
+Ollama i jiné nástroje nabízejí vedle stahovaných modelů i cloudové. Poznáte je podle přípony `cloud` v názvu, třeba `gpt-oss:20b-cloud`. Text u nich odchází na cizí server, i když ovládání vypadá stejně. Kdo to chce vyloučit, nastaví `OLLAMA_NO_CLOUD=1` nebo v souboru `~/.ollama/server.json` položku `"disable_ollama_cloud": true`.
+
+Lokální běh řeší, kam text putuje. Neřeší, kdo má k počítači přístup, jestli je šifrovaný disk a jak dlouho se uchovávají historie chatů. Do zkušebních promptů nedávejte rodná čísla, čísla účtů, mzdové listy ani zdravotní údaje, dokud tohle nemáte vyřešené.
+
+## Tři stroje, tři nastavení
+
+Stejná tabulka se v praxi čte různě podle toho, k čemu stroj slouží. Tady jsou tři typické situace i s tím, co u nich nedělat.
+
+### Kancelářský notebook s 8 až 16 GB bez grafiky
+
+Cíl je jeden: zkusit, jestli vám lokální model k něčemu bude. Vezměte model do 4 GB, kontext 8 tisíc tokenů a úlohy, u kterých nevadí, že odpověď přijde za minutu. Zavřete prohlížeč s desítkami karet a videohovor. Na baterii to nezkoušejte, procesor při generování jede naplno a výdrž jde dolů.
+
+Nedělejte z toho firemní službu. Když model odpovídá pomalu jednomu člověku, dvěma bude odpovídat nesnesitelně. A neposuzujte podle něj, co lokální modely umějí: nejmenší varianty jsou nejslabší.
+
+### Stolní počítač s grafickou kartou 12 až 16 GB
+
+Nejlepší poměr mezi tím, co už mnoho firem a domácností má, a tím, co z toho dostanete. Model kolem 7 až 8 GB nechá prostor na kontext 16 tisíc tokenů i víc, takže vejde delší zápis nebo několikastránkový dokument. Pokud má počítač sloužit ostatním, rozhodněte dřív než cokoli jiného tři věci: kdo se k němu připojí, jestli běží přes noc a kdo ho po aktualizaci Windows znovu spustí.
+
+Se 16 GB kartou se nabízí `gpt-oss:20b`. Zkuste ho vedle menšího modelu na stejných čtyřech promptech. Větší neznamená automaticky lepší v češtině.
+
+### Mac s 32 GB a víc
+
+Tady se poprvé vejdou modely, kterým má smysl svěřit vícekrokovou práci: projít složku, porovnat dokumenty, upravit skript. Jenže agentní práce chce kontext aspoň 64 tisíc tokenů a ten zabere další paměť. `muse-glimmer-1.5` nebo `qwen3.8:27b` kolem 19 GB nechají na 32 GB Macu prostor, ale ne neomezený. Zavřete, co nepotřebujete, a sledujte v Monitoru aktivity, jestli systém nezačal odkládat na disk. Jakmile odkládá, je model příliš velký, i když se „spustil“.
+
+## Deník měření, který ušetří druhý nákup
+
+Než koupíte hardware, dva týdny si zapisujte, co s modelem děláte. Stačí tabulka:
+
+| Datum | Model a kontext | Úloha | Čas do odpovědi | Výsledek |
+|---|---|---|---|---|
+| po | qwen3.5:9b, 16k | zápis z porady | 40 s | použito po drobné opravě |
+| út | qwen3.5:9b, 16k | dotaz nad smlouvou | | vymyslel ustanovení, zahozeno |
+| st | gemma4:12b, 8k | třídění dotazů | | 13 z 15 správně |
+
+Po dvou týdnech uvidíte, která ze tří potíží vás skutečně trápí. Když je to čas, pomůže rychlejší grafika nebo větší propustnost paměti. Když je to kvalita, pomůže větší model, a tedy víc paměti. Když je to to, že jste model za dva týdny otevřeli dvakrát, nepomůže nic a ušetřili jste.
+
+Zápisky nechte vyhodnotit, klidně přímo lokálním modelem:
+
+```text
+Tady je dvoutýdenní deník práce s lokálním modelem. Rozděl neúspěchy do tří skupin: pomalé, nekvalitní, nevhodná úloha. U každé skupiny napiš počet a jeden příklad. Nedoporučuj nákup, jen popiš, co z deníku plyne.
+
+[vložte tabulku]
+```
+
+A když si nevíte rady s výběrem, nechte si pomoct s otázkami, ne s odpovědí. Model, ať lokální nebo cloudový, neví, co vyšlo minulý týden, takže mu velikosti dodejte sami:
+
+```text
+Mám [grafickou kartu a kolik GB / Mac a kolik GB]. Chci dělat [tři úlohy]. Kontext potřebuji nejvýš na [počet stran dokumentu]. Níže jsou modely a velikosti souborů, které jsem opsal z knihovny. Seřaď je podle toho, co zkusit první, a u každého napiš, co může nevyjít. Nepřidávej modely, které v seznamu nejsou, a neodhaduj jejich velikost.
+
+[seznam]
+```
+
+## Jedna hodina s LM Studiem
+
+Kdo nechce terminál, projde totéž v okně. V LM Studiu vyhledejte model, stáhněte variantu, jejíž velikost sedí podle tabulky, a při nahrávání zkontrolujte dvě nastavení: délku kontextu a kolik vrstev jde na grafiku. Aplikace umí běžet i bez internetu, jakmile máte soubory modelu stažené, a umí pracovat s vlastními dokumenty. Ověřit to můžete jednoduše: odpojte Wi-Fi a pošlete dotaz. Když odpověď přijde, počítá se u vás.
+
+Lze to mít i vedle sebe: LM Studio na zkoušení a porovnávání, Ollama na to, co má běžet pořád. Soubory modelů si ale každá aplikace ukládá po svém, takže hlídejte volné místo na disku. Tři modely po 20 GB zaplní menší SSD rychleji, než čekáte.
+
+Modely stahujte jen z oficiální knihovny nástroje nebo od autora modelu. Neznámá přebalená varianta s lákavým popisem je cizí soubor, u kterého nevíte, co s ním kdo dělal.
+
+## Když paměť nestačí: co zkusit dřív než obchod
+
+Pořadí od nejlevnějšího:
+
+1. **Zkraťte kontext.** Pro třídění krátkých dotazů nepotřebujete 64 tisíc tokenů.
+2. **Rozdělte dokument.** Smlouvu po oddílech, zápis po bodech programu, a výsledky spojte v druhém kroku.
+3. **Zapněte úspornou mezipaměť** (`q8_0`).
+4. **Vezměte menší model na snadnou část** a velký jen na to, kde malý selhává.
+5. **Pošlete těžkou a necitlivou část do cloudu.** Obecný dotaz bez jmen nemusí běžet doma.
+6. Teprve potom řešte nákup.
+
+Smyčka v bodě 4 jde popsat i modelu, aby sám poznal, kdy nestačí:
+
+```text
+Roztřiď tento dotaz do kategorie. Pokud si nejsi jistý, nebo dotaz spadá do více kategorií, odpověz jen slovem PŘEDAT a nic dalšího nevysvětluj.
+
+[dotaz]
+```
+
+Dotazy označené PŘEDAT pak vyřídí člověk nebo silnější model. U třídění pošty je to spolehlivější než nutit malý model rozhodnout všechno.
+
+## Kdy se lokální model nevyplatí
+
+- **Potřebujete nejlepší možný úsudek.** Právní rozbor, složitá analýza nebo dlouhý kód na malém modelu stojí víc času na kontrolu, než ušetří. Kde otevřené modely stačí a kde ne, rozebírá [srovnání otevřených a uzavřených modelů](/agenti/open-weights-vs-uzavrene-modely).
+- **Úloha běží pár minut týdně.** Koupě hardwaru kvůli tomu nedává smysl.
+- **Data nejsou citlivá** a placený cloudový tarif s vhodnými smluvními podmínkami už máte.
+- **Nikdo to nebude udržovat.** Modely, ovladače a aplikace se aktualizují. Když se o stroj nikdo nestará, za půl roku neběží.
+
+## Když to nefunguje
+
+| Příznak | Pravděpodobná příčina | Co udělat |
+|---|---|---|
+| Odpovědi po slovech, ventilátor naplno | model běží částečně na procesoru | `ollama ps`; menší model nebo kratší kontext |
+| Model zapomíná začátek dokumentu | kontext 4 tisíce tokenů | nastavit `OLLAMA_CONTEXT_LENGTH` |
+| Po zvětšení kontextu spadne nebo zpomalí | kontext se nevešel | `OLLAMA_KV_CACHE_TYPE=q8_0`, nebo menší model |
+| První odpověď trvá dlouho, další ne | model se teprve nahrává do paměti | proměnná `OLLAMA_KEEP_ALIVE` prodlouží, jak dlouho v ní zůstane |
+| Paměť je plná i po práci | model zůstal nahraný | zavřít, nebo nastavit kratší `OLLAMA_KEEP_ALIVE` |
+| Čeština plná anglicismů | model v češtině není silný | zkusit jiný, nebo na češtinu jinou cestu |
+
+## Čtyři omyly, které stojí čas
+
+**„Stáhnu největší, co se vejde.“** Model, který vyplní paměť po okraj, nemá místo na kontext. Krátké dotazy zvládne, na dlouhém dokumentu spadne na procesor. Menší model s delším kontextem bývá pro kancelářskou práci užitečnější.
+
+**„Nový model bude lepší i na mém počítači.“** Novinky bývají větší. Porovnávejte varianty stejné velikosti na svých úlohách a starý model smažte až potom.
+
+**„Osmibitová kvantizace je vždy lepší než čtyřbitová.“** Zabere výrazně víc, u `qwen3.5:9b` je to 10 GB proti 6,6 GB. Na 12GB kartě tím přijdete o prostor na kontext. Zkuste obě jen tehdy, když se obě vejdou i s rezervou.
+
+**„Když se model spustil, je to v pořádku.“** Spustí se i tehdy, když polovinu počítá procesor. Bez pohledu do `ollama ps` to poznáte jen podle pomalosti a nebudete vědět proč.
+
+## Co si zapsat, ať se k tomu dá vrátit
+
+Na kartičku nebo do poznámek ke stroji patří: název modelu s příponou, velikost, nastavený kontext, zapnuté proměnné prostředí a datum. Až se za tři měsíce něco po aktualizaci zpomalí, porovnáte stav místo hádání. A až knihovna nabídne nový model, spustíte na něm tytéž čtyři prompty se stejnými vstupy. Bez toho se porovnává dojem s dojmem.
+
+Ke čtyřem promptům si uložte i správné odpovědi. Kolega pak zkoušku zopakuje bez vás a dojde ke stejnému verdiktu.
+
+## Kontrolní seznam
+
+- Znám grafickou paměť nebo celkovou paměť Macu, ne jen údaj z obchodu.
+- Velikost souboru mám z knihovny, ne z názvu modelu.
+- Po velikosti souboru mi zbývá rezerva na kontext a systém.
+- Kontext jsem nastavil ručně a ověřil v `ollama ps`.
+- PROCESSOR ukazuje 100% GPU, nebo vím, že mi pomalejší běh nevadí.
+- Vyzkoušel jsem tři až čtyři vlastní české úlohy se známou správnou odpovědí.
+- Nepoužívám omylem cloudovou variantu.
+- Vím, kdo bude model a aplikaci aktualizovat.
+
+## První krok
+
+Otevřete Správce úloh nebo „O tomto Macu“ a zapište si jedno číslo: kolik gigabajtů máte. Pak si z příslušného řádku tabulky stáhněte jeden model, ne tři, a dejte mu první z promptů výše.

@@ -1,0 +1,343 @@
+---
+title: "Je to od AI? Jak ověřit fotku, video a hlas, když detektor mlčí"
+excerpt: "SynthID Detector, Content Credentials, kontrola v Gemini a na stránce OpenAI. Co která zkouška opravdu říká a co dělat, když neukáže nic."
+category: "ai"
+platform: "vsude"
+audience: ["novinar", "ucitel", "rodic"]
+keys: []
+saves: "méně naletění na falešné snímky a hlasy"
+date: "2027-02-03"
+updated: "2026-12-23"
+tldr: >-
+  Kontrolní nástroje dnes umí u části obsahu najít stopu po tom, že ho vytvořil nebo upravil určitý model. Když nic nenajdou, neznamená to, že je obsah pravý. Rozhoduje zdroj, datum, souvislosti a druhé nezávislé potvrzení.
+faq:
+  - q: >-
+      Pozná nějaký nástroj spolehlivě, že je obrázek od AI?
+    a: >-
+      Obecně ne. SynthID Detector od Googlu hledá značku SynthID u obsahu od Googlu a partnerů a čte údaje C2PA. Obsah z jiných nástrojů nebo upravený tak, že značka zmizela, jím projde bez nálezu.
+  - q: >-
+      Co znamená, že SynthID nic nenašel?
+    a: >-
+      Jen to, že nenašel svůj signál. Google v nápovědě Gemini výslovně uvádí, že nezjištěný obsah nemusí být od člověka.
+  - q: >-
+      Dá se ověřit snímek obrazovky?
+    a: >-
+      Špatně. Snímek obrazovky neobsahuje údaje C2PA původního souboru, proto pracujte s originálem, pokud ho lze získat.
+  - q: >-
+      Musím označit svůj AI obrázek?
+    a: >-
+      Podle EU AI Act platí od 2. srpna 2026 povinnosti transparentnosti. Osobní neprofesní použití je z působnosti vyňaté, profesní použití a deepfaky mají povinnosti. Konkrétní případ si ověřte.
+  - q: >-
+      Co dělat, když mi volá hlas příbuzného a chce peníze?
+    a: >-
+      Zavěste a zavolejte na známé číslo. Nevyžadujte ověření od volajícího a rodinné heslo si domluvte předem.
+sources:
+  - name: "SynthID Detector se otevírá veřejnosti — Google"
+    url: "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/"
+  - name: "New updates to SynthID Detector (C2PA) — Google"
+    url: "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/"
+  - name: "Verify AI-generated images, videos, and audio — Gemini Help"
+    url: "https://support.google.com/gemini/answer/16722517?hl=en"
+  - name: "Verify content — OpenAI"
+    url: "https://openai.com/research/verify/"
+  - name: "C2PA FAQ — Content Authenticity Initiative"
+    url: "https://opensource.contentauthenticity.org/docs/getting-started/faqs/"
+  - name: "Transparency obligations under Article 50 AI Act — European Commission"
+    url: "https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act"
+  - name: "Další informace o obrázku — Nápověda Vyhledávání Google"
+    url: "https://support.google.com/websearch/answer/14177408?hl=cs"
+  - name: "Vyhledávání pomocí obrázku — Nápověda Vyhledávání Google"
+    url: "https://support.google.com/websearch/answer/1325808?hl=cs"
+  - name: "Linka bezpečí"
+    url: "https://www.linkabezpeci.cz/"
+---
+
+V rodinné skupině přistála fotka zatopeného náměstí s popiskem „před hodinou u nás“. O minutu později přeposlala teta video, kde známý člověk slibuje zaručený výdělek. A večer volá někdo hlasem jako váš syn, že potřebuje okamžitě peníze. Ve všech třech případech nestačí se dívat a poslouchat a žádný detektor neodpoví jednoduše ano, nebo ne.
+
+## Vzorová situace
+
+Učitelka Hana dostane od žáků „důkaz“, že ředitel v projevu řekl něco urážlivého. Video má deset vteřin a koluje už hodinu. Než ho někdo přepošle dál, projde tři kroky. Zeptá se, kde se vzalo a kdo ho nahrál. Zkusí najít delší verzi. A teprve potom zkusí technickou kontrolu. Video nakonec nemá žádný zdroj a nikdo ho neviděl v originále, proto ho nesdílí a řekne proč.
+
+To je postup, který platí i tehdy, když nástroje mlčí.
+
+## Co který nástroj skutečně říká
+
+| Nástroj | Co kontroluje | Kdy mlčí |
+|---|---|---|
+| SynthID Detector | značku SynthID od Googlu a partnerů a údaje C2PA | obsah z jiných nástrojů, poškozená značka |
+| Gemini, ověření souboru | obsah vytvořený nástroji Google a údaje C2PA od vyhovujících výrobců | jiný model, odstraněné údaje |
+| Ověřovací stránka OpenAI | C2PA a SynthID z ChatGPT, API a Codexu | jiní výrobci |
+| Content Credentials (C2PA) | podepsanou historii souboru | snímek obrazovky, starší soubory bez údajů |
+| Vyhledávání obrázku | kde a kdy se podobný snímek objevil | nový nebo lokální snímek |
+
+Zapamatujte si hlavně tohle: **nález o něčem vypovídá, mlčení o ničem.** Ani nález ale neříká, jestli se stalo to, co obsah ukazuje, a není to důkaz viny.
+
+## Jeden snímek krok za krokem
+
+Vymyšlený příklad, na kterém je vidět pořadí. Do skupiny obce přijde fotka mostu s popisem „dnes spadl most u nás“. Ověřování trvá pár minut a postupuje od levného k dražšímu.
+
+1. **Zdroj.** Odesílatel ji přeposlal od známého. Zapíšete, že původního autora neznáte.
+2. **Realita.** Podíváte se na web obce a zavoláte někomu, kdo kolem mostu chodí. To je rychlejší než jakákoli technika.
+3. **Vyhledání obrázku.** Výsledek ukáže, že stejná fotka je na stránce o jiné události před několika lety. Tím je rozhodnuto, popisek je nepravdivý.
+4. **Technická kontrola.** Teprve kdyby se předchozí kroky nikam nedostaly, má smysl nahrát soubor do kontroly. Její mlčení by nic neřeklo.
+
+Fotka nemusí být od AI a přesto lhát. Pravý snímek se špatným popiskem je v praxi stejně nebezpečný jako vyrobený.
+
+## Údaje uvnitř souboru
+
+Kromě Content Credentials může soubor nést běžná metadata: datum, typ fotoaparátu, někdy polohu. Pomáhají, ale nepovažujte je za důkaz. Jdou snadno upravit a sociální sítě je při nahrání často odstraní. Když potřebujete pravost doložit, požádejte autora o původní soubor, o fotky pořízené těsně před a po a o to, co na místě viděl. Série snímků se vymýšlí hůř než jeden.
+
+Pokud soubor nese polohu a chcete ho poslat dál, nejdřív ji odstraňte. Jde o soukromí lidí, kteří na fotce jsou.
+
+## SynthID Detector
+
+Google otevřel **SynthID Detector** veřejnosti, podle oznámení je zatím globálně v angličtině. Ověřuje obrázky, video a zvuk od Googlu a partnerů, mezi nimiž firma jmenuje OpenAI, NVIDIA, Kakao a Apple. V prosinci 2026 přibylo ověřování údajů C2PA a další partner HeyGen. Google uvádí, že neviditelnou značkou už prošlo přes 180 miliard obrázků a videí.
+
+Výsledek čtěte takto:
+
+| Výsledek | Co z toho plyne |
+|---|---|
+| nalezena značka | obsah prošel nástrojem, který ji vkládá, případně byl jím upraven |
+| nalezeny údaje C2PA | soubor nese podepsaný záznam, přečtěte, kdo ho podepsal a co se dělo |
+| nic nenalezeno | nevíte nic, pokračujte jinými zkouškami |
+
+„Upraven“ neznamená „vymyšlený“. Značku může nést i pravá fotka, na které AI jen odstranila odpadkový koš v pozadí. Ptejte se, co se změnilo.
+
+## Kontrola v Gemini
+
+V aplikaci Gemini můžete nahrát jeden soubor do 100 MB a zeptat se, zda ho vytvořila AI. Video musí být kratší než 90 sekund a zvuk kratší než hodinu. Nápověda Gemini ale uvádí, že v aplikaci zatím rozpozná jen obsah vytvořený nástroji Google (případně čte údaje C2PA od vyhovujících výrobců). Kvóta je přibližně deset obrázků, deset videí (dohromady pět minut) a deset zvukových souborů (dohromady tři hodiny) za 24 hodin.
+
+Aby kontrola měla smysl:
+
+1. Nahrajte originál, ne přeposlanou zmenšeninu.
+2. U snímku obrazovky ořízněte těsně kolem obsahu.
+3. Neposílejte koláže, každý obrázek zvlášť.
+4. Výsledek „nezjištěno“ zapište jako „nezjištěno“, ne jako „pravé“.
+
+```text
+Zkontroluj tento soubor. Vytvořil ho nebo upravil nějaký model, jehož značku umíš rozpoznat? Uveď, co přesně jsi ověřil a co ověřit neumíš. Potom zvlášť popiš, co je na obsahu nesrovnalé, a u každé nesrovnalosti napiš, jak ji potvrdit jinak.
+```
+
+Druhá část odpovědi je jen odhad modelu z obrazu. Model, který popisuje „divné prsty“, se může mýlit oběma směry.
+
+## Údaje C2PA a ověřovací stránka OpenAI
+
+**Content Credentials** jsou podepsaný záznam o tom, jak soubor vznikl a byl upraven. Když ho obsah má, je to nejlepší stopa. Nemá-li ho, neříká to nic, spousta pravých fotek ho nemá.
+
+Tři pasti z dokumentace:
+
+- **Snímek obrazovky** údaje o původu originálu nenese.
+- **Vyfocená obrazovka** nic neprozradí. Fotoaparát s podporou C2PA podepíše snímek jako svůj, i když na monitoru byl obrázek od AI.
+- **Chybějící údaje** nejsou důkaz ani pro, ani proti.
+
+Ověřovací stránka OpenAI přijímá PNG, JPG, WEBP, GIF, PDF a zvuk (MP3, WAV, AAC, FLAC, OGG, OPUS). Video mezi podporovanými formáty není. Ověřuje C2PA a SynthID z ChatGPT, API a Codexu a může odpovědět i „žádný podporovaný signál“. Nalezený signál podle OpenAI říká, že soubor nejspíš prošel jejími nástroji, ale ne v jakém rozsahu byl vytvořen nebo upraven.
+
+## Vyhledávání obrázku a „O tomto obrázku“
+
+Než se pustíte do detektorů, zkuste zjistit, jestli fotka už někde nebyla. Google umí vyhledat podle obrázku v Google Lens a zobrazit podobné snímky a stránky, kde se objevují. Funkce **Další informace o obrázku** ukazuje, kdy Google podobnou verzi poprvé viděl a na jakých stránkách byla dřív. Podle nápovědy je dostupná jen v některých oblastech, ověřte, zda ji u sebe vidíte.
+
+Typická past: skutečná fotka povodně z jiného roku nebo města, vydávaná za dnešní. Vyhledávání ji odhalí dřív než jakýkoli detektor.
+
+```text
+Tady je fotka s popiskem, že byla pořízena dnes v [místo]. Vypiš, co na ní ukazuje na roční období, místo a rok (nápisy, registrační značky, počasí, oblečení). U každé stopy napiš, jak silná je a jak ji ověřit. Netvrď, odkud fotka je, pokud to z ní neplyne.
+```
+
+## Video: na co se zaměřit
+
+Video se ověřuje těžko celé, proto si ho rozdělte. Vyberte dva tři klíčové okamžiky a u nich pořiďte snímky obrazovky pro vyhledání obrázku. Poslechněte, zda hlas sedí s ústy a zda se zvuk v místnosti chová jako v místnosti. To jsou jen náznaky, sami o sobě nic nedokazují.
+
+U videa s investiční nabídkou je ověření prosté. Slibovaný zaručený výnos je sám varováním a u známé tváře se ověřuje u ní samé nebo u instituce, kterou zmiňuje, na adrese, kterou si sami dohledáte. Neklikejte na odkaz pod videem a nevyplňujte formulář „pro zájemce“.
+
+```text
+Popisuji video: [co v něm zazní a co se děje]. Vypiš, která konkrétní tvrzení jde ověřit a kde. Upozorni na znaky běžných podvodů (tlak na čas, zaručený výnos, neobvyklý způsob platby). Nevyjadřuj se k tomu, zda je video vytvořené AI, to z popisu nepoznáš.
+```
+
+## Text: detektory autorství
+
+Nástroje uvedené výše neřeknou, kdo napsal esej nebo zprávu. U textu ověřujte obsah: citace, čísla, odkazy. Učitel, který žáka podezírá z opsání od chatbota, udělá lépe, když si s ním o textu promluví: proč zvolil tenhle příklad, co znamená tato věta, jak k číslu došel. Výsledek detektoru textu jako jediný důkaz k obvinění nestačí.
+
+## Hlas a videohovor: technika nestačí
+
+U telefonátu s hlasem blízkého nemáte čas na detektor. Zkouška je organizační.
+
+1. Zavěste.
+2. Zavolejte na číslo, které máte uložené, ne na to, ze kterého volali.
+3. Když se nedovoláte, ověřte to přes druhého člena rodiny.
+4. Domluvte si v rodině **heslo** nebo otázku, na kterou zná odpověď jen rodina. Domluvte je osobně a nikam je nepište do chatu.
+5. Jakýkoli tlak na rychlost, tajemství a platbu přes dárkové karty nebo kryptoměny berte jako varování.
+
+Stejné pravidlo platí pro videohovor s „šéfem“, který chce rychlou platbu: druhým kanálem, například telefonem na známé číslo, a schválení druhou osobou.
+
+## Jak se zeptat autora
+
+Když na obsahu záleží, nejkratší cesta bývá zeptat se toho, kdo ho pořídil. Pište věcně a bez podezírání. Kdo tam opravdu byl, odpoví ochotně a má víc než jeden záběr.
+
+```text
+Dobrý den, viděl jsem váš [snímek, video] a rád bych ho správně popsal. Kde a kdy jste ho pořídil? Můžete mi poslat původní soubor a případně další záběry z téhož místa? Smím ho dál použít s vaším jménem, nebo bez něj?
+```
+
+Odpovědi si porovnejte s tím, co na snímku vidíte. Když autor tvrdí „včera večer“ a na fotce jsou jasné stíny poledne, zeptejte se znovu. Když se autor vyhýbá původnímu souboru, neodsuzujte ho hned, ale závěr nechte „neověřeno“. Bez svolení autora cizí snímek nepřebírejte.
+
+## Varovné znaky, které stojí za zastavení
+
+| Znak | Proč na něj reagovat |
+|---|---|
+| silná emoce a výzva „sdílej hned“ | tlak na rychlost brání ověření |
+| chybí místo, datum a autor | nedá se dohledat |
+| nabídka peněz nebo výhry | typická návnada |
+| neznámá adresa nebo profil bez historie | snadno založený |
+| prosba o tajemství | chce, abyste se neporadil |
+
+Žádný z nich sám nedokazuje podvod, ale dva najednou stojí za to, abyste počkali.
+
+## Když detektor mlčí: čtyři zkoušky
+
+**Zdroj.** Kdo to poprvé zveřejnil a kdy? Pokud nejde dojít k prvnímu nahrání, berte to jako neověřené.
+
+**Delší verze.** U videa hledejte celý záznam. Vytržený výřez bývá pravý, ale zavádějící.
+
+**Nezávislé potvrzení.** Jsou o události zprávy z více stran, které si neopisují? U události v obci stačí místní zpravodajství nebo oficiální stránky.
+
+**Logika.** Sedí světlo, počasí a místo? Mohl tam ten člověk v tu chvíli být?
+
+Výsledek zapište jedním ze tří slov: potvrzeno, vyvráceno, neověřeno. „Neověřeno“ je plnohodnotná odpověď. Stejná disciplína platí pro text z chatbotu, viz [ověřování faktů](/tipy/ai-overovani-faktu) a [vyhledávání s citacemi](/tipy/ai-vyhledavani-citace).
+
+```text
+Mám toto tvrzení: [tvrzení]. Vypiš, jaký důkaz by ho potvrdil a jaký vyvrátil. Seřaď je od nejsilnějšího. U každého napiš, kde ho hledat. Neuváděj odkazy, které sám neznáš jako skutečné.
+```
+
+## Když chcete sami zveřejnit AI obsah
+
+Ověřování má druhou stranu. Pokud tvoříte pozvánku, plakát nebo video s AI, řekněte to jednou větou v popisku. Fotorealistický obrázek skutečného místa nebo člověka bez označení někdo za rok pustí jako důkaz. Neupravujte hlas ani tvář skutečných lidí bez jejich souhlasu a nedělejte to ani „z legrace“ ve školní skupině.
+
+Nástroj jako Gemini přidává k vytvořeným obrázkům značku SynthID a údaje C2PA. Berte to jako pomoc, ne náhradu vlastního popisku, značka se k divákovi nemusí dostat.
+
+## Co musí být označené
+
+Povinnosti transparentnosti podle článku 50 EU AI Act platí od **2. srpna 2026** (stav ověřený 23. prosince 2026). Podle vysvětlení Evropské komise:
+
+- Kdo AI systém profesně nasazuje a zveřejní deepfake, musí to jasně označit nejpozději při prvním zhlédnutí.
+- AI text o věcech veřejného zájmu zveřejněný bez lidské kontroly musí být označený.
+- Obsah vytvořený před tímto datem se zpětně označovat nemusí.
+- Osobní neprofesní použití, například příspěvek na sociální síti, do působnosti nespadá, pokud nepřináší pravidelný hospodářský prospěch nebo nejde o podnikání.
+- U zjevně uměleckých, satirických a fiktivních děl stačí označení, které neruší zážitek z díla.
+- Kodex praxe k označování je dobrovolný nástroj, jak splnění povinností doložit.
+
+To, že někdo obsah označit nemusel, ještě neznamená, že vám nemůže ublížit. Více k povinnostem firem rozebírá článek [o označování chatbotů a deepfaků](/ai/ai-act-oznacovani-chatbotu-a-deepfaku).
+
+## Postup podle situace
+
+| Situace | Udělejte nejdřív | Potom |
+|---|---|---|
+| rodič: video s celebritou a investicí | neklikat, neposílat peníze | zkontrolovat zdroj, nahlásit na platformě |
+| učitel: „důkaz“ o spolužákovi | nesdílet, zapsat, odkud přišlo | vedení školy, rodiče, případně policie |
+| novinář: snímek z místa události | kontaktovat autora, chtít originál | C2PA, vyhledání obrázku, druhý svědek |
+| kdokoli: telefonát s prosbou o peníze | zavěsit | zavolat zpět na známé číslo |
+
+U urážlivého nebo intimního falešného obsahu s konkrétním člověkem je ověření teprve začátek. Uschovejte důkaz (odkaz, datum, snímek), nešiřte ho dál a pomozte postiženému nahlásit. Pro děti platí pravidlo, že se s tím obrátí na dospělého, viz [digitální hygiena rodiny](/prirucka/digitalni-hygiena-rodiny).
+
+Žák, který je na takovém snímku, potřebuje nejdřív klid a podporu, ne debatu o technice.
+
+## Soukromí při ověřování
+
+Každé nahrání souboru do cizí služby znamená, že ho tam máte nahraný. Nenahrávejte intimní snímky, fotky dětí, doklady a nic, co by způsobilo škodu, kdyby uniklo. Obsah z trestní věci předávejte policii, ne chatbotu. Pracujete-li v redakci, mějte pravidlo, které soubory smí do kterých nástrojů, a zapisujte, co jste kde zkontrolovali.
+
+## Když už jste to sdíleli
+
+Stane se to každému. Smazání příspěvku samo o sobě nestačí, lidé ho mohli přeposlat dál. Napište krátkou opravu tam, kde jste sdíleli: co bylo špatně, jak jste to zjistili a že jste původní zprávu odstranili. Nevymlouvejte se a neopakujte lživé tvrzení víc, než je nutné k pochopení.
+
+```text
+Napiš krátkou opravu do skupiny (nejvýš 3 věty). Situace: sdílel jsem [co], zjistil jsem, že [co je špatně], ověřil jsem to [jak]. Tón věcný, bez omluv na půl stránky a bez obviňování toho, od koho jsem to dostal.
+```
+
+Pokud šlo o obsah, který někomu ubližuje, kontaktujte i jeho a zeptejte se, jak mu pomoct. A pokud vás někdo takto napálil kvůli penězům, volejte hned banku a podejte oznámení policii.
+
+## Záznam o ověření
+
+Když věc ovlivní něčí pověst nebo peníze, zapište si, co jste dělali. Stačí jedna stránka:
+
+```text
+Obsah: [popis a odkaz]
+Kdy a od koho jsem ho dostal: [datum, čas, zdroj]
+Kontroly: [nástroj, datum, výsledek doslova]
+Nezávislé potvrzení: [co a kde]
+Závěr: potvrzeno / vyvráceno / neověřeno
+Co ještě chybí: [ ]
+```
+
+Uložte si i soubor tak, jak přišel. Pozdější úpravy a opětovné přeposlání stopy mažou.
+
+## Kolik času ověřování věnovat
+
+Ne každá fotka kočky si zaslouží hodinu. Řiďte se škodou, která hrozí, když se zmýlíte.
+
+| Riziko omylu | Příklad | Kolik práce |
+|---|---|---|
+| malé | vtipný obrázek pro přátele | zkontrolovat zdroj, jinak nic |
+| střední | zpráva o události v obci | zdroj, vyhledání obrázku, jeden další svědek |
+| vysoké | obvinění konkrétního člověka, peníze, volby, zdraví | všechny zkoušky, zápis, případně odborník |
+
+U vysokého rizika platí, že rychlost nemá přednost. Zpráva, která do hodiny nejde potvrdit, se nesdílí. Kdo ji dostane jako první, nemusí být první, kdo ji pošle dál.
+
+Zvlášť opatrně zacházejte se zdravotními radami ve videu se známou tváří. Důležitější než původ videa je, zda je rada pravdivá a zda vám neublíží. Léky a dávky neměňte podle videa, zeptejte se lékaře nebo lékárníka, při ohrožení života volejte 155 nebo 112.
+
+## Kde to selhává
+
+**Falešná jistota.** „Detektor nic nenašel, takže pravé.“ To je nejčastější chyba, na kterou upozorňuje i nápověda Gemini.
+
+**Spoléhání na oko.** Divné prsty a rozmazané nápisy bývaly stopa. Novější modely je dělají méně často a skutečné fotky někdy vypadají divně.
+
+**Komprese.** Přeposílání zmenšuje soubory a mění stopy. Chtějte originál.
+
+**Jiné nástroje.** Obsah z modelu, který žádnou značku nevkládá, žádný z nástrojů výše nepozná.
+
+**Právní věci.** Výstup z detektoru není znalecký posudek. Ve sporu si vyžádejte odborníka.
+
+## Jak to naučit doma a ve třídě
+
+Lidé si pravidlo zapamatují, když ho vyzkoušejí. Uspořádejte krátké cvičení: vezměte tři snímky, u kterých původ sami znáte, a jeden starý pravý snímek s falešným popiskem. Úkolem není hádat, ale popsat, co by je potvrdilo nebo vyvrátilo.
+
+Pro rodinu stačí jedna domluva: než někdo něco přepošle, odpoví si na tři otázky. Od koho to je? Kde to bylo poprvé? Co se stane, když je to lež a já to pošlu dál? Kdo na poslední otázku odpoví „někomu to ublíží“, počká.
+
+U dětí mluvte bez výčitek. Dítě, které falešný obsah poslalo, se spíš svěří, když ví, že nejde o trest. Řekněte předem, že i dospělí se nechají napálit.
+
+```text
+Vymysli tři jednoduchá cvičení pro [věk žáků nebo rodinu], na kterých se dá trénovat ověřování obsahu. U každého napiš úkol, co má účastník zjistit a jak poznáme, že to zvládl. Nevytvářej falešné zprávy o skutečných lidech ani institucích.
+```
+
+## Jak o výsledku mluvit
+
+Na tom, jak řeknete závěr, záleží stejně jako na samotné kontrole. „Fotka je falešná“ zní jako hotový rozsudek, ale když máte jen mlčící detektor, nic takového nevíte. Říkejte, co jste udělali a co z toho vyšlo:
+
+- „Zdroj jsem nenašel a nikdo to neviděl v originále, proto to nesdílím.“
+- „Snímek je z roku dřív, našel jsem ho u jiné události.“
+- „Soubor nese údaje C2PA, ukazují úpravu nástrojem, nevím, co se změnilo.“
+
+Nástroje, weby i jejich podmínky se rychle mění. Jednou za půl roku si ověřte, co které kontroly umí, a neopírejte se o postup, který jste si zapamatovali loni. Když si nejste jistí, jestli určitý nástroj daný typ souboru kontroluje, přečtěte si jeho nápovědu dřív, než z výsledku cokoli vyvodíte.
+
+Kdo vás přeposlal dál, pravděpodobně jednal v dobré víře. Ukažte mu postup místo výsměchu, příště ho použije sám. Opravu pošlete do stejné skupiny, kde se obsah šířil, a krátce, delší vysvětlování si přečte málokdo.
+
+## Pravidlo pro kolektiv
+
+Ve třídě, ve spolku nebo v malé redakci se hodí domluvit tři pravidla dopředu, ne v okamžiku krize. Kdo ověřuje, jak dlouho se čeká s reakcí a kdo mluví navenek. Rozhodnutí „zatím neříkáme nic, ověřujeme“ musí být povolené, jinak někdo ze strachu něco pošle. Když se ukáže, že obsah byl pravý, řekněte i to, stejnou cestou.
+
+```text
+Sepiš krátká pravidla pro [třídu, spolek, redakci] o ověřování sdíleného obsahu, nejvýš deset bodů. Zahrň: kdo ověřuje, co se nenahrává do cizích služeb, jak se zapisuje výsledek, kdy se volá policie nebo vedení. Nepřidávej povinnosti ze zákona, které nemám v zadání.
+```
+
+## Kontakty a hlášení
+
+Falešné reklamy a profily nahlaste přímo na platformě, kde se objevily. Podvod s penězi patří policii a bance. Ublížení dítěti nebo zneužití fotky řešte se školou a s policií; dětem a studentům do 26 let pomůže zdarma a nonstop Linka bezpečí na čísle **116 111**. Když hrozí bezprostřední nebezpečí, volejte 158 nebo 112.
+
+## Kontrolní seznam
+
+- Mám originál nebo aspoň nejlepší dostupnou kopii.
+- Vím, kdo a kdy obsah zveřejnil poprvé, nebo přiznávám, že nevím.
+- Zkusil jsem vyhledat obrázek a delší verzi.
+- Výsledek detektoru čtu jako nález, ne jako negativní důkaz.
+- U peněz volám zpět na známé číslo.
+- Citlivé soubory jsem nenahrával.
+
+## První krok
+
+Domluvte dnes s rodinou jedno heslo pro nouzové telefonáty a ujasněte si, na které číslo se volá zpět. To zabere deset minut a chrání proti největší škodě.

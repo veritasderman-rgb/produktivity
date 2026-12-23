@@ -7,7 +7,7 @@ audience: ["marketer", "manazer", "freelancer"]
 keys: []
 saves: "~4 hrs a month"
 date: "2026-08-13"
-updated: "2026-08-13"
+updated: "2026-12-23"
 tldr: >-
   Two official connectors with no coding: Meta's MCP server (mcp.facebook.com/ads)
   connects AI to your ad account, and the local open-source server from the Google
@@ -26,10 +26,10 @@ faq:
   - q: "Is there an official MCP server for Google Analytics?"
     a: >-
       Yes, published directly by the Google Analytics team as open source under the
-      Apache 2.0 license. Three properties matter: it's experimental (nothing
-      critical should depend on it), it's local (it runs on your machine, so no new
-      party gets access to your data), and it's read-only — it can't reconfigure or
-      delete anything in GA4.
+      Apache 2.0 license. Two things are worth knowing: in the usual setup it's local (it runs on your
+      machine, so no new party gets access to your data), and by default it only
+      reads. Writing (annotations, custom dimensions, key events) is switched on
+      separately with `--allow-write`.
   - q: "Why don't the numbers from the ad account and Analytics match?"
     a: >-
       They never will, and it's a mistake to ask AI to make them match. The reasons
@@ -74,15 +74,15 @@ Now he has his ad account connected through the Meta connector and traffic throu
 
 ## Meta Ads: what it is and how to turn it on
 
-Meta's umbrella name for this is **Ads AI Connectors**. It's two interfaces to the same thing — a hosted **MCP server** and, alongside it, a **CLI**, a command-line tool installed via npm. It launched at the end of April 2026.
+Meta's umbrella name for this is **Ads AI Connectors**. It's two interfaces to the same thing — a hosted **MCP server** and, alongside it, a **CLI**, a command-line tool installed with Homebrew or pip (the `meta-ads` package). It launched at the end of April 2026.
 
-For most readers, the first one is the interesting part. The MCP server runs at Meta's end; you just connect to it at the address **`mcp.facebook.com/ads`** in your AI client: in Claude via “Add custom connector” in connector settings, in Claude Code with the `claude mcp add` command, elsewhere similarly. It's a standard remote MCP server, so it works anywhere MCP works.
+For most readers, the first one is the interesting part. The MCP server runs at Meta's end; you just connect to it at the address **`mcp.facebook.com/ads`** in your AI client: in Claude via “Add custom connector” in connector settings, elsewhere similarly. Developer tools are the exception: for `claude mcp add` in Claude Code, Meta's documentation asks for the ID of your own developer app. It's a standard remote MCP server, so it works anywhere MCP works.
 
 ### Logging in without a developer app
 
 Historically, any programmatic access to an ad account meant creating a developer app, generating a token, and going through app review — which put off anyone without a developer on hand.
 
-With the MCP server, you log in **through your regular Meta Business account**, via an ordinary login screen. **You don't create a developer app and you don't go through App Review.** You confirm which ad account the tool gets access to, and from that point your campaigns are visible. To end access, remove the connector and revoke the permission in your Business account settings.
+With the MCP server, you log in **through your regular Meta Business account**, via an ordinary login screen. **Connecting through the ordinary connector, you don't create a developer app and you don't go through App Review.** (The CLI is different: it needs a system user access token, and an app to go with it.) You confirm which ad account the tool gets access to, and from that point your campaigns are visible. To end access, remove the connector and revoke the permission in your Business account settings.
 
 A note for companies: if you manage other people's accounts through Business Manager, check beforehand who on your team is allowed to connect tools to client accounts. That's an organizational question, not a technical one.
 
@@ -314,17 +314,15 @@ You'll get something between a devil's advocate review and a checklist. Point 2 
 
 ## Google Analytics: yes, an official MCP server exists
 
-There's a lot of community-built Analytics tooling of varying quality floating around, so people are often surprised. But an official MCP server does exist, and it's **published directly by the Google Analytics team**: repository `googleanalytics/google-analytics-mcp`, Apache 2.0 license, documentation at `developers.google.com/analytics/devguides/MCP`. Three properties are worth knowing before you turn it on — and all three are both a limitation and a strength at once.
+There's a lot of community-built Analytics tooling of varying quality floating around, so people are often surprised. But an official MCP server does exist, and it's **published directly by the Google Analytics team**: repository `googleanalytics/google-analytics-mcp`, Apache 2.0 license, documentation at `developers.google.com/analytics/devguides/MCP`. Two properties are worth knowing before you turn it on.
 
-**It's marked experimental.** That's not marketing caution — it can change, and nothing that has to run reliably should depend on it. Fine for a monthly report, not for something a client's billing runs on.
+**In the usual setup it's local.** It doesn't run at Google, it runs **on your computer** (companies can also deploy it as a shared remote server). We'll come back to that in a moment, because for analytics it's actually good news.
 
-**It's local.** It doesn't run at Google or in any cloud, it runs **on your computer.** We'll come back to that in a moment, because for analytics it's actually good news.
-
-**It's read-only.** It reaches into GA4 through the Admin API and the Data API and can't reconfigure or delete anything. It's exactly the type of connector you can start using without worrying.
+**By default it only reads.** It reaches into GA4 through the Admin API and the Data API. It can write only annotations, custom dimensions and key events, and only if you start it with `--allow-write` and grant edit access. Without that you can start using it without worrying.
 
 ### What it can actually do
 
-There are fewer than ten tools, and they cover what you'd normally open the Analytics interface for:
+There are a little over ten tools, and they cover what you'd normally open the Analytics interface for:
 
 <Matrix quadrants={[
   {title: "Account summaries and property detail", action: "get_account_summaries, get_property_details", examples: "what I can see, which property is which, time zone and currency"},
@@ -587,7 +585,7 @@ Watch two things: that credentials are read from environment variables and never
 
 An ad account is the one connector in a typical toolkit where a bad decision shows up as an immediate loss of money. So rules that are optional elsewhere apply here without exception.
 
-**Read-only first.** For the first month, ask questions and change nothing — you'll learn where the model answers reliably and where it makes things up. With Google Analytics this phase is enforced for you, since the server can only read; with Meta it's your own decision, and it's worth making deliberately.
+**Read-only first.** For the first month, ask questions and change nothing — you'll learn where the model answers reliably and where it makes things up. With Google Analytics it's enough not to enable `--allow-write`, and the server only reads; with Meta it's your own decision, and it's worth making deliberately.
 
 **A human always confirms budget changes, pausing, and launching campaigns.** Never turn on a mode where changes happen without asking. And take the confirmation seriously — after the twentieth dialog, people start clicking through on autopilot, which is exactly why bulk operations belong in a script where you can see the whole list at once.
 
@@ -612,8 +610,8 @@ An ad account is the one connector in a typical toolkit where a bad decision sho
 ## Best tools
 
 - **Meta Ads MCP server (`mcp.facebook.com/ads`)** — the official hosted connector for analysis and ad-hoc reporting on an ad account; logs in through Meta Business, no developer app, no App Review.
-- **Meta Ads CLI** — a second interface to the same data, installed via npm; for bulk operations and anywhere you need the same result every time.
-- **Google Analytics MCP server** — the official open-source server from the Google Analytics team, Apache 2.0 license; experimental, local, and read-only against GA4 through the Admin and Data APIs.
+- **Meta Ads CLI** — a second interface to the same data, installed with Homebrew or pip; for bulk operations and anywhere you need the same result every time.
+- **Google Analytics MCP server** — the official open-source server from the Google Analytics team, Apache 2.0 license; local in the usual setup and read-only by default against GA4 through the Admin and Data APIs.
 - **Claude Code** — installing the local server following the README, and scripts for regularly pulling data; process the resulting export history using the approach from [analyzing data with AI](/tipy/ai-analyza-dat).
 - **The ad manager and the Analytics interface** — you'll still open them, just a lot less. The connector is for questions, the interface is for changes.
 

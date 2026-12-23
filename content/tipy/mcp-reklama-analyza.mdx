@@ -7,7 +7,7 @@ audience: ["marketer", "manazer", "freelancer"]
 keys: []
 saves: "~4 h měsíčně"
 date: "2026-08-13"
-updated: "2026-08-13"
+updated: "2026-12-23"
 tldr: >-
   Dva oficiální konektory bez programování: MCP server Mety (mcp.facebook.com/ads)
   napojí AI na reklamní účet a lokální open source server od týmu Google Analytics na
@@ -25,10 +25,10 @@ faq:
   - q: "Existuje oficiální MCP server pro Google Analytics?"
     a: >-
       Ano, vydává ho přímo tým Google Analytics jako open source pod licencí Apache
-      2.0. Má tři vlastnosti, které je třeba znát: je experimentální (nemá na něm
-      viset nic kritického), je lokální (běží na vašem počítači, takže nikomu novému
-      nedáváte přístup k datům) a je jen pro čtení — nic v GA4 nepřenastaví ani
-      nesmaže.
+      2.0. Dvě věci je dobré znát: v běžném nastavení je lokální (běží na vašem počítači,
+      takže nikomu novému nedáváte přístup k datům) a ve výchozím stavu jen čte. Zápis
+      (anotace, vlastní dimenze, klíčové události) se zapíná zvlášť přepínačem
+      `--allow-write`.
   - q: "Proč nesedí čísla z reklamního účtu a z Analytics?"
     a: >-
       Nikdy sedět nebudou a je chyba to po AI chtít. Důvody jsou strukturální:
@@ -70,15 +70,15 @@ Teď má připojený reklamní účet přes konektor Mety a návštěvnost přes
 
 ## Meta Ads: co to je a jak to zapnout
 
-Meta pro tohle má zastřešující název **Ads AI Connectors**. Jsou to dvě rozhraní ke stejné věci — hostovaný **MCP server** a k němu **CLI**, nástroj do příkazové řádky instalovaný přes npm. Spuštěno to bylo koncem dubna 2026.
+Meta pro tohle má zastřešující název **Ads AI Connectors**. Jsou to dvě rozhraní ke stejné věci — hostovaný **MCP server** a k němu **CLI**, nástroj do příkazové řádky instalovaný přes Homebrew nebo pip (balíček `meta-ads`). Spuštěno to bylo koncem dubna 2026.
 
-Pro většinu čtenářů je zajímavý ten první. MCP server běží u Mety, vy se k němu jen připojíte adresou **`mcp.facebook.com/ads`** ve svém AI klientovi: v Claude přes „Add custom connector" v nastavení konektorů, v Claude Code příkazem `claude mcp add`, jinde obdobně. Je to standardní vzdálený MCP server, takže funguje všude, kde MCP funguje.
+Pro většinu čtenářů je zajímavý ten první. MCP server běží u Mety, vy se k němu jen připojíte adresou **`mcp.facebook.com/ads`** ve svém AI klientovi: v Claude přes „Add custom connector" v nastavení konektorů, jinde obdobně. Výjimka jsou vývojářské nástroje: u příkazu `claude mcp add` v Claude Code chce dokumentace Mety ID vlastní vývojářské aplikace. Je to standardní vzdálený MCP server, takže funguje všude, kde MCP funguje.
 
 ### Přihlášení bez vývojářské aplikace
 
 Historicky znamenal jakýkoli programový přístup k reklamnímu účtu založit vývojářskou aplikaci, vygenerovat token a projít schvalováním — což odradilo každého, kdo neměl vývojáře po ruce.
 
-U MCP serveru se přihlašujete **přes svůj běžný účet Meta Business**, obyčejným přihlašovacím oknem. **Nezakládáte vývojářskou aplikaci a neprocházíte App Review.** Odsouhlasíte, k jakému reklamnímu účtu má nástroj přístup, a od té chvíle jsou vaše kampaně vidět. Když přístup chcete ukončit, odeberete konektor a odvoláte oprávnění v nastavení Business účtu.
+U MCP serveru se přihlašujete **přes svůj běžný účet Meta Business**, obyčejným přihlašovacím oknem. **Při připojení přes běžný konektor nezakládáte vývojářskou aplikaci a neprocházíte App Review.** (CLI je jiný případ, to potřebuje token systémového uživatele a k němu aplikaci.) Odsouhlasíte, k jakému reklamnímu účtu má nástroj přístup, a od té chvíle jsou vaše kampaně vidět. Když přístup chcete ukončit, odeberete konektor a odvoláte oprávnění v nastavení Business účtu.
 
 Poznámka pro firmy: pokud spravujete cizí účty přes Business Manager, projděte si napřed, kdo u vás smí připojovat nástroje k účtům klientů. Není to technický, ale organizační problém.
 
@@ -296,17 +296,15 @@ Vrátí něco mezi oponenturou a checklistem. Bod 2 stojí za těch třicet vte�
 
 ## Google Analytics: ano, oficiální MCP existuje
 
-Kolem Analytics koluje spousta komunitních řešení různé kvality, takže se lidé často diví. Oficiální MCP server ale existuje a **vydává ho přímo tým Google Analytics**: repozitář `googleanalytics/google-analytics-mcp`, licence Apache 2.0, dokumentace na `developers.google.com/analytics/devguides/MCP`. Tři vlastnosti je potřeba znát dřív, než ho zapnete — a všechny tři jsou zároveň omezením i předností.
+Kolem Analytics koluje spousta komunitních řešení různé kvality, takže se lidé často diví. Oficiální MCP server ale existuje a **vydává ho přímo tým Google Analytics**: repozitář `googleanalytics/google-analytics-mcp`, licence Apache 2.0, dokumentace na `developers.google.com/analytics/devguides/MCP`. Dvě vlastnosti je potřeba znát dřív, než ho zapnete.
 
-**Je označený jako experimentální.** To není marketingová opatrnost — může se měnit a nemá na něm viset nic, co musí fungovat. Pro měsíční report v pohodě, pro automat, na kterém stojí fakturace klientovi, ne.
+**V běžném nastavení je lokální.** Neběží u Googlu, běží **na vašem počítači** (firmy si ho můžou nasadit i jako sdílený vzdálený server). K tomu se vrátíme za chvíli, protože je to u analytiky spíš dobrá zpráva.
 
-**Je lokální.** Neběží u Googlu ani nikde v cloudu, běží **na vašem počítači**. K tomu se vrátíme za chvíli, protože je to u analytiky spíš dobrá zpráva.
-
-**Je jen pro čtení.** Sahá do GA4 přes Admin API a Data API a nemůže vám nic přenastavit ani smazat. Je to přesně ten typ konektoru, se kterým se dá začít bez nervů.
+**Ve výchozím stavu jen čte.** Sahá do GA4 přes Admin API a Data API. Zapisovat umí jen anotace, vlastní dimenze a klíčové události, a to pouze když ho spustíte s přepínačem `--allow-write` a přidělíte mu editační oprávnění. Bez toho se s ním dá začít bez nervů.
 
 ### Co to konkrétně umí
 
-Nástrojů je necelá desítka a pokrývají to, co v Analytics běžně otevíráte:
+Nástrojů je něco přes desítku a pokrývají to, co v Analytics běžně otevíráte:
 
 <Matrix quadrants={[
   {title: "Souhrny účtů a detail property", action: "get_account_summaries, get_property_details", examples: "co vidím, jaká property je která, časová zóna a měna"},
@@ -563,7 +561,7 @@ Ohlídejte si dvě věci: aby se přihlašovací údaje braly z proměnných pro
 
 Reklamní účet je jediný konektor v běžné výbavě, u kterého se špatné rozhodnutí projeví okamžitou ztrátou peněz. Proto pravidla, která jinde stačí doporučit, tady platí bez výjimky.
 
-**Napřed jen čtení.** První měsíc se ptejte a nic neměňte — naučíte se, kde model odpovídá spolehlivě a kde si domýšlí. U Google Analytics je tahle fáze vynucená sama, server umí jen číst; u Mety je to vaše rozhodnutí a stojí za to ho udělat vědomě.
+**Napřed jen čtení.** První měsíc se ptejte a nic neměňte — naučíte se, kde model odpovídá spolehlivě a kde si domýšlí. U Google Analytics stačí nezapínat `--allow-write` a server jen čte; u Mety je to vaše rozhodnutí a stojí za to ho udělat vědomě.
 
 **Změny rozpočtu, pozastavení a spuštění kampaní vždy potvrzuje člověk.** Nikdy nezapínejte režim, ve kterém se změny provedou bez ptaní. A potvrzování berte vážně — po dvacátém dialogu člověk odklikává automaticky, a proto se hromadné operace dělají skriptem, kde je vidět celý seznam najednou.
 
@@ -588,8 +586,8 @@ Reklamní účet je jediný konektor v běžné výbavě, u kterého se špatné
 ## Nejlepší nástroje
 
 - **Meta Ads MCP server (`mcp.facebook.com/ads`)** — oficiální hostovaný konektor pro analýzu a ad-hoc reporting nad reklamním účtem; přihlášení přes Meta Business, bez vývojářské aplikace a bez App Review.
-- **Meta Ads CLI** — druhé rozhraní ke stejným datům, instalované přes npm; pro hromadné operace a všude, kde potřebujete stejný výsledek pokaždé.
-- **Google Analytics MCP server** — oficiální open source server od týmu Google Analytics pod licencí Apache 2.0; experimentální, lokální a jen pro čtení GA4 přes Admin a Data API.
+- **Meta Ads CLI** — druhé rozhraní ke stejným datům, instalované přes Homebrew nebo pip; pro hromadné operace a všude, kde potřebujete stejný výsledek pokaždé.
+- **Google Analytics MCP server** — oficiální open source server od týmu Google Analytics pod licencí Apache 2.0; v běžném nastavení lokální a ve výchozím stavu jen pro čtení GA4 přes Admin a Data API.
 - **Claude Code** — instalace lokálního serveru podle README a skripty na pravidelné stahování dat; historii exportů pak zpracujete postupem z tipu [analýza dat s AI](/tipy/ai-analyza-dat).
 - **Správce reklam a rozhraní Analytics** — pořád je otevřete, jen mnohem míň. Konektor je na otázky, rozhraní na změny.
 

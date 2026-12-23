@@ -7,7 +7,7 @@ audience: ["manazer", "marketer", "vyvojar"]
 keys: []
 saves: "~hodiny týdně na každého, kdo ve firmě pracuje s AI"
 date: "2026-10-07"
-updated: "2026-10-07"
+updated: "2026-12-23"
 tldr: >-
   Když AI ve firmě odpovídá divně, skoro nikdy za to nemůže model. Může za to, že o firmě nic neví — a každý zaměstnanec mu do chatu podstrčí jiný kousek kontextu, jinou verzi ceníku a jinou představu o tónu značky. Dvacet lidí pak dostává dvacet verzí pravdy. Řešením není lepší model, ale jeden zdroj pravdy, na který dosáhne každý chat ve firmě. Návod ho staví v sedmi krocích: všechny firemní materiály do jedné složky, Claude Cowork z nich vytěží strukturované markdownové soubory, ty se uloží do repozitáře na GitHubu, Claude Code nad nimi postaví MCP server s nástroji typu „hledej“, „brand“ nebo „kdo to ví“, server poběží na Vercelu, zaměstnanci se k němu připojí jako k vlastnímu konektoru v Claude a databáze Neon zaznamenává, co se hledá — včetně otázek, na které báze odpověď nemá. Ty jsou nejcennějším výstupem celého systému: říkají, co do báze doplnit. Výsledek: obchodník, nováček i marketér dostanou odpověď ze stejných podkladů, se stejnými pravidly a s odkazem na zdroj.
 faq:
@@ -60,7 +60,7 @@ Pár slov, která se v návodu opakují. Stačí je přelétnout, vrátit se mů
 | Pojem | Co to je, lidsky |
 |---|---|
 | **Markdown (.md)** | Prostý text s jednoduchým formátováním: nadpis začíná mřížkou, odrážka pomlčkou. Čte ho člověk i stroj bez ztrát. Je to formát, ve kterém AI „myslí“ nejlépe. |
-| **Claude Cowork** | Režim v desktopové aplikaci Claude, ve kterém Claude pracuje se složkou na vašem disku: čte soubory, vytváří nové, třídí je. Jako kolega, kterému dáte přístup k jedné složce. |
+| **Claude Cowork** | Práce v desktopové aplikaci Claude, při které Claude pracuje se složkou na vašem disku: čte soubory, vytváří nové, třídí je. Jako kolega, kterému dáte přístup k jedné složce. |
 | **Git, GitHub, repozitář** | Git je systém, který si pamatuje každou verzi každého souboru. GitHub je služba, kde takové složky s historií (repozitáře) bydlí online. Repozitář může být soukromý — vidí ho jen pozvaní. |
 | **Claude Code** | Agent od Anthropicu, který píše a upravuje kód. Běží v terminálu, v desktopové aplikaci i v prohlížeči na claude.ai/code. Umí se připojit k repozitáři na GitHubu. |
 | **MCP server** | Program, který AI aplikaci nabízí nástroje. Náš server bude umět „prohledej firemní znalosti“, „vrať pravidla značky“ a podobně. MCP je standard, kterému rozumí Claude i další AI aplikace. |
@@ -215,11 +215,11 @@ Tereze zabrala první fáze dva dny — většinu času nezabralo sbírání, al
 
 V běžném chatu byste soubory nahrávali po dávkách, výsledek kopírovali a ukládali ručně. Cowork pracuje přímo se složkou: přečte všechno v `_vstup`, zapíše výsledky do `znalosti` a co si neví rady, odloží do `ke-kontrole`. Na stovky souborů je to rozdíl mezi odpolednem a týdnem.
 
-Cowork najdete v desktopové aplikaci Claude (macOS a Windows) na placených plánech. Při zadání úkolu vyberete složku, ke které má Claude přístup. Vyberte **`firemni-znalosti`** — ne domovský adresář, ne celé Dokumenty. Ta složka je hranice: co je mimo ni, Claude nevidí. Pro jistotu pracujte nad **kopií** materiálů, originály nechte, kde jsou.
+Ke složce se Claude dostane jen přes desktopovou aplikaci. Od 16. září 2026 jsou Cowork a chat na tarifech Pro, Max a Ultra jeden Claude, takže režim nevybíráte: úkol se složkou zadáte v libovolné konverzaci desktopové aplikace. Pokud volbu Chat a Cowork ještě vidíte, vyberte Cowork. Při zadání úkolu zpřístupníte složku, ke které má Claude přístup. Vyberte **`firemni-znalosti`** — ne domovský adresář, ne celé Dokumenty. Ta složka je hranice: co je mimo ni, Claude nevidí. Pro jistotu pracujte nad **kopií** materiálů, originály nechte, kde jsou.
 
 ### Instrukce pro složku
 
-Cowork umí k vybrané složce trvalé instrukce, které platí pro každý úkol v ní. Využijte to — formát výstupu tak nebudete opakovat v každém promptu. Do instrukcí složky vložte:
+Trvalé instrukce pro složku si Claude přečte ze souboru `CLAUDE.md`, který v ní vytvoříte. Využijte to, formát výstupu tak nebudete opakovat v každém promptu. Do souboru vložte:
 
 ```text
 Pracuješ na firemní znalostní bázi firmy [název], která [čím se firma
@@ -622,7 +622,7 @@ Server na veřejné adrese je dosažitelný z celého internetu. Konektory v Cla
 | Varianta | Jak funguje | Kdy ano |
 |---|---|---|
 | **OAuth přihlášení** | Každý zaměstnanec se při připojení konektoru přihlásí firemním účtem (přes poskytovatele přihlášení — ideálně ten, který firma už používá pro Microsoft 365 nebo Google Workspace). Server ví, kdo se ptá. | Ostrý provoz. Jediná varianta, kde jde odebrat přístup jednomu člověku a měřit využití po lidech. |
-| **Klíč v hlavičce požadavku** | Claude posílá s každým požadavkem pevný klíč, který zadáte při přidání konektoru. Všichni sdílí jeden klíč. | Pilot a interní nástroje. Pozor: v Claude je tahle možnost zatím v betě a nemusí být ve vaší organizaci dostupná. |
+| **Klíč v hlavičce požadavku** | Claude posílá s každým požadavkem pevný klíč, který zadáte při přidání konektoru. Všichni sdílí jeden klíč. | Pilot a interní nástroje. V Claude ji při přidání konektoru najdete jako přihlášení API klíčem. |
 | **Bez přihlášení** | Kdo zná adresu, může se ptát. | Jen pro obsah, který by klidně mohl být veřejný — třeba produktové FAQ. Nikdy pro interní směrnice. |
 
 `mcp-handler` má pro OAuth připravené pomocné funkce (`withMcpAuth` a zveřejnění metadat podle specifikace MCP), samotné přihlašování ale obstarává poskytovatel identity. Zadání pro Claude Code:

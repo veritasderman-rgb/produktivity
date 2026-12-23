@@ -141,7 +141,7 @@ const R = {
   },
   notebooklm: {
     href: "/tipy/notebooklm-vlastni-zdroje",
-    title: "NotebookLM: odpovědi jen z vašich zdrojů",
+    title: "Gemini Notebook (dříve NotebookLM): odpovědi jen z vašich zdrojů",
     why: "Nahrajete tisk, důvodovou zprávu a stenozáznam a ptáte se jen nad nimi — s odkazem na místo v textu.",
   },
   vytah: {

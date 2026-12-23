@@ -19,7 +19,7 @@ The key idea: **AI shouldn't write the meeting notes — it should sort the tran
 
 Always check two things. Models like to promote discussion to a decision because it sounds more finished — so demand a verbatim quote from the transcript for every decision, and when the quote is missing, move the item to open items. And names, numbers and deadlines: a misheard number is the quietest mistake, nobody notices until someone acts on it. Send the finished notes within thirty minutes of the meeting — while everyone still remembers the context, they'll correct a mistake right in their reply.
 
-One rule sits above everything: **record only with participants' consent**, and a sensitive meeting belongs only in a paid account with contractual data protection.
+One rule sits above everything: **record only with participants' consent**, and a sensitive meeting belongs only in an account with contractual data protection.
 
 The full guide has seven phases, from recording consent to a searchable archive — with every prompt ready to copy: [From a meeting recording to notes with tasks in a minute](/tipy/ai-zapis-z-porady) (saves ~30 min per meeting).
 

@@ -1,3 +1,4 @@
+import { lastModifiedIso } from "@/lib/reviewed";
 import type { MetadataRoute } from "next";
 import { getAllAgentMetas } from "@/lib/agents";
 import { getAllIssueMetas } from "@/lib/newsletter";
@@ -99,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const tips = getAllTips().flatMap((t) => {
     const csPath = `/tipy/${t.slug}`;
     // Datum poslední revize obsahu; fallback na datum vydání.
-    const lastModified = t.updated ?? t.date;
+    const lastModified = lastModifiedIso(t);
     const entries: MetadataRoute.Sitemap = [{
       url: `${BASE}${csPath}`,
       lastModified,
@@ -212,7 +213,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const enAgents = new Set(getAllAgentMetas("en").map((a) => a.slug));
   const agents = getAllAgentMetas().flatMap((a) => {
     const csPath = `/agenti/${a.slug}`;
-    const lastModified = a.updated ?? a.date;
+    const lastModified = lastModifiedIso(a);
     const entries: MetadataRoute.Sitemap = [{
       url: `${BASE}${csPath}`,
       lastModified,

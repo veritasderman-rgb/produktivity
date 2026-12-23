@@ -39,7 +39,7 @@ assumptions you still had to fill in yourself.
 
 You'll get five questions — two you could have guessed yourself, and three that honestly wouldn't have occurred to you. Sometimes the model answers its own questions and just keeps going — say “wait, I'll answer those questions” and next time put “don't write anything yet” on its own line.
 
-If you haven't picked a tool yet: pick one (ChatGPT, Claude, or Gemini) and stick with it for the whole week. The difference between tools is smaller than the difference between a good brief and a bad one. And sensitive data — personal information, private contracts, credentials — doesn't belong in a free chat at all; that only belongs in a paid account with a data-protection agreement, and even then, preferably anonymized.
+If you haven't picked a tool yet: pick one (ChatGPT, Claude, or Gemini) and stick with it for the whole week. The difference between tools is smaller than the difference between a good brief and a bad one. And sensitive data — personal information, private contracts, credentials — doesn't belong in a free chat at all; that only belongs in an account with a data-protection agreement, and even then, preferably anonymized.
 
 ## Full article
 

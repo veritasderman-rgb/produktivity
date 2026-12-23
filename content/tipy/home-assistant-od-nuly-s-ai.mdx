@@ -1,0 +1,346 @@
+---
+title: "Home Assistant od nuly: chytrá domácnost s pomocí AI, ale pod vaší kontrolou"
+excerpt: "Od výběru hardwaru přes první automatizace po hlasové ovládání v češtině. S prompty, bezpečnostním nastavením a s tím, co AI v domácnosti zatím nedokáže."
+category: "ai"
+platform: "vsude"
+audience: []
+keys: []
+saves: "večery hledání po fórech a ruční klikání v nastavení"
+date: "2027-01-08"
+updated: "2026-12-23"
+tldr: >-
+  Home Assistant běží doma, spojí zařízení různých značek a AI vám pomůže s plánem, úklidem nastavení i vysvětlením automatizací. Nejdřív aktualizujte na verzi 2026.12.2 nebo novější a udělejte zálohu. Hlas v češtině je podle dokumentace zatím omezený.
+faq:
+  - q: >-
+      Potřebuji na Home Assistant zvláštní počítač?
+    a: >-
+      Potřebujete zařízení, které běží nepřetržitě. Nejjednodušší je hotový Home Assistant Green, jinak poslouží Raspberry Pi, mini počítač nebo virtuální stroj na serveru, který už doma máte.
+  - q: >-
+      Umí Home Assistant česky mluvit a rozumět?
+    a: >-
+      Rozhraní si můžete přepnout, ale u hlasového ovládání uvádí přehled v dokumentaci k 23. prosinci 2026 pro češtinu lokální zpracování jako nepodporované a službu Home Assistant Link jako takovou, která potřebuje další práci.
+  - q: >-
+      Může AI sama napsat automatizaci?
+    a: >-
+      Podle dokumentace Home Assistant AI nástroje automatizace jen vysvětlují, vytvořit ani upravit je neumí. Text automatizace vám ale může navrhnout běžný chatbot a vy ho zadáte v editoru.
+  - q: >-
+      Co je potřeba udělat s bezpečnostní opravou z prosince 2026?
+    a: >-
+      Aktualizujte na Home Assistant 2026.12.2 nebo novější a zkontrolujte také aktualizace Music Assistant a ESPHome. Oznámení uvádí, že zneužití nebylo zjištěno.
+  - q: >-
+      Funguje domácnost, když vypadne internet?
+    a: >-
+      Automatizace a zařízení ovládaná lokálně fungují dál. Zařízení, která se ovládají přes cloud výrobce, a cloudové hlasové služby bez internetu nepoběží.
+sources:
+  - name: "Critical security update in Home Assistant 2026.12.2 — Home Assistant"
+    url: "https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/"
+  - name: "2026.12 release notes — Home Assistant"
+    url: "https://www.home-assistant.io/blog/2026/12/02/release-202612/"
+  - name: "Onboarding — Home Assistant"
+    url: "https://www.home-assistant.io/getting-started/onboarding/"
+  - name: "Set up a fully local voice assistant — Home Assistant"
+    url: "https://www.home-assistant.io/voice_control/voice_remote_local_assistant/"
+  - name: "Set up a voice assistant with Home Assistant Link — Home Assistant"
+    url: "https://www.home-assistant.io/voice_control/voice_remote_cloud_assistant/"
+  - name: "Installation — Home Assistant"
+    url: "https://www.home-assistant.io/installation/"
+  - name: "Configuring Home Assistant with AI — Home Assistant"
+    url: "https://www.home-assistant.io/common-tasks/general/configuring-with-ai/"
+  - name: "Best practices for Assist — Home Assistant"
+    url: "https://www.home-assistant.io/voice_control/best_practices/"
+  - name: "Talking with Home Assistant (voice control a podporované jazyky) — Home Assistant"
+    url: "https://www.home-assistant.io/voice_control/"
+  - name: "Backups — Home Assistant"
+    url: "https://www.home-assistant.io/common-tasks/general/backups/"
+  - name: "Securing Home Assistant — Home Assistant"
+    url: "https://www.home-assistant.io/docs/configuration/securing/"
+  - name: "Zigbee Home Automation — Home Assistant"
+    url: "https://www.home-assistant.io/integrations/zha/"
+---
+
+Jedna žárovka má svou aplikaci, zásuvka jinou, termostat třetí a robotický vysavač čtvrtou. Večer jdete zhasnout a otevíráte postupně tři z nich, zatímco manželka se ptá, proč to nejde jedním tlačítkem. Home Assistant je program, který tyhle světy spojí na zařízení u vás doma. A umělá inteligence dnes ubere velkou část trápení s jeho nastavením.
+
+Ještě před nákupem si uvědomte, že program umí zamykat dveře, otevírat garáž a vidí, kdo je doma. Zaslouží si stejnou péči jako router.
+
+## Nejdřív bezpečnost: verze 2026.12.2
+
+Dne 11. prosince 2026 vydal tým Home Assistantu upozornění na kritické zranitelnosti v knihovně orjson, které den předtím zveřejnila firma Trail of Bits. Doporučení je jasné: aktualizovat na verzi 2026.12.2. Oznámení uvádí, že zatím nejsou důkazy o zneužití.
+
+Co udělat:
+
+- **Home Assistant OS:** v nastavení otevřete nabídku se třemi tečkami a zkontrolujte aktualizace. Nainstaluje se i nový Supervisor.
+- **Instalace v kontejneru:** přejděte na image 2026.12.2 nebo novější.
+- **Doplňky:** aktualizujte také Music Assistant a ESPHome.
+- **Vzdálený přístup:** Nabu Casa vypnula vzdálený přístup přes Home Assistant Link pro verze 2026.12.1 a starší. Po aktualizaci zase funguje.
+
+Zakládáte-li nový systém, po první instalaci hned zkontrolujte, že běží verze aspoň 2026.12.2.
+
+## Vzorová situace
+
+Ondřej bydlí s rodinou v bytě 3+kk. Má pět světel od dvou výrobců, dvě chytré zásuvky, teploměr v dětském pokoji a chce tři věci: ráno nastavit světlo na vstávání, večer zhasnout jedním povelem a dostat upozornění, když je v dětském pokoji přes noc zima. Programovat neumí. Chce, aby to fungovalo i s vypnutým internetem a aby manželka nemusela nic instalovat.
+
+Jeho cesta má čtyři kroky: hardware, první zařízení, tři automatizace a teprve nakonec hlas a AI. Opačné pořadí vede k hezkému chatbotovi nad domácností, kde se nic nejmenuje správně.
+
+## Hardware: co koupit a co ne
+
+Home Assistant musí běžet pořád. Notebook, který večer zavřete, se nehodí.
+
+| Cesta | Pro koho | Na co myslet |
+|---|---|---|
+| Home Assistant Green | chci zapojit a fungovat | systém je předinstalovaný, stačí napájení a síťový kabel |
+| Raspberry Pi nebo mini PC | rád si věci sestavím | instalace přes oficiální instalační nástroj, disk se při ní smaže |
+| virtuální stroj nebo kontejner | už mám domácí server | aktualizace a zálohy řešíte z velké části sami |
+
+Dokumentace doporučuje Home Assistant OS a připojení kabelem, ne přes Wi-Fi. Green a už nainstalovaný systém ovládáte z prohlížeče, ale k instalaci na mini PC můžete potřebovat klávesnici, monitor a síťový kabel. Ceny a dostupnost konkrétních modelů si zjistěte u prodejce.
+
+Pokud si nejste jistí, nechte si pomoct s rozhodnutím, ale údaje o sobě držte obecné.
+
+```text
+Chci začít s Home Assistantem. Byt [velikost], zařízení: [značky a typy],
+chci: [tři nejdůležitější funkce]. Umím [úroveň techniky].
+Doporuč mi cestu instalace a seznam, co ověřit před nákupem, hlavně
+kompatibilitu každého zařízení a jestli funguje bez cloudu výrobce.
+U každého tvrzení o kompatibilitě napiš, kde ho ověřím v dokumentaci.
+```
+
+## Instalace a první spuštění
+
+1. Zapojte zařízení do routeru kabelem a do elektřiny.
+2. Na počítači ve stejné síti otevřete `http://homeassistant.local/`, případně s portem 8123.
+3. Počkejte. Příprava může trvat 20 minut i déle.
+4. Vytvořte účet, nebo obnovte zálohu z dřívější instalace. Jazyk lze zvolit dole na stránce.
+5. Na telefon si můžete nainstalovat aplikaci Home Assistant Companion.
+
+Hned potom udělejte tři věci. Nastavte dlouhé jedinečné heslo a vícefaktorové ověření. Rodině dejte vlastní účty bez správcovských práv. A zapněte zálohy.
+
+## Zálohy dřív než první pokus
+
+Zálohy jsou ve výchozím stavu šifrované a u Home Assistant OS se ukládají přímo do zařízení. To vás nezachrání, když odejde paměťové úložiště. Nastavte automatické zálohování a kopii mimo zařízení, například do služby Home Assistant Link nebo do počítače. Šifrovací klíč si uložte jinam než na samotné zařízení, bez něj zálohu neobnovíte. Historie měření se zálohuje jen tehdy, když ji zvolíte.
+
+Před každým větším zásahem, a zvlášť před tím, než do systému pustíte AI, vytvořte ruční zálohu.
+
+## Vzdálený přístup a hesla
+
+Nevystavujte Home Assistant přímo do internetu přesměrováním portu. Dokumentace jako nejjednodušší a bezpečnou cestu uvádí Home Assistant Link, placenou službu od Nabu Casa, případně vlastní VPN nebo SSH tunel. Soubor `secrets.yaml`, kam se ukládají hesla pro integrace, není šifrovaný, takže ho neposílejte nikomu k nahlédnutí ani do chatu. Aktualizace dělejte pravidelně, nejméně jednou měsíčně, a po bezpečnostním oznámení hned.
+
+## Zigbee a první zařízení
+
+Řada senzorů a žárovek používá Zigbee. Home Assistant je umí spravovat přes integraci ZHA, která vytvoří jednu síť s koordinátorem. Doporučený koordinátor v dokumentaci je Home Assistant Connect ZBT-2. Dvě praktické rady z dokumentace ušetří hodiny:
+
+- připojte koordinátor přes prodlužovací USB kabel, dál od počítače, disků a USB 3, které ruší pásmo 2,4 GHz,
+- zařízení napájená ze sítě (zásuvky, některé žárovky) fungují jako opakovače, bateriové senzory ne.
+
+Zařízení přidávejte po jednom a hned je pojmenujte. Baterií napájený senzor systém označí za nedostupný až po šesti hodinách bez zprávy, síťové zařízení po dvou.
+
+## Pojmenování rozhoduje o všem dalším
+
+Tady se vyplatí zpomalit. Automatizace i hlas závisí na tom, jak se věci jmenují. Nastavte **oblasti** (pokoje) a **patra**, zařízení dávejte krátká jména bez názvu místnosti a tam, kde se používají různá slova, přidejte **aliasy**. Ty se hodí i pro skloňování a domácí přezdívky.
+
+```text
+Mám tato zařízení a místnosti: [seznam]. Navrhni jednotné české názvy,
+rozdělení do oblastí a aliasy, které rodina opravdu řekne nahlas,
+včetně běžných pádů. Upozorni na názvy, které se budou plést.
+Vrať tabulku: zařízení, oblast, název, aliasy. Nic nepřidávej navíc.
+```
+
+Výsledek může vypadat takto (ukázka tvaru):
+
+| Zařízení | Oblast | Název | Aliasy |
+|---|---|---|---|
+| stropní světlo | Obývák | Strop | hlavní světlo, velké světlo |
+| lampa u gauče | Obývák | Lampička | čtecí lampa |
+| teploměr | Dětský pokoj | Teplota | teplota v pokojíčku |
+
+## Co koupit jako první
+
+Lákavé je objednat balík deseti senzorů. Lepší je začít dvěma zařízeními, která vyřeší jednu z vašich tří situací, a týden je používat. Poznáte, jak daleko dosáhne signál, jak často se vybíjejí baterie a jestli rodině vyhovuje ovládání.
+
+Před každým nákupem ověřte čtyři věci: existuje k zařízení integrace, funguje bez cloudu výrobce, jaký protokol používá a co dělá po výpadku proudu. Žárovka, která se po obnovení proudu rozsvítí naplno ve tři ráno, je drobnost, ale přesně taková, kvůli které doma ztratíte podporu. Stejně tak si ověřte, že vypínač na zdi nevypne napájení chytré žárovky, jinak ji systém neuvidí.
+
+```text
+Zvažuji nákup: [přesný model]. Zjisti, jak se připojuje k Home Assistantu,
+jestli potřebuje cloud výrobce, jaký má protokol a co dělá po obnovení proudu.
+Ke každému bodu uveď odkaz. Bez odkazu napiš „neověřeno“.
+```
+
+Odkazy opravdu otevřete. Pokud stránka model nezmiňuje, berte odpověď jako domněnku.
+
+## První tři automatizace
+
+Editor funguje bez programování. Otevřete **Settings > Automations & scenes > Create automation** a vyplňte dvě hlavní části: **When**, tedy spouštěč, a **Then do**, tedy akci. Oficiální návod ukazuje třeba přidání mléka na nákupní seznam každé úterý nebo upozornění na mráz večer před pracovním dnem.
+
+Ondřejovy tři:
+
+1. **Ráno:** v pracovní dny v 6.30 rozsvítit lampičku v ložnici na slabý jas.
+2. **Večer:** tlačítko u dveří zhasne všechna světla a vypne zásuvku se žehličkou.
+3. **Noc:** když teplota v dětském pokoji klesne pod zvolenou hranici, pošle upozornění na telefon.
+
+Vhodný pomocník na návrh je běžný chatbot. Pošlete mu popis, ne celou konfiguraci s adresami a jmény.
+
+```text
+Navrhni automatizaci pro Home Assistant pro tento záměr: [popis].
+Zařízení: [obecné názvy a typ]. Napiš ji jako postup v grafickém editoru:
+spouštěč, podmínky, akce. Ke každé uveď, co se stane při chybě senzoru,
+po restartu a když je někdo doma nemocný nebo na dovolené.
+```
+
+Poslední část je důležitější, než vypadá. Automatizace, která večer zamkne dveře, musí mít odpověď na otázku, co když je někdo venku.
+
+```text
+Projdi tento popis automatizace [text] a najdi situace, kdy udělá něco
+nechtěného: falešný spouštěč, dvojí spuštění, mrtvá baterie, host v bytě,
+výpadek internetu. Pro každou navrhni podmínku nebo jednoduchou pojistku.
+```
+
+Nové automatizace zkoušejte týden v tichém režimu, tedy tak, aby jen poslaly upozornění, co by udělaly. Teprve potom jim dejte ovládat spínače. U topení a zásuvek se spotřebiči trvejte na ručním vypínači, který funguje i bez systému.
+
+## Scénáře pro rodinu: jeden povel, víc akcí
+
+Ondřejovo „večer zhasnout“ brzy nestačí. Manželka chce před spaním zhasnout všude kromě chodby, syn chce noční světlo. Místo pěti automatizací si udělejte skripty, tedy pojmenované sady kroků, které spustíte tlačítkem, automatizací i hlasem. Pokud skript zpřístupníte AI, stane se z něj pro model nástroj, a proto mu dejte srozumitelný popis. Bez popisu model hádá, k čemu slouží.
+
+```text
+Navrhni domácí scénáře pro [počet a role členů domácnosti, bez jmen].
+U každého scénáře: název, který se dá říct nahlas, kroky, co se NESMÍ stát
+(například zhasnout v koupelně, když tam někdo je) a jednovětý popis pro AI,
+aby poznala, kdy ho použít. Drž se těchto zařízení: [seznam].
+```
+
+U každého scénáře si odpovězte na dvě otázky: co když ho spustí dítě omylem a jak ho zrušit. Scénáře, které otevírají nebo odemykají, hlasem raději nedělejte.
+
+## Zkouška před ostrým provozem
+
+Nová domácí automatizace selže typicky ve chvíli, kdy u ní nejste. Proveďte proto jednoduchou zkoušku:
+
+1. Restartujte Home Assistant a zkontrolujte, že automatizace dál fungují.
+2. Vypněte na chvíli internet a vyzkoušejte, co zůstalo ovladatelné.
+3. Vytáhněte baterii z jednoho senzoru a sledujte, co udělá automatizace, která na něm stojí.
+4. Nechte někoho z rodiny ovládat světla bez vašich pokynů.
+5. Zkuste obnovit zálohu, nejlépe na náhradním zařízení nebo aspoň ověřte, že soubor a klíč máte po ruce.
+
+Výsledky si zapište. Bod 2 bývá překvapení: některá zařízení se tváří jako lokální a přitom komunikují přes server výrobce.
+
+```text
+Tady je seznam mých zařízení s integracemi: [seznam]. Pro každé napiš,
+jestli podle dokumentace integrace funguje lokálně, nebo přes cloud,
+a kde to v dokumentaci najdu. Když si nejsi jistý, napiš „nevím“.
+```
+
+## Údržba jednou za měsíc
+
+Domácí systém se nestará sám o sebe. Vyhraďte si dvacet minut v měsíci a projděte stejný seznam.
+
+- **Aktualizace.** Přečtěte si poznámky k vydání, zálohujte a teprve potom aktualizujte.
+- **Opravy.** Zkontrolujte sekci s hlášeními o opravách, kterou Home Assistant sám plní.
+- **Baterie.** Najděte nedostupné senzory dřív, než na nich začne stát noční upozornění.
+- **Účty.** Odeberte hosty a zařízení, která už nepoužíváte.
+- **Záloha mimo zařízení.** Podívejte se, že poslední kopie je nedávná.
+
+```text
+Přečti tyto poznámky k vydání [text] a vypiš jen změny, které se týkají
+mých integrací: [seznam]. U každé napiš, jestli musím něco udělat před
+aktualizací, po ní, nebo vůbec. Nejasné věci vypiš zvlášť.
+```
+
+Před dovolenou si připravte režim, ve kterém systém jen hlídá a upozorňuje. Zásuvky s ohřívači raději vytáhněte fyzicky, to žádný program nenahradí.
+
+## Kdy AI pomáhá nejvíc a kdy vůbec
+
+Nejvíc ušetří u věcí, kde víte, co chcete, a nevíte, kde to v programu najít: návrh názvů, vysvětlení automatizace, čtení poznámek k vydání, hledání příčiny chyby, psaní šablony pro zobrazení hodnoty. Málo pomůže u kompatibility konkrétního hardwaru, protože model si ji může domyslet podle podobného výrobku, a u věcí, které se v posledních verzích změnily. Verzi Home Assistantu proto do zadání vždy napište a odpověď porovnejte s dokumentací.
+
+```text
+Mám Home Assistant verze [číslo]. Odpověz jen pro tuto verzi.
+Pokud se daná funkce mezi verzemi měnila, upozorni na to a napiš,
+kterou stránku dokumentace mám zkontrolovat, než něco udělám.
+Otázka: [otázka].
+```
+
+Tipy, jak si odpovědi ověřovat, shrnuje [návod na kontrolu faktů s AI](/tipy/ai-overovani-faktu).
+
+## AI uvnitř Home Assistantu
+
+Máte dvě možnosti, a neměly by se plést.
+
+- **Konverzační agent** v Assistu, tedy model, se kterým mluvíte nebo píšete uvnitř Home Assistantu. Existují integrace pro OpenAI, Anthropic i lokální Ollama. U cloudových potřebujete placený přístup k API a je rozumné nastavit limit útraty.
+- **Externí AI aplikace** (například Claude nebo ChatGPT) připojená přes integraci Model Context Protocol. Tam lze zvolit i režim jen pro čtení.
+
+Aby mohla AI zasahovat do nastavení, musí mít zapnutou sadu nástrojů s názvem „Home Assistant“, která je jen pro správce. Podle dokumentace s ní umí třídit oblasti a štítky, přejmenovávat, vysvětlovat automatizace, nastavit přehled energií, řešit opravy, přidávat integrace a pomocníky a pomoct se šablonami. Automatizace **vytvořit ani upravit neumí**.
+
+Dokumentace zároveň vypočítává rizika, a stojí za to je znát:
+
+- poskytovateli modelu odcházejí údaje o domě: poloha, názvy místností, kdo je doma, záznamy a spotřeba,
+- nástroj pro čtení logů maskuje hodnoty, které vypadají jako přihlašovací údaje, ale nemusí poznat všechny,
+- změny proběhnou bez dalšího dotazu a mohou se týkat všech entit, ne jen těch zpřístupněných,
+- přejmenování nebo smazání neopraví automatizace, které na položky odkazují.
+
+Doporučený postup: udělat zálohu, pro konfiguraci mít zvláštního asistenta a tomu každodennímu nechat jen „Device control“, tedy ovládání zpřístupněných zařízení. Kdo nechce data posílat ven, může použít lokální model přes Ollama.
+
+```text
+Jsi můj pomocník pro úklid nastavení. Nejdřív jen vypiš, co bys změnil:
+entity bez oblasti, duplicitní nebo nečitelné názvy, nevyužité pomocníky.
+Nic neměň. U každého návrhu uveď, které automatizace na položku odkazují.
+Po mém schválení proveď jen vybrané body a na konci vypiš, co se změnilo.
+```
+
+```text
+Vysvětli mi automatizaci [název] lidskými slovy: co ji spouští, za jakých
+podmínek nic neudělá a kdy se může spustit dvakrát. Neupravuj ji.
+```
+
+Jestli vás zajímá, co vše agent může a kde si nastavit meze, pomůže [výklad o smrtící trojici agentů](/agenti/smrtici-trojice-agentu). Do chatu nevkládejte hesla, tokeny, adresu bytu ani jména dětí.
+
+## Hlas a čeština, jak to stojí
+
+Podle přehledu jazyků v dokumentaci k 23. prosinci 2026 je čeština pro **lokální** zpracování hlasu vedená jako nepodporovaná a pro **Home Assistant Link** jako taková, která potřebuje další práci. Pro srovnání angličtina a němčina jsou u obou variant plně podporované. Co se tím přesně myslí v praxi, dokumentace blíže nevysvětluje, proto neočekávejte, že vám hlas bude rozumět stejně dobře jako v angličtině.
+
+Než koupíte hlasový satelit, vyzkoušejte si české povely napsané v aplikaci a potom řečené do telefonu. Zkuste deset vět, které by doma opravdu padly, a zapisujte si, kolik prošlo.
+
+Lokální cesta má dvě možnosti rozpoznávání řeči: Speech-to-Phrase, rychlé a omezené na vybrané povely, a Whisper, obecnější, ale pomalejší. Dokumentace uvádí u Whisperu na Raspberry Pi 4 zhruba osm sekund, na výkonnějším mini počítači pod sekundu. Jazykovou podporu každé varianty si ověřte zvlášť. U cloudové cesty přes Link se podle dokumentace do cloudu posílá jen zvuk. Novinka v prosincové verzi je druhá kontrola probouzecího slova na vašem zařízení, zatím v sekci Labs, pro slova Okay Nabu, Hey Jarvis a Hey Mycroft.
+
+Ať už mluvíte nebo píšete, zpřístupněte asistentovi jen to, co opravdu potřebuje. Čím víc entit, tím pomalejší odpovědi a vyšší náklady na model. Zámky a alarmy zpřístupněné ve výchozím nastavení nejsou, garážová vrata a brány ano, proto si je projděte. Volbu automatického zpřístupňování nových entit můžete vypnout. A pozor u hlasového satelitu: není přihlášený, takže pokud má jeho agent zapnuté nástroje „Home Assistant“ pro správce, požadavky ze satelitu budou selhávat.
+
+## Jak vypadá poctivá odpověď od AI
+
+Ondřej se ptal, proč se mu nespustila večerní automatizace. Dobrá odpověď neřekne hned „opravím to“. Popíše, co potřebuje vidět, a navrhne pořadí ověření. Přibližně takto (ukázka, ne skutečný výstup):
+
+„Spouštěčem je tlačítko u dveří. Než cokoli změníme, otevřete historii automatizace a podívejte se, jestli se v čase stisku vůbec spustila. Pokud ne, je problém v tlačítku nebo v jeho baterii. Pokud se spustila a světla zůstala svítit, pošlete mi stav světel ve stejný čas. Nevím, jaký typ tlačítka máte, a proto netvrdím, které stisky hlásí.“
+
+Poslední věta je ten důležitý signál. Model, který ví, co neví, vás nepošle přepisovat funkční nastavení. Pokud odpověď začne rovnou dlouhým kusem konfigurace, zastavte ho a chtějte nejdřív diagnózu. U tlačítek navíc záleží na integraci: v prosincové verzi přibyly spouštěče pro dvojí až čtvrté stisknutí, a podpora se mezi integracemi liší.
+
+## Když něco nefunguje
+
+| Příznak | Co zkontrolovat |
+|---|---|
+| stránka `homeassistant.local` se neotevře | stejná síť, kabel, adresa zařízení v routeru |
+| senzor hlásí „unavailable“ | baterie, vzdálenost od opakovače, rušení u koordinátoru |
+| automatizace se nespustila | historie automatizace, podmínky, stav entity v daný čas |
+| asistent nerozumí | alias, oblast, zpřístupnění entity, jazyk varianty hlasu |
+| po aktualizaci něco chybí | poznámky k vydání, obnovení ze zálohy |
+
+```text
+Řeším chybu v Home Assistantu. Verze: [číslo], instalace: [typ],
+co se děje: [popis], od kdy a po jaké změně: [popis]. Záznam (bez hesel,
+tokenů a adres): [text]. Navrhni nejvýš tři pravděpodobné příčiny
+a u každé, jak ji potvrdit, než něco změním.
+```
+
+Před vložením záznamu ho zkontrolujte očima. Adresy v síti, jména, poloha a tokeny z něj vyškrtněte.
+
+## Co k domácnosti nepatří na AI
+
+Nenechávejte model rozhodovat o odemykání, o alarmu a o topení bez horní a dolní meze. Upozornění o kouři, plynu nebo vodě řešte zařízením, které hlásí samo, a Home Assistant berte jako doplněk. A pokud doma někdo závisí na zdravotním zařízení, do jeho napájení systémem nezasahujte.
+
+Rodině sepište na papír, jak zhasnout a jak vypnout automatizace, když jste pryč. Jeden člověk, který ví heslo, je slabé místo. O bezpečném sdílení přístupů píše [tip na rodinné sdílení hesel](/tipy/rodinne-sdileni-hesel). Inspiraci na domácí scénu najdete v návodu [Deep Work Mode](/tipy/deep-work-mode-doma).
+
+## Kontrolní seznam
+
+- [ ] Běží verze 2026.12.2 nebo novější, doplňky jsou aktualizované.
+- [ ] Silné heslo, vícefaktorové ověření, rodina bez správcovských práv.
+- [ ] Automatická záloha a kopie mimo zařízení, klíč uložený zvlášť.
+- [ ] Zařízení mají oblasti, krátké názvy a aliasy.
+- [ ] Zpřístupněné jsou jen potřebné entity, garáž a brány jsem zkontroloval.
+- [ ] AI se správcovskými nástroji je oddělená od každodenního asistenta.
+- [ ] Vše důležité jde ovládat i bez systému.
+
+## První krok
+
+Sepište si na papír tři situace, které vás doma opravdu štvou, a vedle každé zařízení, které by je vyřešilo. Pak vložte seznam pod první prompt tohoto návodu a teprve potom kupujte.

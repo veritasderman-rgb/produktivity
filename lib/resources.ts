@@ -101,13 +101,13 @@ export const resources: Resource[] = [
     },
   },
   {
-    name: "Cursor — dokumentace",
-    url: "https://cursor.com/docs",
+    name: "Grok Build (dříve Cursor) — dokumentace",
+    url: "https://docs.grok.com/build",
     lang: "en",
     category: "vibecoding",
     desc: {
-      cs: "Oficiální dokumentace AI editoru Cursor: agentní režimy, pravidla, MCP, cloudoví agenti. Užitečná i pro pochopení, jak se dnes AI editory obecně ovládají.",
-      en: "Official docs for the Cursor AI editor: agent modes, rules, MCP, cloud agents. Useful even as a general primer on how today's AI editors are driven.",
+      cs: "Cursor koupilo SpaceX a jmenuje se nyní Grok Build. Oficiální dokumentace AI editoru: agentní režimy, pravidla, MCP, cloudoví agenti. Užitečná i pro pochopení, jak se dnes AI editory obecně ovládají.",
+      en: "SpaceX bought Cursor and it is now called Grok Build. Official docs for the AI editor: agent modes, rules, MCP, cloud agents. Useful even as a general primer on how today's AI editors are driven.",
     },
   },
   {
@@ -136,8 +136,8 @@ export const resources: Resource[] = [
     lang: "en",
     category: "vibecoding",
     desc: {
-      cs: "Oficiální dokumentace open-source coding agenta pro VS Code, JetBrains i CLI. Důraz na human-in-the-loop: agent se na každou akci ptá, což je dobrý model pro začátek.",
-      en: "Official docs for the open-source coding agent for VS Code, JetBrains and the CLI. Human-in-the-loop by design: the agent asks before every action — a good model to start with.",
+      cs: "Oficiální dokumentace open-source coding agenta pro VS Code, JetBrains i CLI. Tým Cline oznámil, že přechází do Replitu; před nasazením si přečtěte, co to mění. Důraz na human-in-the-loop: agent se na každou akci ptá, což je dobrý model pro začátek.",
+      en: "Official docs for the open-source coding agent for VS Code, JetBrains and the CLI. The Cline team has announced it is joining Replit, so check what changes before adopting it. Human-in-the-loop by design: the agent asks before every action — a good model to start with.",
     },
   },
   {
@@ -547,8 +547,8 @@ export const resources: Resource[] = [
     },
   },
   {
-    name: "Anthropic Academy",
-    url: "https://www.anthropic.com/learn",
+    name: "Claude Academy (dříve Anthropic Academy)",
+    url: "https://academy.claude.com/",
     lang: "en",
     category: "learning",
     desc: {

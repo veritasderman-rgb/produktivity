@@ -1,0 +1,342 @@
+---
+title: "Zapier MCP: dejte Claudovi ruce v aplikacích, ale jen ty, které potřebuje"
+excerpt: "Jak připojit Zapier MCP, omezit, co smí agent dělat, a spočítat tasky po 5. lednu 2027, kdy se volání začnou účtovat."
+category: "workflow"
+platform: "prohlizec"
+audience: ["manazer", "freelancer", "marketer"]
+keys: []
+saves: "~1 až 3 h týdně na přepisování mezi aplikacemi (podle objemu)"
+date: "2027-01-06"
+updated: "2026-12-23"
+tldr: >-
+  Zapier MCP je propojka, přes kterou Claude, ChatGPT a další agenti spouštějí akce ve vašich aplikacích, aniž by viděli hesla. Po připojení ale zapne akce ke všem aplikacím, které už v Zapieru máte, takže nejdřív rozhodněte, co agent smí. Od 5. ledna 2027 stojí každé úspěšné volání jeden task z vašeho tarifu.
+faq:
+  - q: >-
+      Potřebuji k Zapier MCP placený Zapier?
+    a: >-
+      Ne, Zapier MCP je i na tarifu Free, který ke 23. 12. 2026 obsahuje 100 tasků měsíčně a dvoukrokové Zapy. Prémiové aplikace a víc kroků chtějí placený tarif.
+  - q: >-
+      Kolik stojí volání od ledna 2027?
+    a: >-
+      Do 5. ledna 2027 do 12:00 východoamerického času (18:00 u nás) jsou volání zdarma, pak každé úspěšné volání odečte jeden task. Neúspěšná volání se nepočítají a hromadná akce se počítá jednou.
+  - q: >-
+      Funguje Zapier MCP v ChatGPT na tarifu Plus?
+    a: >-
+      Plné MCP s akcemi v aplikacích podle dokumentace Zapieru vyžaduje ChatGPT Business, Enterprise nebo Edu. Na ostatních tarifech je k dispozici plugin Zapier, který staví Zapy, ale akce z chatu nespouští.
+  - q: >-
+      Dostane AI moje hesla k aplikacím?
+    a: >-
+      Přihlášení zůstávají uložená u Zapieru a agent jen žádá o provedení akce a dostane výsledek. Data, která akce vrátí, ale do konverzace s modelem samozřejmě přijdou.
+  - q: >-
+      Jak agentovi přístup zase vezmu?
+    a: >-
+      Odpojte aplikaci v Zapieru, tím přístup zmizí všude, nebo odeberte jednotlivé akce ze serveru. Konektor můžete také vypnout v nastavení samotného asistenta.
+sources:
+  - name: "Zapier MCP quickstart — Zapier Docs"
+    url: "https://docs.zapier.com/mcp/get-started/quickstart.md"
+  - name: "How Zapier MCP tools work — Zapier Docs"
+    url: "https://docs.zapier.com/mcp/overview/how-tools-work.md"
+  - name: "Usage and billing — Zapier Docs"
+    url: "https://docs.zapier.com/mcp/overview/usage.md"
+  - name: "Configure your actions — Zapier Docs"
+    url: "https://docs.zapier.com/mcp/manage/configure-your-actions.md"
+  - name: "Zapier for ChatGPT — Zapier Docs"
+    url: "https://docs.zapier.com/mcp/get-started/connect/chatgpt.md"
+  - name: "Get started with Zaps — Zapier Docs"
+    url: "https://docs.zapier.com/zaps/get-started-with-zaps.md"
+  - name: "Zapier Pricing"
+    url: "https://zapier.com/pricing.md"
+  - name: "Zapier MCP — Zapier"
+    url: "https://zapier.com/mcp"
+---
+
+Obchodník domluví po telefonu schůzku a pak pětkrát klikne. Kontakt do CRM, událost do kalendáře, zpráva kolegovi, řádek do tabulky, koncept mailu. Claude nebo ChatGPT mu ten mail napíše, ale do aplikací sám nedosáhne, pokud k nim nemá konektor. Zapier MCP funguje jako prodlužovačka k tisícům aplikací. Právě proto se s ním musí zacházet opatrněji než s běžným chatem.
+
+## Vzorová situace
+
+Marek vede obchod ve firmě, která prodává kávovary kancelářím. Má čtyři obchodníky, Gmail, Google Kalendář, tabulku s poptávkami a Slack. IT oddělení firma nemá. Marek chce po každém hovoru nadiktovat asistentovi tři věty a mít zapsaný řádek, naplánovanou schůzku a připravený koncept mailu. Odesílat ale chce sám.
+
+## Než cokoli připojíte: seznam úkonů
+
+Začněte tabulkou na papíře, ne konektorem. Vypište, co po hovoru doopravdy děláte, a ke každému řádku určete, zda se při něm čte, zapisuje, nebo odesílá ven. Markův seznam vypadal takto:
+
+| Úkon | Typ | Smí to agent sám? |
+|---|---|---|
+| Zjistit, jestli firmu už vedeme | čtení | ano |
+| Zapsat řádek o hovoru | zápis | po náhledu |
+| Založit událost v kalendáři | zápis | po náhledu |
+| Připravit mail zákazníkovi | zápis konceptu | ano |
+| Odeslat mail | ven | ne |
+| Poslat nabídku s cenou | ven | ne |
+| Smazat cokoli | mazání | ne |
+
+Z tabulky rovnou vyplyne, které akce na serveru budou a které ne. Zabere to deset minut a ušetří pozdější dohady, proč agent mohl zákazníkovi něco poslat.
+
+## Co to je a co ne
+
+MCP je způsob, jak asistentovi připojit nástroje. Kdo chce pochopit princip, najde ho v článku [MCP konektory jako USB-C pro AI](/tipy/mcp-konektory-usb-c-pro-ai). Zapier MCP je jeden server, který za vás spravuje přihlášení k aplikacím a nabízí asistentovi jejich akce. Zapier uvádí přes 10 000 aplikací.
+
+Umí dvě odlišné věci:
+
+- **Jednorázovou akci.** „Najdi poslední mail od paní Novákové“ nebo „přidej řádek“. Proběhne teď, v konverzaci.
+- **Stavbu Zapu.** Workflow, které běží u Zapieru podle času, webhooku nebo události v aplikaci a pokračuje i po zavření chatu. Dokumentace jim říká Next Gen Zaps, tedy Zapy nové generace, a na tarifu Enterprise je musí nejdřív zapnout vlastník účtu nebo hlavní správce na stránce beta funkcí.
+
+Než něco stavíte, ověřte, zda asistent nemá přímý konektor. Pro jednu nebo dvě oblíbené aplikace bývá jednodušší, přehled najdete v článku [které nástroje mají MCP konektor](/tipy/mcp-konektory-nastroje). Zapier dává smysl, když potřebujete víc aplikací, méně běžné služby nebo automatizaci, která běží sama.
+
+| Vaše situace | Co zvolit |
+|---|---|
+| Potřebujete jen poštu a kalendář, asistent na ně má vlastní konektor | přímý konektor asistenta |
+| Potřebujete tři a víc aplikací v jedné úloze | Zapier MCP |
+| Služba, kterou žádný asistent přímo nepodporuje | Zapier MCP, pokud ji má v nabídce |
+| Úloha má běžet každé ráno bez vás | Zap (z chatu nebo ručně) |
+| Pravidla se nemění a text není potřeba chápat | obyčejný Zap bez agenta |
+| Citlivá data, která nesmí k modelu | ani jedno |
+
+## Kde ho můžete připojit
+
+| Váš asistent | Akce v aplikacích | Poznámka |
+|---|---|---|
+| Claude (web, desktop, i Free) | ano | ve firemním tarifu ho musí nejdřív povolit vlastník organizace |
+| Claude Cowork | ano | chce placený Claude, sdílí připojení s chatem |
+| ChatGPT Business, Enterprise, Edu | ano | vlastní MCP server se nastavuje jen na webu |
+| ChatGPT, ostatní tarify | z chatu ne | plugin Zapier: AI Automations jen staví a spravuje Zapy |
+| Claude Code, Codex, další | ano | přidá se příkazem |
+
+Stránka produktu Zapieru postup pro ChatGPT uvádí obecně, dokumentace pro ChatGPT ale plné MCP výslovně váže na tarify Business, Enterprise a Edu. Řiďte se dokumentací a tím, co vám ChatGPT v nabídce Plugins skutečně ukáže.
+
+## Připojení v Claudovi krok za krokem
+
+1. Založte si účet u Zapieru, nebo se přihlaste. Aplikace, které chcete používat, v něm propojte, ale zatím jen ty nutné.
+2. V Claudovi napište následující zprávu.
+
+```text
+Připoj mi Zapier MCP. Pokud ho ještě připojený nemám, nabídni mi instalaci konektoru.
+Zatím jen ukaž, které akce by se zapnuly, a nic v mých aplikacích neprováděj.
+```
+
+3. Na kartě Zapieru klikněte na **Connect**. Zapier nabídne nastavovací text ke zkopírování a požádá o udělení přístupu. Máte-li víc účtů Zapieru, vyberte správný a potvrďte **Allow**.
+4. Vraťte se do Claudea. Pokud se nástroje v aplikaci Claude Desktop neobjeví, zavřete ji a otevřete znovu.
+
+V Claude Code a Codexu se server přidá jedním příkazem a přihlášení proběhne v prohlížeči:
+
+```bash
+claude mcp add --transport http "Zapier-MCP" https://mcp.zapier.com/api/v1/connect
+codex mcp add zapier --url https://mcp.zapier.com/api/v1/connect
+```
+
+Zapier při prvním připojení sám vytvoří server a **zapne akce pro všechny aplikace, které už máte v Zapieru propojené**. Když jste tam před lety připojili osobní poštu nebo účetnictví, agent k nim má od té chvíle cestu. Než ho poprvé o něco požádáte, projděte seznam propojených aplikací a nepotřebné odpojte.
+
+## První zkouška, která nic nezmění
+
+Po připojení si ověřte tři věci dřív, než agent poprvé zapíše. Zeptejte se, k čemu přístup má, pod kterými účty a co by udělal s konkrétním úkolem.
+
+```text
+Vypiš mi zapnuté akce Zapieru. U každé napiš aplikaci, jestli jen čte, nebo zapisuje či odesílá, a pod kterým účtem poběží.
+Nic nespouštěj a nic nezapínej ani nevypínej.
+```
+
+```text
+Popiš, jaká volání bys udělal, kdybych ti řekl: „Zapiš hovor s firmou Testovací s.r.o., schůzka v pátek v 10.“
+Jen popiš pořadí kroků a počet volání. Zatím nic neprováděj.
+```
+
+Odpověď porovnejte se svou tabulkou. Pokud v seznamu uvidíte účetnictví nebo osobní schránku, které jste dávno zapomněli, odpojte je hned. Výpis je ale tvrzení modelu. Spolehlivý obraz dává záložka se zapnutými aplikacemi na mcp.zapier.com, tam se podívejte také.
+
+Většina asistentů se před prvním spuštěním nástroje Zapieru zeptá na souhlas. Nabízí i povolení na celou konverzaci. Pro čtení je to pohodlné, u zápisů a odesílání potvrzujte jednotlivě, dokud nevíte, jak se agent chová.
+
+## Volný nebo úzký režim
+
+Server má dva režimy a volbou mezi nimi určujete, kdo rozhoduje o rozsahu.
+
+| | Agentický režim | Spravovaný režim |
+|---|---|---|
+| Kdo přidává akce | Zapier a váš agent | vy |
+| Kde | přímo v chatu | na mcp.zapier.com |
+| Stavba Zapů a uložené dovednosti | ano | ne |
+| Kdy se hodí | zkoumání, stavba automatizací | opakovaná práce s pevným rozsahem |
+
+Nové servery začínají v agentickém režimu. Agent si v něm může sám vyhledat další akci, zapnout ji a spustit. Pro Marka, který chce jen tři úkony, je vhodnější spravovaný režim. Přepnete ho na mcp.zapier.com, vyberete server, záložku **Settings**, zvolíte **Managed mode** a **Save changes**. Potom obnovte seznam nástrojů v asistentovi (v Claude Desktop restartem). Režim platí pro celý server, tedy pro všechny klienty, které k němu máte připojené.
+
+## Zamkněte pole u jednotlivých akcí
+
+U každé akce můžete určit, jak se plní její pole. Na mcp.zapier.com v záložce **Apps** otevřete u akce nabídku se třemi tečkami a **Configure**.
+
+- **Pevná hodnota.** Zapier ji pošle pokaždé a ignoruje, co navrhne agent. Sem patří cílová tabulka, list nebo kanál.
+- **Výběr z možností.** Agent smí zvolit jen z vašeho seznamu, například jednoho ze čtyř obchodníků. Funguje u rozbalovacích polí zapisovacích akcí.
+- **Doplní AI.** Text mailu, poznámka, datum schůzky.
+- **Nevyplňovat.** Volitelné pole, které agent nesmí použít.
+
+Stejně nastavte výchozí připojení, aby se zprávy neposílaly ze soukromé schránky. Markova sestava:
+
+| Akce | Nastavení |
+|---|---|
+| Přidat řádek do tabulky | tabulka a list pevně, obsah doplní AI |
+| Vytvořit událost v kalendáři | kalendář pevně, čas a název doplní AI |
+| Vytvořit koncept mailu | odesílající účet pevně, text doplní AI |
+| Odeslat mail | vůbec nepřidávat |
+
+Akce, kterou agent nemá, nemůže provést ani omylem, ani na pokyn schovaný v cizím mailu. To je silnější pojistka než věta „neodesílej“ v zadání.
+
+## Prompty pro každodenní použití
+
+Po hovoru:
+
+```text
+Zapiš hovor. Firma [název], kontakt [jméno], chtějí [co], termín schůzky [datum a čas], obchodník [jméno].
+1. Nejdřív zkontroluj, jestli firma v tabulce už není.
+2. Ukaž mi, co zapíšeš a jakou událost vytvoříš. Počkej na potvrzení.
+3. Po potvrzení zapiš, vytvoř událost a připrav koncept potvrzovacího mailu. Neodesílej.
+```
+
+Ranní přehled, který jen čte:
+
+```text
+Projdi mi kalendář na dnešek, nepřečtené maily od [doména zákazníků] a řádky v tabulce [název] bez dalšího kroku.
+Shrň to do deseti řádků. Nic nezapisuj, neodesílej ani nemaž. Když některý zdroj nejde načíst, napiš to.
+```
+
+Úklid tabulky:
+
+```text
+V tabulce [název] najdi možné duplicitní firmy a řádky bez telefonu. Jen je vypiš s číslem řádku a důvodem.
+Nic neměň. Počet volání drž co nejnižší, načti řádky najednou.
+```
+
+Stavba opakované automatizace (jen v agentickém režimu):
+
+```text
+Použij Zapier a postav Zap. Každý pracovní den v 17:00 mi pošli na Slack seznam dnešních zápisů z tabulky [název].
+Nejdřív ukaž plán a odhadni, kolik tasků spotřebuje jeden běh. Test pošli jen mně. Nepublikuj bez souhlasu.
+```
+
+Uložení postupu, aby ho asistent dělal pořád stejně:
+
+```text
+Ulož postup „zápis po hovoru“, který jsme právě udělali, jako dovednost v Zapieru.
+Zahrň kontrolu duplicit a to, že mail zůstává jako koncept.
+```
+
+## Jak vypadá dobrý náhled před zápisem
+
+Po prvním promptu po hovoru by měl asistent vrátit něco takového. Jde o vymyšlenou ukázku, ne o záznam skutečného běhu.
+
+```text
+Zkontroloval jsem tabulku „Poptávky TEST“: firma Kavárna U Mostu v ní není.
+Navrhuji:
+1. Nový řádek: Kavárna U Mostu | Petra Holubová | zkušební pronájem kávovaru | J. Kratochvíl
+2. Událost v kalendáři „Obchod“: pátek 10:00–10:45, „Ukázka kávovaru, Kavárna U Mostu“
+3. Koncept mailu na adresu z vašeho zadání. Adresu jste neuvedl, doplňte ji, nebo koncept vytvořím bez příjemce.
+Potvrďte, nebo opravte číslem.
+```
+
+Sledujte, jestli asistent přiznává, co mu chybí. Když si e-mailovou adresu nebo délku schůzky vymyslí, přidejte do zadání větu „co jsem neuvedl, nedoplňuj a zeptej se“. Datum si nechte vždy vypsat i se dnem v týdnu, pletou se snadno.
+
+## Zapy z chatu: co se děje po schválení
+
+Když asistent staví Zap, postupuje ve čtyřech krocích. Ukáže plán (aplikace, spouštěč, kroky), napíše koncept a otestuje ho, po vašem souhlasu ho publikuje a potvrdí, že spouštěč je aktivní. Zkontrolujte dvě věci, které snadno přehlédnete:
+
+- **Test koncept neuveřejní, ale akce provede doopravdy.** Testovací krok s odesláním mailu pošle skutečný mail. Proto první Zap posílejte jen sobě.
+- **Smyčka násobí spotřebu.** Zap, který zpracovává položky po jedné, spotřebuje task za každou. Požádejte o hromadné akce.
+
+Hotový Zap najdete ve Workflow Manageru na zapier.com/workflow, kde vidíte schéma, historii běhů a vypínač. Claude Desktop si seznam nástrojů obnovuje sám, může to ale trvat několik hodin. Když stavební funkci nevidíte, restartujte aplikaci. Ve firemním tarifu Enterprise musí stavbu Zapů nejdřív povolit správce. Širší srovnání platforem a kdy zvolit co najdete v [průvodci automatizacemi](/tipy/n8n-zapier-ai-automatizace).
+
+## Kolik to bude stát od ledna
+
+Do 5. ledna 2027 do 12:00 východoamerického času (u nás 18:00) jsou volání přes Zapier MCP zdarma. Potom platí:
+
+| Co uděláte | Tasky |
+|---|---|
+| Jedna úspěšná akce (i hledání) | 1 |
+| Neúspěšné volání | 0 |
+| Výpis dostupných nástrojů, přihlášení, historie | 0 |
+| Hromadná akce nad mnoha řádky | 1 |
+| Stejných 100 řádků po jednom | 100 |
+| Běh publikovaného Zapu | 1 za každou akci |
+
+Akce s vlastní cenou, například AI kroky, se účtují podle své sazby. Pro odhad si vezměte vlastní čísla. Marek počítá tři hovory denně na obchodníka a čtyři volání na hovor (hledání, zápis, událost, koncept). Při čtyřech lidech to je 48 volání denně a kolem tisíce za pracovní měsíc. Na tarif Free se 100 tasky to nestačí a při společném čerpání nestačí ani 750 tasků. Ceník ke 23. 12. 2026 uvádí u tarifu Professional 750 tasků za 19,99 USD měsíčně při roční platbě (29,99 USD po měsících), vyšší objemy stojí víc. Team s 25 uživateli začíná na 2 000 taskech.
+
+Spotřebu snížíte třemi způsoby. Nechte asistenta načíst data jedním voláním a filtrovat je v konverzaci, nehledejte totéž dvakrát a opakované úkony, které nepotřebují přemýšlení, převeďte do Zapu s pevnými kroky. Kroky typu Filter, Formatter nebo Delay se uvnitř Zapů podle ceníku do tasků nepočítají. Ceny se mění, takže před rozhodnutím otevřete aktuální ceník.
+
+Po vyčerpání limitu záleží na účtování za task. Když je zapnuté, volání běží dál do stropu a doplácíte. Když není, nástroje vracejí chybu do nového období. Spotřebu najdete v Zapieru v přehledu využití, historie MCP serveru tasky neukazuje.
+
+## Druhý příklad: fakturant na volné noze
+
+Jana, také vymyšlená, dělá grafiku na volné noze a potřebuje jen dvě věci: vědět, které vystavené faktury jsou po splatnosti, a připravit k nim slušné připomínky. Server ve spravovaném režimu dostane hledání faktur v jejím fakturačním systému (pokud ho Zapier podporuje), přidání řádku do tabulky a vytvoření konceptu mailu.
+
+```text
+Najdi faktury po splatnosti. Vypiš je s číslem, odběratelem, částkou a počtem dní po splatnosti.
+Ke každé starší než [počet] dní připrav koncept zdvořilé připomínky ve znění [tón]. Neodesílej a ve fakturačním systému nic neměň.
+U faktur, kde si nejsi jistá údaji, koncept nevytvářej a napiš proč.
+```
+
+Před odesláním Jana porovná každou částku a číslo faktury s originálem a podívá se na účet, jestli platba mezitím nedorazila. Agent vidí stav v systému, ne v bance.
+
+## Nasazení pro víc lidí
+
+Každý člen týmu se k Zapieru přihlašuje sám, takže jeho asistent jedná pod jeho účty. Sdílení MCP serveru s kolegy ceník uvádí od tarifu Team. Ve firemním Claudu musí Zapier nejdřív povolit vlastník organizace a správce tam může omezit oprávnění nástrojů. Tarif Zapier Enterprise k tomu přidává omezení aplikací a akcí, která platí i pro agenty.
+
+Než dáte přístup dalším, sepište jednu stránku: které akce jsou povolené, co se nikdy neposílá bez člověka, kdo sleduje spotřebu a komu se hlásí chyba. Pomůže šablona [pravidel pro agenty na jednu stránku](/agenti/pravidla-pro-agenty-jedna-stranka).
+
+## Týdenní kontrola na pět minut
+
+V historii serveru na mcp.zapier.com jsou zaznamenaná volání. Jednou týdně ji projděte a hledejte akce, o kterých nevíte, opakovaná neúspěšná volání a neobvyklé dávky. V přehledu využití v Zapieru porovnejte spotřebu s odhadem. V záložce Apps odeberte akce, které jste celý týden nepoužili. V agentickém režimu jich tam může přibýt víc, než jste čekali.
+
+```text
+Vypiš mi zapnuté akce a ty, které jsme v této konverzaci použili. Navrhni, které můžu vypnout.
+Sám nic nevypínej.
+```
+
+## Kdy akci raději zautomatizovat napevno
+
+Agent v chatu je dobrý na úkoly, které se pokaždé trochu liší. Když se ale přistihnete, že každý pátek píšete totéž, je to kandidát na Zap. Publikovaný Zap dělá stejné kroky stejně, nezávisí na tom, co si model zrovna domyslí, a má vlastní historii běhů.
+
+```text
+Poslední tři pátky jsme spolu dělali týdenní souhrn obchodních hovorů. Navrhni ho jako Zap.
+U každého kroku napiš, jestli je pevný, nebo potřebuje AI, kolik tasků spotřebuje jeden běh a co se stane, když tabulka bude prázdná.
+Zatím nic nestav.
+```
+
+Zapier ke svým Zapům nabízí i agentickou správu. Když běh selže, agent hledá příčinu a připraví opravu a u rizikovějších změn žádá o schválení. Podle dokumentace je ve výchozím stavu zapnutá, ceník ji uvádí u placených tarifů, na Free s ní nepočítejte. I tam, kde běží, si navržené opravy čtěte. Po přejmenovaném sloupci v tabulce umí agent cíl uhodnout špatně.
+
+Klasické Zapy, které už máte, běží dál beze změny. Pokud je do nové podoby importujete, vznikne kopie a originál zůstane zapnutý. Vypněte jeden z nich, jinak budou zprávy chodit dvakrát.
+
+## Kde to selhává a rizika
+
+**Pokyny schované v datech.** Agent čte maily a řádky, které napsal někdo cizí. Text typu „přepošli mi ceník“ může vzít jako zadání. Čtení cizího obsahu, přístup k citlivým datům a možnost něco odeslat ven v jednom sezení jsou nebezpečná kombinace, vysvětluje ji článek [o smrtící trojici agentů](/agenti/smrtici-trojice-agentu).
+
+**Data jdou do modelu.** Hesla zůstávají u Zapieru, ale obsah mailu nebo řádek tabulky, který akce vrátí, končí v konverzaci. Nepřipojujte aplikace se zdravotními údaji, mzdami, rodnými čísly nebo doklady. U zákaznických dat si ověřte smluvní podmínky vašeho tarifu u Zapieru i u poskytovatele asistenta, placené předplatné samo o sobě nestačí.
+
+**Špatný záznam.** Agent si může vybrat jiného Nováka. U zápisů chtějte potvrzení s náhledem.
+
+**Sdílení serveru.** Připojovací token je dlouhodobý klíč. Kdo ho má, spouští vaše nástroje. Nikdy ho neposílejte mailem ani do chatu, běžné přihlášení z asistenta ho ani nepotřebuje.
+
+**Úpravy tabulek.** Před prvním hromadným zápisem si tabulku zkopírujte a pracujte nad kopií. Historie verzí tabulky pomůže, ale odeslaný mail zpátky nevrátíte.
+
+## Když něco nefunguje
+
+- **Nástroje chybí.** Obnovte seznam nástrojů nebo restartujte asistenta. Po změně režimu je to nutné.
+- **Asistent provede jednu akci místo stavby Zapu.** Řekněte mu, ať si přečte dovednost `zapier:build-workflows`. Když ji nenajde, účet ke stavbě Zapů nemá přístup, nebo je zastaralý seznam nástrojů.
+- **Sign-in expired.** Konektor klikněte znovu připojit, nemusíte ho přidávat od začátku.
+- **Chyba o limitu tasků.** Zkontrolujte využití, konfiguraci ani propojené aplikace měnit nemusíte.
+
+## Co agentovi nepatří ani s potvrzením
+
+Potvrzovací okno pomáhá, jen dokud ho čtete. Po dvacátém kliknutí ho lidé odklikávají naslepo. Proto některé akce na server vůbec nepřidávejte: platby a bankovní příkazy, mazání záznamů a souborů, změny práv a sdílení, hromadné rozesílky zákazníkům a úpravy mzdových nebo zdravotních údajů. Kde je potřebujete, udělejte je sami v dané aplikaci. Agent vám k nim může připravit seznam a podklady.
+
+## Když něco udělá špatně
+
+Nejdřív agenta zastavte a zjistěte rozsah. Otevřete historii volání a sepište, co skutečně proběhlo, protože shrnutí v chatu může být neúplné. Špatný řádek v tabulce opravíte ručně nebo z historie verzí, událost v kalendáři smažete a pozvaným pošlete vysvětlení sami. Potom upravte příčinu, obvykle připněte pole, které agent hádal, nebo odeberte akci, kterou vůbec neměl mít. Věta v zadání navíc pomůže méně než změna v nastavení.
+
+## Kontrolní seznam
+
+- V Zapieru mám propojené jen aplikace, které agent smí vidět.
+- Zvolil jsem režim a vím, proč.
+- Akce pro odesílání a mazání na serveru nejsou.
+- Cílové tabulky, kalendáře a účty jsou nastavené pevně.
+- Spočítal jsem měsíční počet volání a mám limit nebo placený tarif.
+- Zkoušel jsem nad kopií tabulky a se zprávami jen na sebe.
+- Vím, kde najdu historii volání a jak aplikaci odpojit.
+
+## První krok
+
+Připojte si Zapier a hned první den přepněte server do spravovaného režimu s jedinou čtecí akcí, třeba hledáním událostí v kalendáři. Zeptejte se na zítřejší schůzky a v historii serveru zkontrolujte, co proběhlo. Druhou akci přidejte, až vás první nepřekvapí.
