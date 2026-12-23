@@ -75,3 +75,13 @@ jobs:
             výchozí větve.
           claude_args: |
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+
+      # Jen závěrečná hláška běhu, který skončil chybou; ne celý přepis,
+      # protože záznamy jsou veřejné.
+      - name: Duvod selhani
+        if: failure()
+        run: |
+          f="$RUNNER_TEMP/claude-execution-output.json"
+          [ -f "$f" ] || exit 0
+          reason=$(jq -r '(if type=="array" then .[] else . end) | select(.type=="result" and .is_error) | (.result // (.errors // [] | tostring))' "$f" | head -c 500 | tr '\n' ' ')
+          echo "::error::Claude skončil s chybou: $reason"
