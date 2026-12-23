@@ -48,6 +48,8 @@ VYNECH:
 - zdravotní, právní a investiční rady;
 - reklamu, slevy, případové studie zákazníků, rozhovory, souhrny typu „10 tipů“ a rekapitulace;
 - úzce vývojářské novinky, sport, hry, filmy a televizi;
+- ceny, prodej a akce jen pro trhy mimo Evropu (třeba zdražení telefonu v Indii);
+- nástroje a modely pro úzký obor, které běžný kancelářský pracovník nepoužije (genetika, fyzika, bankovní analýzy);
 - spekulace a úniky.
 
 Když o jedné události píše víc zdrojů, vyber jen jeden a dej přednost původci (vendor) před médiem. Vynech i události, které už vyšly (seznam níže). ${UNTRUSTED}`;

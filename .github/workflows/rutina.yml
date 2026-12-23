@@ -9,8 +9,9 @@
 name: Redakcni rutina
 
 # Plánované spouštění je vypnuté: všech 97 běhů (8–12/2026) selhalo, protože
-# secret ANTHROPIC_API_KEY je prázdný, a obsah mezitím vzniká v Claude Code
-# sessions (větve ai-novinky-*, rutina/overeni-*). Po doplnění secretu stačí
+# secret ANTHROPIC_API_KEY byl prázdný. Od 23. 12. 2026 je vyplněný, ale účet
+# nemá dost kreditu („Credit balance is too low“). Obsah mezitím vzniká v Claude Code
+# sessions (větve ai-novinky-*, rutina/overeni-*). Po dobití kreditu stačí
 # vrátit blok `schedule` s cronem "23 5 * * 5" (pátek 5:23 UTC).
 on:
   workflow_dispatch: {} # ruční spuštění z GitHub UI
@@ -31,7 +32,8 @@ jobs:
           fetch-depth: 1
 
       # Akce níže při odmítnutém klíči hlásí jen „is_error:true“. Tenhle krok
-      # pošle nejmenší možný dotaz a vypíše skutečný důvod (kredit, klíč, model).
+      # pošle nejmenší možný dotaz a pozná prázdný nebo neplatný klíč. Docházející
+      # kredit odhalit nemusí: malý dotaz projde, velký ne. Ten ukáže poslední krok.
       # Hodnotu klíče nikdy nevypisuje; repozitář i záznamy jsou veřejné.
       - name: Kontrola klice Claude API
         env:
