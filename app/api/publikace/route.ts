@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { createDraft, DRAFT_WEEKDAY, weekdayOf } from "@/lib/newsletter-draft";
+import { createCatchUpDraft, createDraft, DRAFT_WEEKDAY, weekdayOf } from "@/lib/newsletter-draft";
+import { SEND_WEEKDAY } from "@/lib/newsletter-schedule";
 import { todayPrague } from "@/lib/publish";
 import { rejectUnauthorizedCron } from "@/lib/api-guard";
 
@@ -18,6 +19,9 @@ import { rejectUnauthorizedCron } from "@/lib/api-guard";
  * sedm dní (lib/newsletter-draft.ts) a v Brevo ho naplánuje na pevný termín
  * z lib/newsletter-schedule.ts (čtvrtek 8:00). Do té doby jde číslo v Brevo
  * upravit nebo plánování zrušit. Ručně: `?newsletter=1`.
+ *
+ * Ve čtvrtek (den rozeslání) zkontroluje, že středeční číslo opravdu vzniklo.
+ * Když ne, založí ho jako koncept bez termínu a pošle o tom e-mail.
  */
 export async function GET(req: Request) {
   // Stejná autorizace jako u /api/kurz-drip — bez CRON_SECRET se neprovede nic.
@@ -28,10 +32,13 @@ export async function GET(req: Request) {
 
   const today = todayPrague();
   const forced = new URL(req.url).searchParams.get("newsletter") === "1";
+  const weekday = weekdayOf(today);
   const newsletter =
-    forced || weekdayOf(today) === DRAFT_WEEKDAY
+    forced || weekday === DRAFT_WEEKDAY
       ? [await createDraft("cs", today), await createDraft("en", today)]
-      : undefined;
+      : weekday === SEND_WEEKDAY
+        ? [await createCatchUpDraft("cs", today), await createCatchUpDraft("en", today)]
+        : undefined;
 
   return NextResponse.json({ ok: true, today, newsletter });
 }

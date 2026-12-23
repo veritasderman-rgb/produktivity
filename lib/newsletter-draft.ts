@@ -16,6 +16,10 @@ import { feedBetween, type FeedItem } from "@/lib/whats-new";
  *
  * NEWSLETTER_AUTOSEND=0 vrátí staré chování: jen koncept bez termínu.
  *
+ * Když středeční běh selže, zkusí to čtvrteční znovu (createCatchUpDraft).
+ * Založí ale jen koncept: na kontrolu už nezbývá den a půl, takže číslo
+ * nesmí odejít samo.
+ *
  * Stavba čísla odpovídá ukázce na /newsletter/ukazka: jeden tip týdne
  * do hloubky a pod ním další články „za kliknutí“.
  */
@@ -162,7 +166,11 @@ export type DraftResult =
  * Uloží číslo do Brevo, naplánuje ho na pevný termín (nextSendSlot) a dá o tom
  * vědět. Hned nic neodesílá; odběratelům číslo odejde až v naplánovaný čas.
  */
-export async function createDraft(locale: Locale, day: string = todayPrague()): Promise<DraftResult> {
+export async function createDraft(
+  locale: Locale,
+  day: string = todayPrague(),
+  { schedule = true }: { schedule?: boolean } = {},
+): Promise<DraftResult> {
   const apiKey = process.env.BREVO_API_KEY;
   const listId = brevoListId(locale);
   if (!apiKey || !listId) return { locale, status: "skipped", reason: "chybí BREVO_API_KEY nebo seznam" };
@@ -176,7 +184,7 @@ export async function createDraft(locale: Locale, day: string = todayPrague()): 
 
   const t = T[locale];
   const target = nextSendSlot();
-  const slot = process.env.NEWSLETTER_AUTOSEND === "0" ? null : target;
+  const slot = schedule && process.env.NEWSLETTER_AUTOSEND !== "0" ? target : null;
   const name = t.campaign(target.date);
   const headers = { "api-key": apiKey, "Content-Type": "application/json" };
   const senderEmail = process.env.BREVO_SENDER_EMAIL ?? "josef@josefpavlovic.cz";
@@ -189,12 +197,18 @@ export async function createDraft(locale: Locale, day: string = todayPrague()): 
   const sameIssue = (c: Campaign) =>
     (c.recipients?.lists ?? []).includes(listId) &&
     ((c.scheduledAt ?? "").startsWith(target.date) || c.name.startsWith(`Newsletter ${target.date} `));
-  for (const status of ["draft", "queued"]) {
+  // Pozastavené a odeslané číslo se počítá taky: čtvrteční záložní běh nesmí
+  // znovu založit to, co někdo v Brevo zastavil nebo už poslal.
+  for (const status of ["draft", "queued", "suspended", "sent"]) {
     const existing = await fetch(
       `https://api.brevo.com/v3/emailCampaigns?status=${status}&limit=50&excludeHtmlContent=true`,
       { headers },
     );
-    if (!existing.ok) continue;
+    if (!existing.ok) {
+      // Bez kontroly duplicit by mohlo vzniknout druhé číslo na stejný termín.
+      console.error("Newsletter: kontrola existujících čísel selhala:", status, existing.status);
+      return { locale, status: "failed", reason: `kontrola duplicit: Brevo ${existing.status}` };
+    }
     const data = (await existing.json()) as { campaigns?: Campaign[] };
     if (data.campaigns?.some(sameIssue)) {
       return { locale, status: "skipped", reason: "číslo na tento termín už existuje" };
@@ -239,4 +253,18 @@ export async function createDraft(locale: Locale, day: string = todayPrague()): 
   return slot
     ? { locale, status: "scheduled", subject: issue.subject, articles: issue.items.length, scheduledAt: slot.iso }
     : { locale, status: "created", subject: issue.subject, articles: issue.items.length };
+}
+
+/**
+ * Záloha za středeční běh: ve čtvrtek krátce po půlnoci založí číslo, které
+ * ve středu nevzniklo (výpadek Brevo, chybějící CRON_SECRET…). Obsah je stejný,
+ * jaký by měl středeční běh, ale jen jako koncept bez termínu; e-mail na adresu
+ * odesílatele řekne, že čeká na ruční odeslání. Když číslo existuje, nic nedělá.
+ */
+export async function createCatchUpDraft(locale: Locale, today: string = todayPrague()): Promise<DraftResult> {
+  // Po ranní uzávěrce už nejbližší termín patří dalšímu týdnu, ten založí středa.
+  if (nextSendSlot().date !== today) {
+    return { locale, status: "skipped", reason: "dnešní termín už uplynul" };
+  }
+  return createDraft(locale, shiftDay(today, -1), { schedule: false });
 }

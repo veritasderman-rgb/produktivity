@@ -247,6 +247,10 @@ Anglické číslo vzniká jen tehdy, když mají angličtí odběratelé vlastn�
 seznam (`BREVO_LIST_ID_EN`). Proměnná `NEWSLETTER_AUTOSEND=0` ve Vercelu
 vrátí staré chování: jen koncept bez termínu, odeslání ručně.
 
+Když středeční běh selže, zkusí to cron ještě ve čtvrtek krátce po půlnoci.
+Číslo pak založí **jen jako koncept bez termínu** a pošle o tom e-mail:
+na kontrolu už nezbývá čas, takže odeslání je na člověku.
+
 ### 8d. Archiv newsletteru
 
 Odeslaná čísla newsletteru žijí na `/newsletter/archiv`. Archiv se plní ručně
