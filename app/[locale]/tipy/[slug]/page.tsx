@@ -26,7 +26,7 @@ import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { Pomohlo } from "@/components/Pomohlo";
 import { SaveButton } from "@/components/SaveButton";
 import { extractHeadings, extractHowToSteps, flatText, slugify } from "@/lib/toc";
-import { formatReviewed, reviewedLabel } from "@/lib/reviewed";
+import { formatReviewed, lastModifiedIso, reviewedLabel } from "@/lib/reviewed";
 import { changesForSlug } from "@/lib/changes";
 import { Stats, Timeline, Bars, Matrix, Flow, Donut } from "@/components/infographics";
 import { OknaDemo } from "@/components/OknaDemo";
@@ -105,7 +105,7 @@ export async function generateMetadata({
       locale,
       image: `/api/og?title=${encodeURIComponent(tip.title)}&label=${encodeURIComponent(t.ogLabel)}`,
       published: tip.date,
-      modified: tip.updated ?? tip.date,
+      modified: lastModifiedIso(tip),
     }),
   };
 }
@@ -210,7 +210,7 @@ export default async function TipDetail({
   return (
     <article className="mx-auto max-w-3xl px-6 py-14">
       <ReadingProgress />
-      <JsonLd data={articleJsonLd({ locale, path: `/tipy/${tip.slug}`, title: tip.title, description: tip.excerpt, datePublished: tip.date, dateModified: reviewedIso, section: tip.category, tldr: tip.tldr, citations: tip.sources })} />
+      <JsonLd data={articleJsonLd({ locale, path: `/tipy/${tip.slug}`, title: tip.title, description: tip.excerpt, datePublished: tip.date, dateModified: lastModifiedIso(tip), section: tip.category, tldr: tip.tldr, citations: tip.sources })} />
       <JsonLd data={breadcrumbJsonLd(locale, [{ name: t.breadcrumb, path: "/tipy" }, { name: tip.title, path: `/tipy/${tip.slug}` }])} />
       {tip.faq && <JsonLd data={faqJsonLd(tip.faq)} />}
       {howToSteps.length > 0 && (

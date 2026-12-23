@@ -39,7 +39,7 @@ předpokladů, které sis i tak musel doplnit sám.
 
 Dostanete pět otázek, ze kterých vám dvě dojdou samy a tři vás upřímně nenapadly. Občas se stane, že si model na otázky rovnou sám odpoví a pokračuje — napište „počkej, na tyhle otázky ti odpovím já" a příště nechte větu „ještě nic nepiš" na samostatném řádku.
 
-Jestli ještě nemáte vybraný nástroj: vyberte jeden (ChatGPT, Claude nebo Gemini) a zůstaňte u něj celý týden. Rozdíl mezi nástroji je menší než rozdíl mezi dobrým a špatným zadáním. A citlivá data — osobní údaje, neveřejné smlouvy, přístupy — do volného chatu nepatří vůbec; ta patří jen do placeného účtu se smluvní ochranou dat, a i tam raději anonymizovaně.
+Jestli ještě nemáte vybraný nástroj: vyberte jeden (ChatGPT, Claude nebo Gemini) a zůstaňte u něj celý týden. Rozdíl mezi nástroji je menší než rozdíl mezi dobrým a špatným zadáním. A citlivá data — osobní údaje, neveřejné smlouvy, přístupy — do volného chatu nepatří vůbec; ta patří jen do účtu se smluvní ochranou dat, a i tam raději anonymizovaně.
 
 ## Celý článek
 

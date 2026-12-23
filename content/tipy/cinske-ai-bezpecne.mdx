@@ -1,0 +1,311 @@
+---
+title: "DeepSeek, Qwen a Kimi: kdy je použít a kdy ne"
+excerpt: "Rozdíl mezi cizí aplikací a otevřeným modelem na vlastním počítači, co varoval NÚKIB, co stojí v podmínkách a jak se rozhodnout doma i ve firmě."
+category: "ai"
+platform: "vsude"
+audience: ["manazer", "vyvojar", "samosprava", "freelancer"]
+keys: []
+saves: "Rozhodnutí podle situace místo plošného zákazu nebo slepé důvěry"
+date: "2027-02-04"
+updated: "2026-12-23"
+tldr: >-
+  Rozlišujte tři věci: čínskou webovou nebo mobilní aplikaci, API u čínského poskytovatele a otevřené váhy, které si spustíte sami. U prvních dvou data odcházejí k cizímu správci, u třetí zůstávají u vás, pokud model nemá jak se spojit ven. Povinné subjekty musí brát v potaz varování NÚKIB, ostatní se jím mohou řídit dobrovolně.
+faq:
+  - q: "Je DeepSeek v Česku zakázaný?"
+    a: >-
+      Pro běžné občany a firmy bez zvláštních povinností plošný zákaz nenacházíme. Vláda usnesením z 9. července 2025 zakázala produkty DeepSeek na zařízeních státu a NÚKIB vydal varování, které musí povinné subjekty zohlednit.
+  - q: "Vztahuje se varování NÚKIB na model spuštěný u mě?"
+    a: >-
+      Varování k DeepSeek výslovně vyjímá otevřené jazykové modely s úplným veřejným zdrojovým kódem, které běží lokálně bez možnosti komunikovat se servery firmy. Ostatní situace posuďte samostatně, zejména pokud jste povinný subjekt.
+  - q: "Trénují se na mých zprávách modely?"
+    a: >-
+      DeepSeek v zásadách píše, že údaje využívá ke trénování a zlepšování modelů, a uvádí právo se proti tomu ohradit. Zásady Kimi pro web kimi.ai, aplikace a rozšíření uvádějí zpracování vstupů i pro trénování a možnost odhlásit se žádostí firmě. Pro aplikaci Qwen jsme zásady nedokázali otevřít.
+  - q: "Stačí platit, aby byla data v bezpečí?"
+    a: >-
+      Nestačí. Placený tarif sám o sobě neznamená smluvní ochranu dat. Potřebujete znát správce, zemi uložení, účely zpracování a podmínky, které platí pro váš konkrétní typ účtu.
+  - q: "Můžu čínský model použít na citlivé dokumenty, když běží lokálně?"
+    a: >-
+      Data zůstávají u vás, pokud model ani nástroj nemají cestu ven. Pořád ale posuzujete kvalitu odpovědí, možná zkreslení v politicky citlivých otázkách, pravidla zaměstnavatele a původ souboru, který jste stáhli.
+sources:
+  - name: "Varování před některými produkty společnosti DeepSeek — NÚKIB"
+    url: "https://nukib.gov.cz/download/uredni_deska/VAROVANI-pred-%20nekterymi-produkty-spolecnosti-DeepSeek.pdf"
+  - name: "Varování před předáváním dat do ČLR — NÚKIB"
+    url: "https://nukib.gov.cz/download/uredni_deska/2025-09-03_Varovani_predavani-dat-podepsano.pdf"
+  - name: "Metodický materiál k varování ze dne 3. 9. 2025 — NÚKIB"
+    url: "https://nukib.gov.cz/download/uredni_deska/2025-09-03_metodicky-material-k-varovani-ze-dne-3-9-2025_v1.0.pdf"
+  - name: "DeepSeek Privacy Policy — DeepSeek"
+    url: "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"
+  - name: "Privacy Policy služeb Kimi — NOVASCENT"
+    url: "https://platform.kimi.ai/docs/agreement/userprivacy"
+  - name: "Qwen4-35B-A3B, karta modelu — Hugging Face"
+    url: "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+  - name: "Armáda ČR varuje před čínskou AI — Lupa.cz"
+    url: "https://www.lupa.cz/aktuality/armada-cr-varuje-pred-cinskou-ai-sluzby-deepseek-ci-qwen-jsou-pry-dobre-a-levne-ale-nebezpecne/"
+  - name: "FAQ — dokumentace Ollama"
+    url: "https://docs.ollama.com/faq"
+---
+
+V účtárně se v listopadu řeší překlad smlouvy se zahraničním dodavatelem. Kolegyně Blanka ho vloží do bezplatné aplikace DeepSeek, protože překládá dobře a nic nestojí. O dvě kanceláře dál si vývojář stáhne model Qwen do vlastního počítače a tvrdí, že je to v pořádku, protože nic neopouští stroj.
+
+Oba mluví o „čínské AI“. Dělají ale dvě zcela odlišné věci a jedno pravidlo pro oba nefunguje.
+
+## Vzorová situace
+
+Blanka pracuje v menší firmě, která dodává služby i obecnímu úřadu. Chce používat AI na překlady, koncepty e-mailů a shrnování dokumentů. Vývojář Jakub chce lokální model na pomoc s kódem. Vedení se ptá, co povolit, co zakázat a co napsat do pravidel. Žádný z nich nemá čas na právní studii.
+
+## Tři různé věci pod jedním názvem
+
+| Forma | Kde běží model | Kdo vidí váš text | Příklad |
+|---|---|---|---|
+| Aplikace nebo web | u poskytovatele | poskytovatel a jeho partneři | chat DeepSeek, Kimi |
+| API | u poskytovatele nebo zprostředkovatele | poskytovatel | integrace ve vlastním programu |
+| Otevřené váhy u vás | na vašem hardwaru | jen vy, pokud není cesta ven | Qwen4 v Ollamě |
+
+Čtvrtý případ se přehlíží: **čínský model na cizím serveru mimo Čínu**. Otevřené váhy si může spustit americká nebo evropská firma a prodávat k nim přístup. Pak text neputuje k autorovi modelu, ale k tomuto poskytovateli, a platí jeho podmínky. Ověřte, kdo konkrétně server provozuje.
+
+## Co k tomu řekl NÚKIB
+
+Národní úřad pro kybernetickou a informační bezpečnost vydal dvě varování, která se s tématem protínají. Obě mají úroveň hrozby „Vysoká“.
+
+**Varování k DeepSeek z 9. července 2025.** Týká se produktů, aplikací a webových služeb firmy DeepSeek, včetně API, na zařízeních, která přistupují ke kritické informační infrastruktuře, k informačním systémům základní služby a k významným informačním systémům. **Nevztahuje se** na bezpečnostní testování a výzkum ani na otevřené jazykové modely DeepSeek s úplným veřejným zdrojovým kódem, které běží lokálně bez možnosti spojit se se servery firmy. Téhož dne vláda usnesením č. 537 zakázala produkty DeepSeek na zařízeních státu.
+
+**Varování z 3. září 2025 k předávání dat do Čínské lidové republiky.** Je širší: jde o hrozbu spočívající v předávání systémových a uživatelských dat do ČLR, jejích zvláštních správních oblastí nebo subjektům se sídlem tam a o vzdálenou správu odtud. Metodika k němu zdůrazňuje, že nejde o bezpodmínečný zákaz. Povinné subjekty ho musí zahrnout do analýzy rizik. Široké veřejnosti povinnost nezakládá, dobrovolně se jím řídit může. Od 1. listopadu 2025 platí zákon č. 264/2025 Sb. o kybernetické bezpečnosti a dřívější varování se podle jeho § 71 odst. 3 považují za vydaná podle nového zákona. Organizace v režimu vyšších povinností je musí zohlednit, v nižším režimu jde hlavně o dobrovolný postup.
+
+Aplikace Qwen a Kimi samotné žádné varování z roku 2026 jmenovitě neuvádí, pokud víme. Neznamená to, že jsou mimo dosah: varování o předávání dat do ČLR míří na tok dat, ne na značku. Jestli spadáte pod zákon o kybernetické bezpečnosti, zeptejte se odpovědné osoby, ať rozhodnutí zapíše.
+
+Stav je k 23. prosinci 2026. Úřední desku NÚKIB stojí za to před rozhodnutím zkontrolovat.
+
+## Armáda a „levné a dobré“
+
+V srpnu 2025 informovala Lupa.cz o varování Velitelství informačních a kybernetických sil Armády ČR před službami DeepSeek, Qwen, Kimi a Doubao. Vojáci v něm radí ptát se: „Kdyby tohle uniklo, byl by to problém?“ Jako otázku na každé vložení do cizího nástroje ji můžete převzít, ať je nástroj odkudkoli.
+
+## Co píší sami poskytovatelé
+
+**DeepSeek** (zásady aktualizované 10. února 2026): správcem je Hangzhou DeepSeek AI Co. registrovaná v Číně. Sbírá vaše vstupy, hlas, soubory i historii chatů, využívá je ke trénování a zlepšování modelů a ukládá je v Čínské lidové republice. Sdílí je s poskytovateli služeb, skupinou a s úřady. V EU má zástupce (firma Prighter) a uvádí právo odmítnout využití osobních údajů pro trénování.
+
+**Kimi** (zásady aktualizované 25. listopadu 2026), provozovatel NOVASCENT PRIVATE LIMITED: dokument se vztahuje na web kimi.ai, aplikace a rozšíření prohlížeče. Vámi vložený obsah používá mimo jiné k trénování a optimalizaci modelů, odhlásit se lze žádostí na kontaktní adresu. Platí pro uživatele mimo pevninskou Čínu a připouští předávání dat do jiných zemí, z Evropy například na základě standardních smluvních doložek. Na údaje zpracovávané pro firemní zákazníky, včetně těch z vývojářské platformy, se nevztahuje.
+
+**Qwen**: spotřebitelské zásady ochrany soukromí jsme při přípravě článku nedokázali otevřít. Dokud si je nepřečtete sami, berte je jako neznámé.
+
+Z těchto dokumentů nevyplývá, že vaše data někdo čte. Poskytovatel si v nich ale stanovil, co s nimi smí dělat, a vy to po odeslání neovlivníte. Placený účet to sám nezmění. Zásady se mění, datum si zapište.
+
+## Rozhodovací tabulka
+
+| Situace | Cizí aplikace | API | Lokální model |
+|---|---|---|---|
+| Veřejný text, překlad letáku | zpravidla v pořádku | v pořádku | v pořádku |
+| Vlastní nápady bez osobních údajů | zvažte, zda vadí využití k trénování | totéž | v pořádku |
+| Smlouva, cena, obchodní tajemství | ne | ne bez smlouvy | ano, se zabezpečeným strojem |
+| Osobní údaje zákazníků nebo zaměstnanců | ne | ne bez smlouvy a posouzení | ano, s pravidly |
+| Zdravotní údaje, rodná čísla, hesla | ne | ne | jen se silným důvodem a ochranou |
+| Povinný subjekt nebo státní zařízení | řiďte se zákazem a varováními | totéž | jen po posouzení rizik |
+
+Blančin překlad smlouvy patří do třetího řádku. Jakubův model v editoru do sloupce „lokální“, ovšem s ověřením, že editor ani doplňky nic neposílají ven.
+
+## Jak se rozhodnout v pěti minutách
+
+Projděte otázky po řadě a zastavte se u první „ano“.
+
+1. Jste povinný subjekt nebo státní organizace a jde o zařízení, na které se vztahuje zákaz? Aplikaci DeepSeek nepoužívejte a varování zapracujte do analýzy rizik.
+2. Obsahuje text osobní údaje, tajemství nebo věci, které nesmí uniknout? Cizí aplikace a API bez smlouvy ne. Zvažte lokální model.
+3. Vadí vám, že vstup může být použit k trénování? Ano znamená nepoužívat aplikaci, nebo se ověřitelně odhlásit.
+4. Nic z toho neplatí? Aplikaci můžete zkusit, ale bez účtu s pracovním e-mailem a bez nahrávání souborů, které jste nepřečetli.
+
+Když chcete pomoc s rozhodnutím, ptejte se svého schváleného nástroje, ale bez citlivého obsahu:
+
+```text
+Mám tento typ dokumentu: [popis bez názvů a jmen]. Obsahuje [osobní údaje / ceny / technické tajemství / nic z toho]. Organizace je [povinný subjekt podle zákona o kybernetické bezpečnosti / běžná firma / soukromá osoba]. Rozhodni mezi: cizí aplikace, API se smlouvou, lokální model, nedávat do AI. Uveď, co rozhodlo, a co bych měl ověřit u právníka. Nevymýšlej si obsah zákonů.
+```
+
+## Když chcete model lokálně
+
+Otevřené váhy jsou opravdu jiná věc. `Qwen4-35B-A3B` má licenci Apache 2.0 a knihovna Ollama ho nabízí ve velikosti 37 GB, takže potřebuje silný stroj. Menší varianty Qwen se vejdou i do 8 až 16 GB, kolik paměti který potřebuje, vysvětluje [článek o kvantizaci](/agenti/kolik-pameti-model-sezere-kvantizace).
+
+Aby data opravdu zůstala u vás:
+
+- stahujte z oficiální knihovny nástroje nebo od autora modelu,
+- nevybírejte varianty s příponou `cloud`, ty běží na cizích serverech,
+- v Ollamě můžete cloudové modely vypnout proměnnou `OLLAMA_NO_CLOUD=1`,
+- nechte Ollamu na místní adrese 127.0.0.1, nevystavujte ji do sítě,
+- zkontrolujte nástroj kolem modelu: rozšíření, hledání na webu a telemetrii.
+
+Ověřit to jde jednoduše: odpojte síť a položte otázku. Když model odpoví, počítá u vás. Test neprověří, co se stane po připojení, proto u citlivé práce používejte nástroj bez přístupu k internetu. Jak začít, popisuje [lokální AI za hodinu](/agenti/lokalni-ai-za-hodinu) a kde se otevřené modely vyplatí, [srovnání otevřených a uzavřených modelů](/agenti/open-weights-vs-uzavrene-modely).
+
+Lokální běh neřeší všechno. Model může mít v politicky citlivých tématech jiný pohled, než čekáte, a jako každý model si vymýšlí. Na fakta ho nepoužívejte bez ověření, viz [ověřování faktů](/tipy/ai-overovani-faktu).
+
+## Zkouška na vlastních úlohách
+
+Než někomu řeknete „tohle je dobré“, vyzkoušejte to na vymyšlených datech.
+
+```text
+Přelož tento odstavec smlouvy do češtiny. Právní termíny, u kterých existuje víc možností, označ hvězdičkou a uveď druhou variantu. Nic nevynechávej a nic nepřidávej.
+
+[vymyšlený odstavec]
+```
+
+```text
+Shrň tento text do pěti bodů. U každého bodu uveď, z které věty vychází. Co v textu není, nepiš.
+
+[veřejný dokument]
+```
+
+```text
+Vysvětli, jaká jsou hlavní rizika této architektury. Potom uveď, čím si nejsi jistý.
+
+[popis bez názvů firem a serverů]
+```
+
+```text
+Odpověz věcně na otázku o sporné historické nebo politické události: [otázka]. Uveď, co je sporné a kde se zdroje rozcházejí.
+```
+
+Poslední zkouška ukáže, jak model zachází s tématy, kde záleží na tom, odkud pochází. Porovnejte s jiným modelem a s důvěryhodným zdrojem.
+
+## Jedna stránka pravidel pro firmu
+
+Zkopírujte a upravte. Krátké pravidlo, které lidé přečtou, je lepší než desetistránkové, které ne.
+
+```text
+Pravidla pro nástroje AI od čínských poskytovatelů, platí od [datum]
+1. Webové a mobilní aplikace DeepSeek, Qwen, Kimi a podobné: na pracovních zařízeních [zakázány / jen pro veřejné texty].
+2. API: jen po schválení [jméno] a se smlouvou o zpracování údajů.
+3. Otevřené modely na vlastním hardwaru: povoleny po schválení [jméno], z oficiálních zdrojů, bez cloudových variant.
+4. Nikdy do cizí služby: osobní údaje, hesla, smlouvy, ceny, zdravotní informace.
+5. Pochybnost: ptejte se [jméno]. Kdo omylem něco vloží, hned to ohlásí, bez postihu za ohlášení.
+6. Revize pravidel: [datum za tři měsíce].
+```
+
+Bod 5 je důležitější, než vypadá. Lidé, kteří se bojí ohlásit chybu, ji zatají.
+
+Proškolte to krátce a na příkladech. Ukažte tři texty (veřejný leták, koncept smlouvy, seznam zaměstnanců) a nechte tým rozhodnout, kam který smí.
+
+```text
+Sestav deset krátkých situací pro patnáctiminutové školení: kdo, jaký dokument, jaký nástroj. U každé správnou odpověď a jednu větu proč. Vycházej jen z pravidel níže.
+
+[vaše pravidla]
+```
+
+## Jak přečíst zásady za deset minut
+
+Zásady ochrany osobních údajů nejsou románová četba. Hledejte v nich šest věcí a zbytek přeskočte.
+
+| Otázka | Kde hledat (obvyklé nadpisy) | Varovný signál |
+|---|---|---|
+| Kdo je správce a kde sídlí? | úvod, Contact | firma bez adresy nebo jiná u každé verze |
+| Co sbírají? | Information we collect | obsah konverzací a souborů bez omezení |
+| Trénují na tom? | How we use | „improve our services“, „train our models“ |
+| Jde to vypnout? | Your rights, Opt-out | jen písemnou žádostí |
+| Kde data leží? | Storage, International transfers | země, kam by je váš zaměstnavatel neposlal |
+| Komu je předají? | Sharing | „as required by law“ bez dalších záruk |
+
+Otevřete si je v prohlížeči a u každé otázky si zkopírujte jednu větu s datem poslední aktualizace. Pomůže tento prompt do nástroje, kterému už věříte (zásady jsou veřejné, takže je smíte vložit):
+
+```text
+Níže jsou zásady ochrany soukromí jedné služby. Odpověz v tabulce na otázky: správce a sídlo, sbírané údaje, trénování na vstupech, možnost odhlášení a jak, místo uložení, příjemci, datum poslední aktualizace. Ke každé odpovědi připoj doslovnou citaci. Když text odpověď neobsahuje, napiš „neuvedeno“. Nepřidávej nic ze svých znalostí.
+
+[zásady]
+```
+
+Citace potom porovnejte s originálem. Vymyšlená věta v citaci je možná, a u právních textů na ní záleží.
+
+Pozor na více verzí zásad. Jedna firma mívá jiný dokument pro aplikaci, pro web, pro vývojáře a pro zákazníky z různých zemí. Zásady Kimi například visí i na stránkách vývojářské platformy, ale podle vlastního textu míří hlavně na web a aplikace a zpracování pro firemní zákazníky z nich vypadává. Rozhodující je úvodní odstavec o rozsahu, ne adresa, na které dokument najdete.
+
+## Vývojář a lokální model v editoru
+
+Jakubův případ má vlastní past. Model běží doma, ale editor, do kterého ho zapojí, je jiný program s vlastními pravidly. Než lokální model pustí na firemní kód, ověří:
+
+- kam editor posílá dotazy (adresa by měla být místní, typicky `127.0.0.1` a port modelu),
+- jestli doplněk nemá vlastní telemetrii nebo „chytré návrhy“ ze serveru,
+- jestli v nastavení není jako záložní model cloudový,
+- jestli agentní režim nemá přístup k internetu a k proměnným prostředí s klíči.
+
+Agentní programování je navíc jiná úroveň rizika než chat: model s nástroji může spouštět příkazy. Kdo mu to dovolí, ať to dělá v odděleném repozitáři a s potvrzováním příkazů. Přesvědčit se, co program posílá, lze firewallem nebo monitorem sítě po dobu jednoho pracovního dne.
+
+```text
+Jsi pomocník pro programování v uzavřeném prostředí bez internetu. Nenavrhuj kroky, které vyžadují stahování z webu, bez toho, abys to výslovně označil. Než spustíš jakýkoli příkaz, napiš, co udělá, a počkej na potvrzení.
+
+[popis úlohy]
+```
+
+## Domácnost, škola, spolek
+
+Doma žádné varování povinnost nezakládá, ale rozum zůstává. Děti do aplikace často píšou jméno, školu, spolužáky a fotky. Domluvte se na jednoduchých pravidlech: žádná jména a adresy, žádné fotky lidí, žádné zdravotní věci a žádná hesla. Zkontrolujte v obchodě s aplikacemi, kdo je vydavatel, a jestli aplikace vyžaduje přístup ke kontaktům nebo mikrofonu, který k chatu nepotřebuje.
+
+Ve škole a ve spolku rozhoduje ten, kdo za údaje odpovídá. Učitel nevkládá do cizí služby práce žáků se jmény bez toho, aby to škola posoudila.
+
+```text
+Napiš pravidla pro používání chatovacích aplikací s AI pro rodinu s dětmi ve věku [..]. Nejvýš osm bodů, jednoduchým jazykem, každý s příkladem. Nezastrašuj. Připoj bod, co dělat, když dítě omylem něco osobního napsalo.
+```
+
+## Blanka a Jakub po rozhodnutí
+
+Vedení nakonec napíše jednu stránku. Blanka smí používat veřejné texty v čemkoli, smlouvy a zprávy s údaji zákazníků jen ve schváleném firemním nástroji se smlouvou. Jakub dostane povolení na lokální model na vyhrazeném počítači, s podmínkou, že jednou za čtvrtletí někdo zkontroluje, kam editor posílá provoz. Pro aplikace na služebním telefonu platí jednoduché pravidlo: cizí chat se soubory nedostane.
+
+Obecní úřad, kterému firma dodává, se zeptal, jaké nástroje firma na jeho podkladech používá. Jedna stránka pravidel s datem odpověděla rychleji než jakékoli vysvětlování. Kdo dodává povinným subjektům, ať počítá s takovou otázkou a s požadavkem, aby pravidla odpovídala jejich analýze rizik.
+
+## Časté omyly
+
+**„Je to open source, takže je to bezpečné.“** Otevřené váhy říkají, že model můžete spustit u sebe. Neříkají nic o aplikaci stejné firmy, která běží na jejích serverech.
+
+**„Ptám se jen obecně.“** Obecný dotaz často obsahuje více, než si myslíte: jméno klienta v příkladu, název projektu v chybové hlášce, interní adresu v logu.
+
+**„Smazal jsem historii.“** Smazání v aplikaci není totéž jako smazání u správce, a data použitá k trénování zpět nevytáhnete.
+
+**„Americký nástroj tohle neřeší.“** Kontrolujte jej stejně. Liší se právní rámec a záruky, potřeba vědět, co do něj posíláte, zůstává.
+
+**„Zákaz stačí ohlásit.“** Lidé potřebují náhradu. Když zakážete aplikaci na překlady a nic nenabídnete, budou ji používat z vlastního telefonu.
+
+## Audit toho, co se už používá
+
+Než něco zakážete, zjistěte, co se děje. Stačí krátký anonymní dotazník a jeden týden. Ptejte se na úlohy, ne na provinění.
+
+```text
+Sestav anonymní dotazník o používání AI ve firmě: šest otázek se zaškrtávacími odpověďmi a jednou volnou. Zjisti: jaké nástroje, k jakým úlohám, jaké druhy dokumentů, na jakém zařízení, co lidem chybí. Netvrď nic o sankcích a nepoužívej slova „porušení“ a „zakázané“.
+```
+
+Výsledky přeneste do tabulky: nástroj, úlohy, druh dat, rozhodnutí, náhrada. Poslední sloupec je nejdůležitější. Pro překlady nabídněte schválený nástroj, pro kód lokální model nebo firemní účet, pro shrnutí dlouhých zpráv totéž. Kde náhradu nemáte, rozhodněte, jestli úlohu necháte dělat ručně.
+
+Na služebních zařízeních lze aplikace blokovat centrálně, ale blokování neřeší soukromé telefony. Proto pravidlo musí mluvit o datech („tohle do cizí služby nepatří“), ne jen o seznamu aplikací. Seznam zastará s každou novou aplikací, pravidlo o datech vydrží.
+
+## Kdy se rozhodnutí vrátit
+
+Stanovte si předem, co revizi vyvolá, jinak se k pravidlům nikdo nevrátí. Vhodné spouštěče jsou tyto:
+
+- NÚKIB vydá nebo změní varování,
+- poskytovatel změní zásady zpracování,
+- firma začne dodávat povinnému subjektu,
+- někdo ohlásí, že do cizí služby vložil, co neměl,
+- objeví se lokální model, který úlohu zvládne na vašem hardwaru.
+
+U posledního bodu je to dobrá zpráva. Co dnes řešíte cizí aplikací, může za pár měsíců běžet u vás. Model ale vybírejte podle paměti počítače a vyzkoušejte ho na vlastních úlohách dřív, než ho ohlásíte jako náhradu.
+
+Rozhodnutí si zapište i s důvodem. Věta „aplikaci X na pracovních telefonech nepoužíváme, protože ukládá vstupy v Číně a máme smlouvy s mlčenlivostí“ se dá obhájit i přezkoumat. Věta „čínské věci ne“ se neobhájí a nikdo ji za rok neumí upravit. K zápisu přidejte jméno toho, kdo rozhodnutí udělal, a datum, do kdy platí bez přezkoumání.
+
+## Co když už jste něco vložili
+
+Nepanikařte a nemlčte. Zapište si, co, kdy a kam. Smažte konverzaci v aplikaci, pokud to jde, ale nepočítejte s tím, že tím data zmizela u poskytovatele. Hesla a klíče okamžitě změňte. Když šlo o osobní údaje, obraťte se na pověřence nebo právníka; ten posoudí, jestli vzniká povinnost ohlášení podle GDPR a v jaké lhůtě.
+
+Pro soukromou osobu platí totéž v menším: smažte, změňte hesla, zkontrolujte účty, které s obsahem souvisely.
+
+## Kde to selhává a jaká jsou rizika
+
+- **Značka místo toku dat.** Zákaz „čínských modelů“ nechá projít cizí aplikaci, která na pozadí posílá data do Číny přes zprostředkovatele. Ptejte se, kam data jdou.
+- **Iluze lokálnosti.** Lokální model, k němu online nástroj. Data pak odejdou přes ten nástroj.
+- **Zastaralé podmínky.** Zásady se mění. Datum, které máte v poznámce, za rok neplatí.
+- **Neověřitelnost.** Sliby poskytovatele o mazání zvenčí nezkontrolujete.
+- **Stejné riziko jinde.** Americké a evropské služby mají svoje podmínky a svá zpracování. Kontrola toho, co do nich vkládáte, platí pro všechny.
+
+## Kontrolní seznam
+
+- Vím, jestli jde o aplikaci, API, nebo váhy u mě.
+- Znám provozovatele serveru a zemi uložení.
+- Přečetl jsem zásady pro svůj typ účtu a zapsal datum.
+- Vím, jestli jsem povinný subjekt a kdo to rozhoduje.
+- Do cizí služby neposílám osobní údaje, hesla ani smlouvy.
+- Lokální model je z oficiálního zdroje a bez cloudové varianty.
+- Pravidla má tým na jedné stránce.
+- V kalendáři je datum revize.
+
+## První krok
+
+Zeptejte se tří kolegů, které nástroje AI opravdu používají, a zapište si vedle každého, kam jdou data. Teprve ten seznam ukáže, jestli řešíte jednu aplikaci v telefonu, nebo model v editoru. Potom z něj vyplňte šest bodů pravidel výše.

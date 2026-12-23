@@ -1,0 +1,363 @@
+---
+title: "Claude Code bez programování: ukliďte složku s fakturami, skeny a fotkami"
+excerpt: "Jak pustit Claude Code na obyčejnou složku v počítači: oprávnění, zkouška na kopii, prompty pro faktury a fotky a návrat zpět."
+category: "workflow"
+platform: "vsude"
+audience: ["freelancer"]
+keys: []
+saves: "~2 až 5 h na jedné neuklizené složce (podle počtu souborů)"
+date: "2027-01-20"
+updated: "2026-12-23"
+tldr: >-
+  Claude Code umí pracovat se soubory ve složce, kterou mu otevřete: přečte je, navrhne pořádek a po schválení je přejmenuje a roztřídí. Nepotřebujete terminál, stačí karta Code v aplikaci Claude a placený tarif. Přesuny a mazání přes příkazy nejde vrátit tlačítkem, takže vždy pracujte na kopii složky.
+faq:
+  - q: >-
+      Potřebuji umět programovat nebo používat terminál?
+    a: >-
+      Ne. Desktopová aplikace Claude má kartu Code, kde vyberete složku a píšete zadání česky. Terminál ani Node.js nepotřebujete.
+  - q: >-
+      Stačí mi bezplatný Claude?
+    a: >-
+      Na Claude Code ne. Podle dokumentace potřebujete tarif Pro, Max, Ultra, Team nebo Enterprise.
+  - q: >-
+      Můžu přesunuté soubory vrátit příkazem rewind?
+    a: >-
+      Spoléhat na to nemůžete. Změny provedené příkazy v terminálu, tedy přesuny, přejmenování a mazání, se do kontrolních bodů neukládají. Jedinou jistotou je kopie složky.
+  - q: >-
+      Posílají se moje soubory na internet?
+    a: >-
+      To, co Claude přečte, se posílá přes síť modelu ke zpracování. Soubory, které nechcete sdílet, do pracovní složky vůbec nedávejte.
+  - q: >-
+      Přečte Claude fotky z iPhonu ve formátu HEIC?
+    a: >-
+      Nástroj pro čtení souborů soubory HEIC odmítne. Nejdřív je převeďte do JPEG nebo si nechte připravit skript, který převod udělá na kopiích.
+sources:
+  - name: "Get started with the desktop app — Claude Code Docs"
+    url: "https://code.claude.com/docs/en/desktop-quickstart.md"
+  - name: "Configure permissions — Claude Code Docs"
+    url: "https://code.claude.com/docs/en/permissions.md"
+  - name: "Choose a permission mode — Claude Code Docs"
+    url: "https://code.claude.com/docs/en/permission-modes.md"
+  - name: "Checkpointing — Claude Code Docs"
+    url: "https://code.claude.com/docs/en/checkpointing.md"
+  - name: "Tools reference — Claude Code Docs"
+    url: "https://code.claude.com/docs/en/tools-reference.md"
+  - name: "Data usage — Claude Code Docs"
+    url: "https://code.claude.com/docs/en/data-usage.md"
+---
+
+Ve složce Stažené soubory leží 600 souborů. Faktury od dodavatelů se jmenují scan0041.pdf, fotky ze staveb IMG_2231.jpg, mezi nimi tři verze stejné smlouvy a instalátor programu, který už nepoužíváte. Úklid by zabral odpoledne, a tak ho rok odkládáte. Claude Code se na to hodí, i když podle názvu vypadá jako nástroj jen pro programátory. Umí číst obsah souborů, ne jen jejich názvy, a umí s nimi i hýbat. Proto potřebuje mantinely.
+
+## Vzorová situace
+
+Radka je vymyšlená postava. Vede účetnictví dvěma drobným živnostníkům a sama je na volné noze. Jeden z klientů, pokrývač, jí jednou za čtvrtletí pošle archiv se vším: faktury v PDF, fotky účtenek, snímky z mobilu, duplikáty z WhatsAppu. Radka chce, aby z toho vznikla složka, kde jsou doklady pojmenované podle data, dodavatele a částky, rozdělené po měsících, a k nim seznam věcí, které neumí rozluštit. Originály od klienta musí zůstat nedotčené.
+
+## K čemu se to hodí a k čemu ne
+
+| Úkol | Jde to dobře | Na co dát pozor |
+|---|---|---|
+| Popsat, co ve složce je | ano | jen čtení, nejbezpečnější začátek |
+| Přejmenovat doklady podle obsahu | ano, s kontrolou | chyby v částkách a datech |
+| Roztřídit do složek | ano | přesuny nejdou vrátit přes rewind |
+| Najít duplicity | ano | stejná částka není totéž co stejný doklad |
+| Porovnat výpis s fakturami | ano | párování kontrolujete vy |
+| Mazat | technicky ano | nechte si to udělat sami |
+| Zaúčtovat | ne | to není úklid složky |
+
+Claude Code dělá přípravu. Odpovědnost za správnost dokladů zůstává na vás a na účetním softwaru.
+
+## Co budete potřebovat
+
+- Placený tarif Claude: Pro, Max, Ultra, Team nebo Enterprise. Bezplatný účet Claude Code neobsahuje.
+- Desktopovou aplikaci Claude pro macOS (13 a novější), Windows (10 verze 1809 a novější) nebo Linux v beta verzi. V ní kartu **Code**.
+- Kopii složky, se kterou chcete pracovat.
+- Pro dlouhá PDF nástroj poppler (na Macu přes `brew install poppler`, na Linuxu `apt-get install poppler-utils`). Krátká PDF Claude přečte celá, delší než deset stran čte po částech.
+
+Kdo raději pracuje v terminálu, najde postup instalace a nastavení v návodu [Claude Code jako osobní automatizační agent](/tipy/claude-code-osobni-automatizace). Tady zůstaneme u aplikace.
+
+## Nejdřív kopie, potom cokoli dalšího
+
+Tohle je jediný krok, který nesmíte přeskočit. Claude Code má kontrolní body, ke kterým se jde vrátit přes `/rewind`, ale dokumentace popisuje jejich meze: změny provedené příkazy v terminálu (typicky přesun, přejmenování a smazání) se nesledují, pokud soubor dřív neupravil některý z nástrojů pro úpravy. Úklid složky je právě přesouvání a přejmenování. Kontrolní body vám u něj nepomůžou.
+
+Udělejte to takhle:
+
+1. Celou složku zkopírujte (ne přesuňte) třeba do `Uklid-2027-01/vstup`.
+2. Originál ponechte, kde byl, a nesahejte na něj, dokud výsledek nezkontrolujete.
+3. Claudovi otevřete jen složku s kopií, nikdy celé Dokumenty ani domovský adresář.
+4. První zkoušku udělejte s dvaceti soubory v samostatné podsložce.
+
+Když máte soubory na synchronizovaném disku, kopii vytvořte mimo synchronizaci, jinak se chyba rozlije na všechna zařízení. Pokud zálohu počítače nemáte, začněte u [zálohy na externí disk](/tipy/zaloha-externi-disk).
+
+## Jak složku připravit
+
+Deset minut přípravy ušetří hodiny oprav. V kopii vytvořte takovou kostru:
+
+```text
+Uklid-2027-01/
+  vstup/        (soubory tak, jak přišly)
+  vystup/       (sem půjde hotový pořádek)
+  pravidla.txt  (vaše zásady pojmenování a co se nesmí)
+```
+
+Soubor pravidla.txt nemusí být dlouhý. Napište tam, jak se má jmenovat doklad, co je doklad a co ne, jaká měna platí u zahraničních nákupů a že se nic nemaže. Zadání v chatu pak může být krátké a odkazovat na soubor. Stejná pravidla použijete za tři měsíce.
+
+Ze vstupu předem odstraňte to, co zpracovávat nechcete: výpisy z účtu (pokud nebudete párovat platby, o tom níže), smlouvy, občanské průkazy, lékařské zprávy. Je jednodušší je nevložit než vysvětlovat modelu, ať je nečte. Zaheslovaná PDF odemkněte na kopii, jinak zůstanou v seznamu nečitelných.
+
+## Otevření složky a režim oprávnění
+
+V aplikaci klikněte na kartu **Code**, pod polem pro zprávu zvolte místní prostředí (**Local**) a vedle něj **Open folder…**. Vyberte složku s kopií. Potom si před první zprávou zkontrolujte režim, aplikace si ho pamatuje pro každou složku, jen volba Plan platí pro jedinou relaci.
+
+| Režim | Co se děje | Kdy ho použít |
+|---|---|---|
+| Plan | Claude prozkoumá a navrhne postup, nic nemění | první průchod cizí nebo velké složky |
+| Manual | každou změnu ukáže a čeká na schválení | ostrá práce, dokud si nejste jistí |
+| Accept edits | úpravy souborů a běžné operace se složkami schvaluje sám | jen na kopii, po ověřeném postupu |
+| Auto | sám posuzuje, co spustí | pro začátečníka ne |
+
+Pozor na terminálovou verzi. Od verze 2.1.283 se v ní nová relace ve výchozím nastavení spouští v režimu Auto. Začínáte-li v terminálu, spusťte Claude Code s `claude --permission-mode manual` a mezi režimy přepínejte klávesami Shift+Tab.
+
+Čtení souborů v otevřené složce Claude nevyžaduje potvrzovat. Úpravy a příkazy se v režimu Manual ptají. U dotazu na příkaz bývá volba, aby se u stejného příkazu v této složce už neptal. U příkazů, které mažou nebo přesouvají, ji nepoužívejte.
+
+## První zpráva: jen se rozhlédnout
+
+```text
+Tohle je kopie složky s doklady jednoho klienta. Zatím nic neměň, nepřesouvej, nepřejmenovávej a nemaž.
+Projdi soubory a napiš mi:
+1. kolik jich je a jakých typů,
+2. které vypadají jako faktury nebo účtenky, které jako fotky a které jako něco jiného,
+3. které neumíš otevřít nebo přečíst, a proč,
+4. kde podle tebe budou problémy (duplicity, nečitelné skeny, stejné doklady dvakrát).
+Žádný soubor neotevírej mimo tuto složku.
+```
+
+Odpověď porovnejte s tím, co víte. Když tvrdí, že faktur je 40, a vy čekáte 80, něco přehlíží nebo neumí přečíst. Soubory HEIC z iPhonu nástroj pro čtení odmítne. Buď je předem převeďte v telefonu či počítači, nebo si nechte připravit převodní skript a spusťte ho na kopiích.
+
+## Pojmenování podle obsahu: nejdřív tabulka
+
+Nejčastější chyba je říct „přejmenuj to“. Claude pak sám zvolí formát a vy to zjistíte, až bude hotovo. Nechte si nejdřív udělat seznam.
+
+```text
+Vytvoř soubor navrh.csv se sloupci: puvodni_nazev, datum_dokladu, dodavatel, castka_s_dph, mena, typ, novy_nazev, jistota, poznamka.
+Nový název ve tvaru RRRR-MM-DD_Dodavatel_Castka.přípona. Diakritiku v názvech nahraď písmeny bez háčků a mezery podtržítky.
+Když údaj nevidíš, pole nech prázdné, jistotu dej „nízká“ a napiš důvod. Nic si nedomýšlej.
+Zatím nepřejmenovávej žádný soubor.
+```
+
+Tabulku otevřete v Excelu nebo Numbers a zkontrolujte. Zvlášť částky a data, kde se sken plete nejčastěji: jednička a sedmička, desetinná čárka, datum vystavení místo data zdanitelného plnění. Kontrolujte podle originálu všechny řádky s nízkou jistotou a namátkou každý desátý z ostatních. U účetních dokladů je správný údaj váš, ne tipovaný.
+
+Teprve pak:
+
+```text
+Zkontroloval jsem navrh.csv a opravil chyby. Přejmenuj soubory podle sloupce novy_nazev.
+Nejdřív mi napiš, jaký příkaz nebo skript použiješ a co udělá při shodném názvu (nesmí nic přepsat).
+Vytvoř log.csv se starým a novým názvem každého souboru. Řádky s jistotou „nízká“ přeskoč.
+```
+
+Soubor `log.csv` je vaše cesta zpátky, když se ukáže chyba. Požádejte o něj vždy, když se soubory mění.
+
+Takhle může vypadat pár řádků navrh.csv. Údaje jsou vymyšlené.
+
+```text
+puvodni_nazev;datum_dokladu;dodavatel;castka_s_dph;novy_nazev;jistota;poznamka
+scan0041.pdf;2026-11-04;Stavebniny Kovář;4820,00;2026-11-04_Stavebniny_Kovar_4820.pdf;vysoká;
+IMG_2231.jpg;2026-11-06;Čerpací stanice;1503,00;2026-11-06_Cerpaci_stanice_1503.jpg;střední;název dodavatele je ustřižený
+IMG_2298.jpg;;;;;nízká;rozmazaný snímek, částka nečitelná
+```
+
+Všimněte si třetího řádku. Takový výsledek je v pořádku, protože model přiznal, že neví. Znepokojivá je tabulka, kde je všechno vyplněné s jistotou „vysoká“, přestože víte, že několik fotek je rozmazaných. V tom případě si namátkou ověřte víc řádků a zadání zpřísněte.
+
+Když tabulku upravíte v Excelu, uložte ji zpět jako CSV a zkontrolujte, že se nezměnilo oddělování a čeština. Excel rád změní formát dat a desetinné čárky. Kvůli tomu požádejte Claude, aby po úpravě soubor znovu přečetl a řekl, kolik řádků v něm vidí a zda mu některý nedává smysl.
+
+## Roztřídění do měsíců
+
+```text
+Rozděl přejmenované doklady do složek RRRR-MM podle datum_dokladu z navrh.csv.
+Soubory bez data dej do složky _rucne. Fotky, které nejsou doklady, do složky _fotky, instalátory a jiné soubory do _ostatni.
+Nic nemaž. Před provedením mi ukaž počty souborů v každé cílové složce.
+```
+
+Zkontrolujte, že součet sedí s počtem na začátku. Jediný chybějící soubor je důvod se zastavit.
+
+## Jak číst dotazy na oprávnění
+
+V režimu Manual vás aplikace bude zastavovat. Před potvrzením si přečtěte, co se chystá, a hlídejte pár slov:
+
+| V příkazu nebo popisu vidíte | Znamená | Co udělat |
+|---|---|---|
+| `ls`, `find`, čtení souborů | jen se dívá | schvalte |
+| `mkdir`, `cp` | vytvoří složku, zkopíruje | schvalte, pokud cíl leží ve vaší kopii |
+| `mv` | přesune nebo přejmenuje | ověřte cíl a kolizi jmen |
+| `rm`, `rmdir`, `delete` | maže | zamítněte, mazání udělejte sami |
+| cesta začínající mimo pracovní složku | sahá jinam | zamítněte a zeptejte se proč |
+| `curl`, `wget`, instalace balíčku | jde na internet nebo něco instaluje | schvalte jen po vysvětlení |
+
+Když příkazu nerozumíte, neschvalujte ho a zeptejte se:
+
+```text
+Vysvětli mi ten příkaz po částech česky. Co se stane se soubory, když ho potvrdím, a jak bych to vrátil?
+Zatím ho nespouštěj.
+```
+
+Skripty, které Claude píše, si nechte uložit do složky a popsat. Pro opakování se hodí, když má skript zkušební přepínač, který jen vypíše, co by udělal, a teprve druhý běh soubory opravdu změní.
+
+```text
+Napiš skript na přejmenování podle navrh.csv se zkušebním režimem. Ve zkušebním režimu jen vypíše dvojice
+starý a nový název a upozorní na kolize. Spusť ho nejdřív jen zkušebně.
+```
+
+## Kontrola po přesunu
+
+Ověření nechte udělat, ale výsledek si zkontrolujte okem.
+
+```text
+Porovnej aktuální stav složky s log.csv a navrh.csv. Spočítej soubory v každé cílové složce a celkem.
+Vypiš soubory, které v logu nejsou, a řádky logu, ke kterým soubor neexistuje. Nic neměň.
+```
+
+Potom otevřete tři náhodné soubory z každého měsíce a porovnejte název s obsahem. Když najdete chybu, hledejte vzorec. Jednou špatně přečtené datum bývá náhoda, pět stejných chyb ukazuje na jeden špatný formát od dodavatele.
+
+## Vrácení zpět, když se něco pokazilo
+
+1. Nepanikařte a nenechte model opravovat vlastní úklid bez plánu.
+2. Máte kopii originálu. Nejčistší cesta je smazat pracovní kopii a začít znovu z originálu s upřesněným zadáním.
+3. Když chcete zachovat hotovou práci, použijte log:
+
+```text
+Podle log.csv vrať názvy souborů na původní. Nejdřív mi vypiš prvních deset přejmenování, která provedeš,
+a počkej. Nic nepřepisuj: když cílové jméno existuje, soubor přeskoč a zapiš do chyby.csv.
+```
+
+Vrácení úprav v konverzaci přes `/rewind` funguje na soubory, které Claude měnil svými nástroji pro úpravy, třeba opravený CSV soubor. Na přejmenované soubory se nevztahuje.
+
+## Spárování faktur s bankovním výpisem
+
+Až budou doklady v pořádku, dá se jít dál. Radka si z banky stáhne výpis jako CSV a do pracovní složky dá jeho kopii.
+
+```text
+Ve složce je vypis.csv (bankovní pohyby) a navrh.csv (doklady). Spáruj platby s doklady podle částky,
+data v rozmezí 14 dnů a dodavatele. Výsledek zapiš do parovani.csv se sloupci: doklad, platba, shoda (jistá, možná, žádná), důvod.
+Nespárované platby a nespárované doklady vypiš zvlášť. Původní soubory neupravuj.
+```
+
+Řádky „možná“ projděte jeden po druhém. Dvě stejné částky ve stejném týdnu model snadno prohodí. Výpis z účtu je citlivý dokument, čísla účtů protistran můžete před vložením do složky smazat ze sloupce, pokud je k párování nepotřebujete.
+
+## Stejný postup v jiných situacích
+
+**Rodinné fotky.** Pravidla jsou jednodušší, ale chyba víc bolí, protože fotku nenahradíte. Trvejte na tom, že se nic nemaže, a mějte druhou kopii na externím disku.
+
+```text
+V této kopii fotek najdi úplně stejné soubory a rozmazané nebo téměř totožné série. Nemaž je.
+Přesuň je jen po mém schválení do složky _k_provereni a zapiš, co kam šlo.
+```
+
+**Student nebo učitel.** Složka s materiály k předmětu: nechte sepsat obsah souborů, najít starší verze a navrhnout strukturu podle témat.
+
+**Sdílená složka v týmu.** Sem model nepouštějte na ostro. Zkopírujte si ji, zadejte mu návrh struktury a změny udělejte po dohodě s kolegy, protože přejmenování rozbije odkazy, které na soubory vedou.
+
+## Duplicity bez mazání
+
+```text
+Najdi soubory s úplně stejným obsahem (porovnej otisk souboru, ne jen název). Potom zvlášť najdi doklady,
+které vypadají jako tentýž doklad nafocený dvakrát (stejný dodavatel, částka a datum).
+Výsledek zapiš do duplicity.csv. Nic nemaž, jen navrhni, který soubor z dvojice ponechat a proč.
+```
+
+Shoda otisku znamená stejný soubor. Stejný dodavatel a částka ale duplicitu nezaručují, dvě stejné faktury za pravidelnou službu jsou běžné. Přesunout je můžete do složky `_duplicity` a smazat až po kontrole, sami.
+
+## Fotky ze zakázek
+
+Stejný postup funguje i pro snímky. U fotek je užitečné datum pořízení, které Claude umí vyčíst příkazem z metadat, pokud tam je. Fotky z chatovacích aplikací ho často nemají, pak zbývá datum souboru, které může lhát.
+
+```text
+Ve složce fotky zjisti u každého snímku datum pořízení z metadat. Kde metadata chybí, napiš to a datum nedomýšlej.
+Navrhni rozdělení do složek podle data a krátký popis, co je na fotce (střecha, materiál, účtenka).
+Nejdřív jen tabulka fotky.csv, žádné přesuny. Popisy osob nepiš.
+```
+
+Pokud jsou na fotkách lidé, SPZ aut nebo adresy zákazníků, zvažte, zda je vůbec máte posílat ke zpracování.
+
+## Když chcete postup opakovat
+
+Po prvním zdařilém průchodu si nechte sepsat pravidla do souboru ve složce, ať je příště nevysvětlujete.
+
+```text
+Na základě toho, co jsme dnes udělali, napiš soubor CLAUDE.md do této složky: pravidla pojmenování,
+cílové složky, zákaz mazání a přepisování, povinný log a kontrola počtů. Maximálně jednu stránku.
+```
+
+Při dalším čtvrtletí zkopírujte nový archiv do nové složky, soubor CLAUDE.md přidejte a začněte opět kontrolním dotazem. Opakované kroky bez rozhodování se časem vyplatí převést na skript, který spustíte bez modelu.
+
+## Zakázané složky v nastavení
+
+Když v pracovní složce nechtěně leží něco citlivého, zakažte Claudovi čtení. Pravidla se píšou do souboru `.claude/settings.json` v otevřené složce:
+
+```json
+{
+  "permissions": {
+    "deny": ["Read(./soukrome/**)", "Read(./mzdy/**)"]
+  }
+}
+```
+
+Zákaz čtení blokuje i úpravy a zápis do těchto cest nástroji pro soubory. Oprávnění vynucuje program, ne model. Nastavení `permissions.blockReadsOutsideWorkingDirectories` a `blockWritesOutsideWorkingDirectories` mimo otevřenou složku brání nástrojům pro soubory, ale příkazy v terminálu neomezují. Na ty slouží sandbox, který funguje na macOS, Linuxu a WSL2, nikoli na nativních Windows. Nejspolehlivější je citlivé věci do pracovní složky vůbec nedávat.
+
+## Příklad celého odpoledne
+
+Takhle by mohlo vypadat Radčino odpoledne u pokrývače. Nejdřív zkopíruje archiv, v režimu Plan si nechá složku popsat a zjistí, že zhruba čtvrtina souborů jsou snímky HEIC. Ty převede na kopiích. Potom zkusí dvacet dokladů, zkontroluje navrh.csv a doplní do pravidel, že u účtenek z čerpací stanice má být jako dodavatel uvedený název sítě, ne adresa pumpy. Teprve s upraveným pravidlem pustí zbytek po dávkách.
+
+Na konci porovná počty, otevře náhodné vzorky a nejasné doklady ze složky _rucne vrátí klientovi se seznamem otázek. Ten seznam je často nejcennější výstup: klient dostane konkrétní dotaz k účtence z 6. listopadu místo obecné prosby o lepší fotky.
+
+```text
+Ze souborů ve složce _rucne a z řádků s nízkou jistotou vytvoř pro klienta krátký seznam dotazů.
+U každého: popis, co vidíš, co chybí, a název souboru. Bez odborných slov, zdvořile.
+```
+
+## Co odchází z počítače
+
+Obsah, který Claude čte, se posílá přes síť ke zpracování modelem. U účtů Free, Pro, Max a Ultra se data mohou použít k trénování, pokud to máte zapnuté (pak se uchovávají až pět let, jinak 30 dní). Vypnete to na claude.ai v nastavení soukromí dat. Týmové a firemní tarify a API data ve výchozím stavu k trénování nepoužívají. Záznamy konverzací zůstávají nešifrované na vašem disku ve složce `~/.claude/projects/`, v desktopové aplikaci se ve výchozím nastavení nemažou.
+
+Účetní doklady obsahují jména, čísla účtů a někdy rodná čísla. Kdo zpracovává cizí údaje, potřebuje vědět, na jakém základě a s jakými smluvními podmínkami. Placený tarif sám o sobě smlouvu o zpracování nenahrazuje. Domluvte se s klientem a do složky nedávejte doklady s rodnými čísly, zdravotními údaji nebo mzdami, dokud to nemáte vyřešené. Příkazem `/feedback` odešlete přepis konverzace, který se uchovává až pět let, proto ho u citlivé práce nepoužívejte.
+
+## Jak poznat, že zadání je dost přesné
+
+Zkuste si ho přečíst jako nový brigádník. Ví, co je doklad a co ne? Ví, co udělat se dvěma fakturami stejného dodavatele ze stejného dne? Ví, v jaké měně je částka, když na dokladu jsou dvě? Na nejasnosti odpovězte v zadání a nechte Claude, aby se na zbylé zeptal:
+
+```text
+Než cokoli uděláš, vypiš mi všechna rozhodnutí, která bys musel udělat sám, a zeptej se mě na ně.
+Zvlášť: dvě měny na dokladu, doklad bez data, stejný název po přejmenování, dobropisy.
+```
+
+Odpovědi si uložte do CLAUDE.md, příště se ptát nebude.
+
+## Kde to selhává
+
+**Ručně psané a zmačkané účtenky.** Termopapír po pár měsících bledne. Takový doklad raději přepište sami.
+
+**Velké množství najednou.** U tisíce souborů se práce rozdělí na víc kroků a narazíte na limit předplatného. Dávkujte po stovkách a nechte si vést seznam hotových.
+
+**Sebejisté doplňování.** Model umí vyplnit chybějící datum pravděpodobnou hodnotou. Proto sloupec jistota a pravidlo nedomýšlet.
+
+**Skryté pokyny v souborech.** Cizí dokument může obsahovat text mířený na AI. V režimu Manual si všimnete, že chce dělat něco, o co jste nežádali, a akci zamítnete.
+
+**Smazání.** Smazání důležitých systémových cest, které program rozpozná, aplikace sama neschválí. Na vaše běžné soubory se tato pojistka nevztahuje, proto mazání v zadání zakazujte a kontrolujte každý dotaz.
+
+## Když něco nejde
+
+- **Nemůže otevřít PDF.** Zkontrolujte, zda je nainstalovaný poppler, a u naskenovaných stránek zkuste menší rozsah.
+- **Neotevře .xlsx nebo .heic.** Nástroj pro čtení tyto formáty odmítne. Řekněte mu, ať si je převede skriptem na kopii, nebo je převeďte sami.
+- **Pořád se ptá na totéž.** Schvalte u bezpečných čtecích příkazů volbu pro opakování, u přesunů ne.
+- **Výsledek je jinak, než jste čekali.** Nic neopravujte naslepo. Vraťte se ke kopii originálu a zadání upřesněte o konkrétní příklad správného názvu.
+
+## Kontrolní seznam
+
+- Mám originál nedotčený a pracuji na kopii.
+- Claude vidí jen pracovní složku.
+- Režim je Plan nebo Manual.
+- Před přejmenováním jsem zkontroloval navrh.csv.
+- Existuje log se starými a novými názvy.
+- Počet souborů na konci sedí s počtem na začátku.
+- Vím, která data jdou k modelu, a klient s tím souhlasí.
+
+## První krok
+
+Zkopírujte dvacet souborů z nejhorší složky do nové složky, otevřete ji v kartě Code v režimu Plan a pošlete první prompt na rozhlédnutí. Teprve podle odpovědi poznáte, jestli má smysl pustit se do celého archivu.

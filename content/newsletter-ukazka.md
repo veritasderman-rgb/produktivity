@@ -19,7 +19,7 @@ Klíčová myšlenka: **AI nemá napsat zápis, ale roztřídit přepis.** Obecn
 
 Dvě věci kontrolujte vždy. Modely rády povyšují diskusi na rozhodnutí, protože to zní hotověji — chtějte proto u každého rozhodnutí doslovnou citaci z přepisu, a když chybí, přesuňte bod mezi otevřené. A jména, čísla a termíny: přeslechnutá číslovka je nejtišší chyba, nikdo si jí nevšimne, dokud podle ní někdo nejedná. Hotový zápis rozešlete do třiceti minut po poradě — dokud si všichni pamatují kontext, opraví chybu hned v odpovědi.
 
-Jedno pravidlo platí nad vším: **nahrává se jen se souhlasem účastníků** a citlivá porada patří jen do placeného účtu se smluvní ochranou dat.
+Jedno pravidlo platí nad vším: **nahrává se jen se souhlasem účastníků** a citlivá porada patří jen do účtu se smluvní ochranou dat.
 
 Celý návod má sedm fází od souhlasu s nahráváním po prohledávatelný archiv — a všechny prompty k okopírování: [Z nahrávky porady zápis s úkoly za minutu](/tipy/ai-zapis-z-porady) (úspora ~30 minut na poradu).
 

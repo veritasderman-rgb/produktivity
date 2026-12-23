@@ -1,0 +1,402 @@
+---
+title: "Hlídač úřední desky: od otevřených dat obce po týdenní shrnutí"
+excerpt: "Řada měst zveřejňuje úřední desku jako datový soubor. Ukážeme, jak ho najít, zkontrolovat, že žije, a nechat si vybírat jen to, co se vás týká. Postup ověřený na skutečných deskách."
+category: "workflow"
+platform: "vsude"
+audience: ["samosprava", "novinar"]
+keys: []
+saves: "místo procházení desky jeden krátký seznam novinek"
+date: "2027-02-03"
+updated: "2026-12-23"
+tldr: >-
+  Zjistěte, zda vaše obec publikuje desku jako otevřená data, a ověřte, že soubor jde stáhnout a je čerstvý. Krátký skript vybere nové položky podle vašich slov a AI je shrne z příloh. Kde data nejsou, poslouží hlídač změn stránky.
+faq:
+  - q: >-
+      Má úřední desku v datech každá obec?
+    a: >-
+      Nemá. V Evropském datovém portálu jsme našli stovky datových sad úředních desek, ale ne všechny obce tam jsou a ne každý odkaz funguje. Vždy soubor nejdřív stáhněte a zkontrolujte.
+  - q: >-
+      Musím umět programovat?
+    a: >-
+      Na první variantu ne: soubor stáhnete a nahrajete do AI chatu. Na automatické hlídání stačí spustit hotový skript v Pythonu a upravit v něm dva seznamy, adresy a hledaná slova.
+  - q: >-
+      Hledá skript i uvnitř PDF příloh?
+    a: >-
+      Ne, prohledává jen názvy položek. Přílohy otevřete sami, nebo je nechte shrnout v AI, a počítejte s tím, že některá PDF jsou naskenované obrázky bez textu.
+  - q: >-
+      Můžu se na hlídač spolehnout u lhůt?
+    a: >-
+      Ne sám. Berte ho jako upozornění, lhůtu ověřte na desce a v dokumentu. U doručování veřejnou vyhláškou běží patnáct dní od vyvěšení, takže nezmeškejte kontrolu.
+  - q: >-
+      Smím sebraná data dál publikovat?
+    a: >-
+      Na desce bývají jména a adresy lidí, například v oznámeních o doručení. Ve vlastním přehledu je nepřebírejte a před zveřejněním zkontrolujte, co a proč zveřejňujete.
+sources:
+  - name: "Otevřená formální norma Úřední desky — ofn.gov.cz"
+    url: "https://ofn.gov.cz/%C3%BA%C5%99edn%C3%AD-desky/2021-07-20/"
+  - name: "Datové sady úředních desek — data.europa.eu"
+    url: "https://data.europa.eu/api/hub/search/search?q=%C3%BA%C5%99edn%C3%AD%20deska&filter=dataset&limit=40"
+  - name: "Úřední deska Ústí nad Orlicí, datový soubor"
+    url: "https://www.ustinadorlici.cz/datova_sada/uredni_deska.json"
+  - name: "Úřední deska Hlinska, datový soubor"
+    url: "https://podklady.hlinsko.cz/uredni_deska/od/ODTURD02.json"
+  - name: "Zákon č. 500/2004 Sb., správní řád, § 25 — Zákony pro lidi"
+    url: "https://www.zakonyprolidi.cz/cs/2004-500"
+  - name: "Zákon č. 128/2000 Sb., o obcích, § 39 — Zákony pro lidi"
+    url: "https://www.zakonyprolidi.cz/cs/2000-128"
+  - name: "changedetection.io — sledování změn webových stránek"
+    url: "https://changedetection.io/"
+---
+
+Záměr prodat pozemek za vaší zahradou visí na úřední desce patnáct dní. Úřední desku čte v obci přibližně ten, kdo ji vyvěšuje. Kdo ji nečte, dozví se o prodeji, až bude hotový. Dá se to obrátit: nechat desku hlídat a jednou týdně dostat jen to, co se týká vás, vaší ulice nebo vašeho tématu.
+
+## Vzorová situace
+
+Pan Dostál předsedá spolku, který se stará o obecní sad. Nechce mu uniknout záměr pronájmu nebo prodeje pozemků v okolí, změna územního plánu ani program zastupitelstva. Dřív jednou za čas otevřel web města a projel desítky názvů.
+
+Teď má na počítači složku se skriptem. V pondělí ráno ho spustí plánovač úloh, do souboru `novinky.md` se uloží jen nové položky s hledanými slovy a on ho za pět minut přečte. Dvě z deseti si otevře celé. Jednu pošle kolegům.
+
+## Co je na úřední desce a proč záleží na čase
+
+Úřední desku provozují úřady jak na zdi, tak způsobem umožňujícím dálkový přístup. Dvě pravidla ukazují, proč má smysl ji sledovat:
+
+- **Záměr obce** prodat, směnit, darovat, pronajmout nebo vypůjčit nemovitý majetek musí obec podle § 39 zákona o obcích vyvěsit nejméně 15 dnů před rozhodnutím. Během té doby se můžete vyjádřit a podat nabídku. Některé případy (pronájem bytů a hrobových míst, krátkodobé pronájmy) zákon vyjímá.
+- **Doručování veřejnou vyhláškou** (§ 25 správního řádu) se považuje za provedené patnáctým dnem po vyvěšení, pokud byla písemnost zveřejněná i způsobem umožňujícím dálkový přístup. Od té chvíle běží lhůty, i když jste nic neotevřeli.
+
+Stav právní úpravy k prosinci 2026. Hlídač vám pomůže nezmeškat, ale lhůtu si vždy ověřte v dokumentu.
+
+## Krok 1: zjistěte, jestli vaše obec publikuje data
+
+Pro úřední desky existuje otevřená formální norma. Říká, jak má vypadat soubor, aby ho uměl číst i cizí program: identifikátor, odkaz, název, datum vyvěšení, datum „relevantní do“ (plánované sejmutí), číslo jednací a přílohy.
+
+Kde hledat:
+
+1. **Na webu obce.** Na stránce úřední desky bývá odkaz „otevřená data“, „OpenData“ nebo soubor s příponou `.json` či `.jsonld`.
+2. **V Národním katalogu otevřených dat** na data.gov.cz. Jeho dotazovací bod někdy neodpoví včas a vrátí chybu 504. V tom případě to zkuste později nebo použijte bod 3.
+3. **V Evropském datovém portálu** data.europa.eu, kde jsou české sady také. Vyhledání „úřední deska“ tam vrací stovky výsledků od měst, městských částí i státních úřadů.
+
+```text
+Hledám datovou sadu úřední desky obce [název] v otevřených
+datech. Vyhledej ji na webu obce, na data.gov.cz a na
+data.europa.eu. Chci přímou adresu stahovaného souboru, ne
+jen stránku v katalogu. Napiš, odkud adresu máš. Pokud ji
+nenajdeš, řekni to a žádnou nevymýšlej.
+```
+
+## Krok 2: zkontrolujte, že soubor opravdu žije
+
+Tohle je nejdůležitější krok a nedá se přeskočit. Pro tento návod jsme 23. prosince 2026 stáhli soubory z několika měst. Výsledek byl pestrý.
+
+| Zdroj | Co se stalo |
+|---|---|
+| Ústí nad Orlicí | 472 položek, nejnovější z téhož dne, skoro všechny s přílohou |
+| Hlinsko | 59 položek, nejnovější z 21. 12., soubor nese i datum stavu |
+| Jeseník, Chrudim, Frýdek-Místek, Klatovy | fungující soubory s čerstvými položkami |
+| Náchod | soubor se stáhl, ale obsahoval chybu v zápisu JSON a nešel přečíst |
+| Havířov | jedna z adres v katalogu vracela chybu 404, druhá fungovala |
+
+Z toho plynou tři pravidla. Soubor stáhněte sami. Zkontrolujte datum nejnovější položky. A hlídač nastavte tak, aby chybu **nahlásil**, ne tiše přešel.
+
+Data se také liší v detailech. Jedno město uvádí datum s časem, jiné bez něj. Někde je v názvu kód `&#8211;` místo pomlčky. Klatovy v datech nemají přílohy zvlášť, odkaz položky vede rovnou na PDF. U Jeseníku chybí pole s adresou stránky a zbývá identifikátor. Starší položky v Dlouhé Třebové neměly datum vyvěšení vyplněné vůbec.
+
+Rychlá kontrola v prohlížeči: otevřete adresu souboru a hledejte slovo `vyvěšení`. Nebo soubor nahrajte do AI:
+
+```text
+Přikládám datový soubor úřední desky. Neshrnuj obsah, jen
+zkontroluj:
+1. Je to platný JSON a má pole "informace"?
+2. Kolik položek obsahuje, jaké je nejstarší a nejnovější
+   datum vyvěšení?
+3. Kolik položek nemá datum nebo přílohu?
+4. Jsou v názvech nebo datech zjevné chyby?
+Pokud soubor nepřečteš celý, řekni to.
+```
+
+## Krok 3a: bez programování, jednou týdně ručně
+
+Pro začátek to stačí. Stáhněte soubor, nahrajte ho do Claude nebo ChatGPT a napište:
+
+```text
+Z přiloženého souboru úřední desky vyber položky vyvěšené od
+[datum]. Zajímá mě: [ulice, čísla parcel, katastrální území,
+témata jako územní plán, záměr, uzavírka].
+
+Pro každou nalezenou položku uveď: datum vyvěšení, datum
+"relevantní do", celý název, odkaz a proč jsi ji vybral.
+Potom zvlášť vypiš, které položky jsi nevybral, ale jejich
+název je nejasný. Nic z příloh netvrď, pokud je nečteš.
+```
+
+U velkých desek (stovky položek) může chat soubor zkrátit, proto vybírejte podle data.
+
+## Krok 3b: skript, který hlídá sám
+
+Níže je krátký program v Pythonu bez dalších knihoven. Při přípravě článku běžel na deskách Ústí nad Orlicí a Hlinska: první spuštění vypsalo přes sto položek, druhé hned po něm „nic nového“. U vadného souboru z Náchoda a u nefunkční adresy z Havířova správně ohlásil chybu.
+
+Uložte ho jako `hlidac.py` do vlastní složky. V horní části upravte `DESKY` (název a adresa souboru) a `SLOVA` (začátky slov, která vás zajímají).
+
+```python
+import html, json, unicodedata, urllib.request, datetime, pathlib
+
+DESKY = {
+    "Ústí nad Orlicí": "https://www.ustinadorlici.cz/datova_sada/uredni_deska.json",
+    "Hlinsko": "https://podklady.hlinsko.cz/uredni_deska/od/ODTURD02.json",
+}
+SLOVA = ["záměr", "územní plán", "změn", "vyhlášk", "uzavírk", "zastupitelstv", "rozpoč"]
+PAMET = pathlib.Path(__file__).with_name("videno.json")
+VYSTUP = pathlib.Path(__file__).with_name("novinky.md")
+
+def bez_hacku(text):
+    rozlozene = unicodedata.normalize("NFD", text.lower())
+    return "".join(z for z in rozlozene if unicodedata.category(z) != "Mn")
+
+def datum(polozka, klic):
+    d = polozka.get(klic) or {}
+    return str(d.get("datum") or d.get("datum_a_čas") or "")[:10]
+
+def nacti(url):
+    zadost = urllib.request.Request(url, headers={"User-Agent": "hlidac-desky"})
+    with urllib.request.urlopen(zadost, timeout=60) as odpoved:
+        text = odpoved.read().decode("utf-8-sig")
+    return json.loads(text, strict=False)["informace"]
+
+videno = json.loads(PAMET.read_text("utf-8")) if PAMET.exists() else {}
+dnes = datetime.date.today()
+radky = [f"# Úřední desky, kontrola {dnes.isoformat()}"]
+
+for obec, url in DESKY.items():
+    radky.append(f"\n## {obec}")
+    try:
+        polozky = nacti(url)
+    except Exception as chyba:
+        radky.append(f"POZOR, desku se nepodařilo načíst: {chyba}")
+        continue
+    znama = set(videno.get(obec, []))
+    nejnovejsi = max((datum(p, "vyvěšení") for p in polozky), default="")
+    hranice = (dnes - datetime.timedelta(days=14)).isoformat()
+    if nejnovejsi < hranice:
+        radky.append(f"POZOR, nejnovější položka je z {nejnovejsi or 'neznámého dne'}.")
+    nove = []
+    for p in polozky:
+        klic = p.get("iri") or p.get("url")
+        if klic in znama:
+            continue
+        nazev = html.unescape((p.get("název") or {}).get("cs") or "(bez názvu)")
+        if any(bez_hacku(s) in bez_hacku(nazev) for s in SLOVA):
+            odkaz = p.get("url") or p.get("iri")
+            nove.append((datum(p, "vyvěšení"), datum(p, "relevantní_do"), nazev, odkaz))
+        znama.add(klic)
+    for vyveseno, do, nazev, odkaz in sorted(nove, reverse=True):
+        radky.append(f"- {vyveseno} (do {do or '?'}): {nazev}\n  {odkaz}")
+    if not nove:
+        radky.append("Nic nového na vaše slova.")
+    videno[obec] = sorted(znama)
+
+VYSTUP.write_text("\n".join(radky) + "\n", "utf-8")
+PAMET.write_text(json.dumps(videno, ensure_ascii=False), "utf-8")
+print(VYSTUP.read_text("utf-8"))
+```
+
+Spuštění v příkazové řádce ve složce se souborem:
+
+```text
+python3 hlidac.py
+```
+
+Na Windows bývá místo `python3` příkaz `python` nebo `py`. Pravidelné spouštění nastavíte v Plánovači úloh (Windows), na Macu nebo Linuxu přes `cron`. Počítač musí v tu chvíli běžet.
+
+### Co skript dělá a nedělá
+
+Pamatuje si, co už viděl (soubor `videno.json`), takže stejnou položku neohlásí dvakrát. Hledá jen v **názvech**, bez ohledu na háčky a velikost písmen. Varuje, když je nejnovější položka starší než dva týdny. Nečte přílohy a neposílá nic ven, jen stahuje z uvedených adres.
+
+Úpravy si nechte udělat od AI, ale po jedné:
+
+```text
+Tady je můj skript hlidac.py. Uprav ho tak, aby [posílal
+výstup e-mailem přes můj SMTP server / hledal i v poli
+"číslo_jednací" / ignoroval položky se slovem "doručení"].
+Neměň nic jiného. Heslo nesmí být zapsané v souboru, načti ho
+z proměnné prostředí. Vysvětli, co se změnilo.
+```
+
+### Ukázka výstupu z hlídače
+
+Takto vypadala část výstupu pro Hlinsko 23. prosince 2026, odkazy jsou zkrácené:
+
+```text
+## Hlinsko
+- 2026-12-21 (do 2028-01-31): Rozpočet města Hlinsko na rok 2027
+  https://podklady.hlinsko.cz/.../MUHL10016XR2_0.html
+- 2026-12-21 (do 2027-01-22): zveřejnění aukční vyhlášky
+  https://podklady.hlinsko.cz/.../MUHL10014240_0.html
+- 2026-12-18 (do 2027-01-15): zveřejnění aukční vyhlášky
+  vyvěšením na úřední desku - Vojtěchov u Hlinska
+  https://podklady.hlinsko.cz/.../MUHL10014RC1_0.html
+```
+
+Druhý řádek ukazuje slabinu hledání v názvech: nepoznáte z něj, čeho se aukce týká. Třetí aspoň prozradí obec. Takové položky se musí otevřít.
+
+U Ústí nad Orlicí zase první výstup zaplnily záměry prodeje pozemků v jedné lokalitě, pod sebou jich bylo víc než deset. Po prvním spuštění proto čtěte seznam jako inventuru a teprve od druhého jako novinky.
+
+## Jak vyladit hledaná slova
+
+Seznam slov je to jediné, co skript opravdu rozhoduje. Začátky slov zachytí víc tvarů: „vyhlášk“ najde vyhlášku i vyhlášky, „uzavírk“ uzavírku i uzavírky. Skript porovnává bez háčků, takže „zamer“ a „záměr“ jsou totéž.
+
+| Zajímá vás | Slova k vyzkoušení | Na co pozor |
+|---|---|---|
+| Pozemky | záměr, pozem, prodej, pronáj, dražb, aukč | hodně šumu z dražeb |
+| Stavby a územní plán | územní, stavebn, umístění, změn | „změn“ chytí i nesouvisející věci |
+| Peníze obce | rozpoč, závěrečný účet, dotac | pravidelná vlna položek |
+| Doprava | uzavírk, dopravní, místní úprav | položky mizí brzy |
+| Zasedání | zastupitelstv, rada města | program může být jen v příloze |
+
+Když vám něco uteklo, najděte si ten název na desce a podívejte se, proč slovo nezabralo. Po měsíci budete mít seznam, který sedí na vaši obec, protože každý úřad pojmenovává dokumenty po svém.
+
+```text
+Tady je [počet] názvů položek z úřední desky naší obce.
+Zajímá mě [témata]. Navrhni seznam začátků slov pro
+vyhledávání a u každého uveď, které z přiložených názvů by
+zachytil a které zajímavé by minul. Nevymýšlej názvy.
+```
+
+## Týdenní shrnutí pro ostatní
+
+Seznam odkazů pošlete sobě. Pro sousedy nebo členy spolku z něj udělejte krátkou zprávu, ale až po otevření dokumentů.
+
+```text
+Z těchto položek, které jsem otevřel a prošel, napiš zprávu
+pro členy spolku do 200 slov. U každé: co se chystá, koho se to
+týká (ulice, parcela, ne jména lidí), do kdy se lze vyjádřit,
+jen pokud to dokument uvádí, a odkaz. Na konec napiš, kterou
+položku jsem neověřil v příloze.
+
+Položky a moje poznámky: [vložit]
+```
+
+Než zprávu odešlete, porovnejte data a parcelní čísla s dokumentem. Překlep v parcele pošle souseda hledat jinam a termín opsaný o den vedle může znamenat zmeškanou nabídku.
+
+## Krok 4: shrnutí z příloh
+
+Novinky jsou seznam. Teprve příloha říká, co se chystá. Otevřete vybraný dokument a nechte ho rozebrat:
+
+```text
+Přikládám dokument z úřední desky obce. Shrň ho lidsky:
+- o čem je a kdo ho vydal,
+- kterých pozemků, ulic nebo lidí se týká (bez jmen fyzických
+  osob),
+- co se ode mě nebo od sousedů očekává a do kdy,
+- na koho se obrátit.
+U každého bodu uveď stranu a citaci. Co v dokumentu není,
+napiš jako "neuvedeno". Lhůtu nepočítej z vlastní paměti.
+```
+
+Pozor na naskenované dokumenty. Při kontrole několika PDF z desek se u některých nepodařilo vytáhnout žádný text, protože šlo o obrázek. Pak pomůže rozpoznání textu (OCR), nebo stránky nahrát jako obrázky a výsledek porovnat s originálem. Na práci s dlouhými dokumenty navazuje tip o [shrnutí s čísly stránek](/tipy/ai-shrnuti-dokumentu).
+
+## Krok 5: obec bez otevřených dat
+
+Když data neexistují nebo nefungují, hlídejte samotnou stránku desky nástrojem na sledování změn, například changedetection.io. Dá se provozovat na vlastním počítači nebo jako placená služba autorů a umí posílat upozornění e-mailem či do chatu, sleduje i změny v PDF. Nastavte sledování jen na seznam dokumentů, ne na celou stránku, jinak vás bude budit každá změna patičky.
+
+```text
+Nastavuji sledování stránky úřední desky [adresa]. Vložím
+úsek HTML se seznamem dokumentů: [úsek]. Navrhni selektor,
+který vybere jen názvy a data položek, a poraď filtr na slova
+[seznam]. Řekni, podle čeho poznám, že se web přestavěl.
+```
+
+Obci stojí za to napsat i e-mail. Žádost o zveřejnění desky jako otevřených dat je konkrétní a často levná, protože řada systémů pro úřední desky export umí.
+
+```text
+Napiš krátkou zdvořilou žádost na [název] o zveřejnění úřední
+desky jako otevřených dat podle otevřené formální normy pro
+úřední desky. Zeptej se, zda jejich systém export podporuje,
+a navrhni, že adresu souboru rádi nahlásíme zpět. Bez
+právních hrozeb, do 120 slov.
+```
+
+Pokud potřebujete formální cestu, podívejte se na rozdíl mezi [dotazem zastupitele a žádostí podle zákona 106](/tipy/dotaz-zastupitele-nebo-zadost-106).
+
+## Pro zastupitele, novináře a spolky
+
+**Zastupitel** může hlídat slova jako zastupitelstvo, rozpočet, záměr a územní plán a novinky použít při [přípravě na jednání](/tipy/podklady-na-zastupitelstvo-s-ai).
+
+**Novinář** si do `DESKY` přidá víc obcí v okrese. Pak pozor na objem: chybné adresy se v seznamu ztratí, proto vždy čtěte řádky se slovem POZOR.
+
+**Spolek** určí jednoho člověka, který soubor `novinky.md` každé pondělí otevře a přepošle relevantní věci ostatním. Hlídač bez čtenáře je jen soubor v počítači.
+
+**Sousedé** mohou hledaná slova rozšířit o čísla parcel a názvy ulic. Počítejte s tím, že úřad parcelu do názvu uvést nemusí.
+
+## Osobní údaje a slušnost
+
+Úřední deska je veřejná, ale objevují se na ní jména, adresy a rodná data lidí, typicky v oznámeních o doručení písemností nebo v dražebních vyhláškách. Skriptem je sbíráte spolu se vším ostatním.
+
+- Z přehledu pro ostatní jména vypusťte. Pro účel „co se chystá v obci“ nejsou potřeba.
+- Nedělejte z hlídače databázi lidí v exekuci nebo v dražbě.
+- Do AI nevkládejte dokumenty s rodnými čísly, pokud to není nutné, a osobní účet neberte jako smluvně chráněný.
+- Stahujte rozumně: jednou denně nebo týdně, ne každou minutu.
+
+## Když najdete něco, co se vás týká
+
+Hlídač tím svou práci skončil. Dál už rozhodují vaše kroky a čas. U záměru obce s pozemkem se můžete vyjádřit nebo podat nabídku, než obec rozhodne. U veřejné vyhlášky v řízení, kterého jste účastníkem, běží lhůty a je lepší se poradit hned.
+
+1. Otevřete celý dokument a přílohy, ne jen shrnutí.
+2. Zapište datum vyvěšení, konec vyjádření a kontaktní místo.
+3. Dejte si do kalendáře den, kdy odpověď musí být na úřadě.
+4. Vyjádření pošlete tak, abyste měli doklad o doručení.
+
+```text
+Na základě přiloženého záměru navrhni mé vyjádření obci. Jsem
+[soused / spolek / nájemce], chci [námitka / nabídka / dotaz]
+kvůli [důvod vlastními slovy]. Piš věcně, do 200 slov. Nedoplňuj
+paragrafy ani lhůty, které v dokumentu nejsou.
+```
+
+Jde-li o řízení s právními následky, AI návrh nestačí. Poraďte se s někým, kdo zná váš případ, a berte v úvahu, že lhůty se počítají od doručení, ne od chvíle, kdy jste to četli.
+
+## Jak poznat, že hlídač stále hlídá
+
+Největší nebezpečí je ticho, které vypadá jako klid. Skript, který měsíc nic nenahlásil, mohl přestat běžet, protože počítač spal, adresa se změnila nebo úřad přestal soubor plnit. Jednou za měsíc proveďte zkoušku.
+
+1. Otevřete soubor `novinky.md` a zkontrolujte datum v prvním řádku.
+2. Najděte na desce poslední položku, která obsahuje vaše slovo.
+3. Ověřte, že ji výstup nebo soubor `videno.json` zná.
+4. Projděte řádky se slovem POZOR.
+
+Když skript běží z plánovače, zkontrolujte v něm i poslední výsledek spuštění. Pokud chcete mít jistotu bez koukání, nechte si výstup posílat e-mailem i ve dnech, kdy nic nového není. Jedna krátká zpráva týdně stojí méně než zmeškaná lhůta.
+
+Na víc počítačích nebo s více lidmi dejte pozor na soubor `videno.json`: každý, kdo skript spouští, má svou paměť, a co už viděl jeden, druhý uvidí jako novinku. Lepší je jeden spouštěč a jeden přehled, který se přeposílá.
+
+## Víc desek najednou
+
+Kdo žije na hranici obcí, má zahradu jinde nebo sleduje celý okres, přidá do slovníku `DESKY` další řádky. Každou novou adresu nejdřív zkontrolujte stejně jako první, protože dvě obce mohou publikovat data úplně jinak. Do seznamu patří i městské části a krajský úřad, pokud se vás jejich rozhodnutí dotýkají.
+
+Výstup má oddíl za každou obec, takže se dá číst po částech. Když se jedna deska pravidelně nenačte, neschovávejte varování a neodstraňujte ji potichu. Poznamenejte si, že ji sledujete ručně, a kdo to dělá.
+
+## Kde to selhává
+
+**Obec změní systém.** Adresa přestane platit. Skript to ohlásí, adresu dohledejte znovu.
+
+**Soubor se aktualizuje zřídka.** Data mohou být pozadu za webem. Jednou za měsíc porovnejte poslední položku na desce s posledním záznamem v souboru.
+
+**Položka zmizí dřív, než se spustíte.** Kontrolujte častěji než je nejkratší lhůta, která vás zajímá. Týdenní interval je na patnáctidenní lhůtu rozumné maximum.
+
+**Úzká slova.** „Prodej pozemku“ nezachytí „záměr převodu“. Začátky slov jako „záměr“ a „změn“ jsou širší, ale přinesou i šum. První tři týdny seznam slov upravujte.
+
+**Datum v budoucnosti nebo prázdné.** Data píšou lidé. Nevěřte jim slepě a při pochybnosti otevřete desku.
+
+## Kdy skript nestojí za to
+
+Sleduje-li vás jen jedno konkrétní téma a deska je malá, stačí jednou týdně otevřít stránku. Automatizace se vyplatí u velkých desek s desítkami položek týdně, u více obcí nebo tam, kde hlídáte lhůtu, kterou nesmíte minout. A i pak platí, že někdo musí výsledek přečíst a otevřít dokument, protože samotný název rozhodnutí neřekne.
+
+## Kontrolní seznam
+
+- [ ] Soubor desky jsem stáhl a nejnovější položka je čerstvá.
+- [ ] Hledaná slova zahrnují téma, ulice i obecná slova jako záměr.
+- [ ] Skript hlásí chybu, když desku nenačte.
+- [ ] Spouští se častěji, než je patnáct dní.
+- [ ] Někdo výstup opravdu čte.
+- [ ] Ve sdílených přehledech nejsou jména fyzických osob.
+- [ ] Lhůty ověřuji v dokumentu, ne v přehledu.
+
+## První krok
+
+Najděte adresu datového souboru své obce a otevřete ji v prohlížeči. Když uvidíte dnešní nebo nedávné datum, spusťte variantu s AI chatem ještě dnes. Skript a plánovač počkají na víkend.

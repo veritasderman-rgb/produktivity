@@ -1,0 +1,354 @@
+---
+title: "Než aplikaci od AI pošlete lidem: bezpečnostní kontrola vlastního projektu"
+excerpt: "Sedm zkoušek, které zvládne i neprogramátor na vlastní aplikaci: klíče v kódu, přihlášení, práva k cizím záznamům, limity a plán pro případ úniku."
+category: "ai"
+platform: "prohlizec"
+audience: ["vyvojar", "freelancer", "ucitel"]
+keys: []
+saves: "průšvih s cizími daty, který by se řešil týdny"
+date: "2027-01-22"
+updated: "2026-12-23"
+tldr: >-
+  Aplikace postavená popisem v chatu může vypadat hotově a přitom pouštět cizí lidi k datům. Před zveřejněním ověřte na vlastním projektu klíče, přihlášení, práva mezi dvěma účty, limity a mazání. Tahle kontrola zachytí hrubé chyby, odborný bezpečnostní test nenahrazuje.
+faq:
+  - q: >-
+      Stačí požádat AI, ať aplikaci zabezpečí?
+    a: >-
+      Nestačí. AI vám může chyby najít a opravit, ale její tvrzení, že je vše v pořádku, si musíte ověřit sami druhým účtem a anonymním oknem.
+  - q: >-
+      Je heslo napsané v aplikaci dostatečná ochrana?
+    a: >-
+      Není, pokud ho porovnává kód v prohlížeči. Takový kód si stáhne každý návštěvník i s heslem, a proto musí přístup ověřovat server.
+  - q: >-
+      Vadí, že je v kódu stránky vidět klíč k databázi?
+    a: >-
+      Záleží na typu klíče. U Supabase smí být veřejný klíč typu publishable v prohlížeči, jen pokud jsou zapnutá a otestovaná pravidla na úrovni řádků, kdežto tajný klíč do prohlížeče nepatří nikdy.
+  - q: >-
+      Co mám dělat, když klíč už unikl?
+    a: >-
+      Klíč u poskytovatele zrušte a vydejte nový, zkontrolujte záznamy o použití a útratu. Smazat ho z kódu nestačí, protože starší verze mohly zůstat v historii nebo u někoho v počítači.
+  - q: >-
+      Mám povinnost únik údajů hlásit?
+    a: >-
+      Podle článku 33 GDPR správce ohlašuje porušení zabezpečení dozorovému úřadu bez zbytečného odkladu a pokud možno do 72 hodin, ledaže je nepravděpodobné, že by znamenalo riziko pro lidi. V Česku je tím úřadem ÚOOÚ.
+sources:
+  - name: "Common Security Risks in Vibe-Coded Apps — Wiz Research"
+    url: "https://www.wiz.io/blog/common-security-risks-in-vibe-coded-apps"
+  - name: "A01:2025 Broken Access Control — OWASP Top 10"
+    url: "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/"
+  - name: "Row Level Security — Supabase Docs"
+    url: "https://supabase.com/docs/guides/database/postgres/row-level-security"
+  - name: "API keys — Supabase Docs"
+    url: "https://supabase.com/docs/guides/getting-started/api-keys"
+  - name: "Push protection — GitHub Docs"
+    url: "https://docs.github.com/en/code-security/concepts/secret-security/push-protection"
+  - name: "What are the most common vulnerabilities in AI code? — Xint"
+    url: "https://xint.io/blog/ai-code-security-flaws"
+  - name: "Nařízení (EU) 2016/679 (GDPR) — Úřad pro publikace EU"
+    url: "https://publications.europa.eu/resource/celex/32016R0679"
+---
+
+Pátek, půl deváté večer. Rezervační aplikace pro vaši dílnu funguje, telefon to zvládá, barvy sedí. Text zprávy s odkazem pro šedesát zákazníků máte napsaný. Chybí jedna věc, o které během celého stavění nepadlo slovo: co uvidí člověk, který se přihlásit neměl.
+
+Na tuhle otázku se dá odpovědět za večer a bez programátorského vzdělání. Tento návod vás provede zkouškami vaší **vlastní** aplikace. Cizí weby tímto způsobem nezkoušejte, k tomu potřebujete výslovné svolení provozovatele.
+
+## Vzorová situace
+
+Radek má malou půjčovnu karavanů. S pomocí AI si postavil web, kde zákazník vybere termín, nahraje fotku dokladu a vidí svoje rezervace. Funguje to týden. Pak mu známý pošle snímek obrazovky: stačilo v adrese přepsat číslo rezervace a objevilo se cizí jméno a telefon.
+
+Nikdo se nikam neboural. Aplikace prostě kontrolovala, že je někdo přihlášený, a nekontrolovala, jestli mu ta konkrétní rezervace patří. Přesně tento typ chyby řadí žebříček OWASP Top 10 z roku 2025 na první místo pod názvem porušené řízení přístupu.
+
+## Proč se to stává právě aplikacím z chatu
+
+Zadání typicky popisuje, co má aplikace umět. Málokdo napíše, co umět nesmí. Výzkumníci z Wiz v září 2025 popsali čtyři opakující se chyby u aplikací z platforem pro vibe coding, mimo jiné přihlášení, které se celé odehrává v prohlížeči, tajné klíče vložené do kódu stránky a databázové tabulky otevřené komukoli. Podle jejich zjištění byla takovým rizikům vystavena zhruba jedna z pěti organizací, které na těchto platformách stavěly.
+
+Novější rozbor firmy Xint prošel 28 projektů napsaných modely. Nejčastěji našel chyby, které dovolují vyčerpat zdroje, hlavně chybějící limity na počet požadavků, a hned potom chyby v oprávněních. Mezi nejvážnějšími nálezy měla největší podíl vyzrazená tajemství. Autoři zároveň uvádějí, že modely se v některých oblastech zlepšily a že oprávnění se častěji lámou, když aplikace roste. Jde o zkušební projekty, takže z výsledků neodvozujte, jak často chybu najdete u sebe. Berte ho jako seznam míst, kde hledat.
+
+## Než začnete: inventura na deset řádků
+
+Bez ní nevíte, co chráníte. Nechte AI projít projekt a sepsat ji.
+
+```text
+Projdi tento projekt a nic neměň. Vypiš:
+1. jaké osobní údaje ukládá a kde,
+2. kdo má mít k čemu přístup (role),
+3. jaké externí služby volá a jakými klíči,
+4. co je dostupné bez přihlášení,
+5. co stojí peníze při každém použití (AI, SMS, e-maily).
+U každé položky uveď soubor. Co nevíš, napiš, že nevíš.
+```
+
+Výstup si přečtěte. Když se v něm objeví údaj, o kterém jste netušili, že se ukládá, máte první nález. Údaje, které aplikace nesbírá, z ní ani nemohou uniknout. Radkova fotka dokladu patří k těm, u kterých se vyplatí zeptat, jestli ji aplikace vůbec potřebuje.
+
+## Připravte si bezpečné zkušební prostředí
+
+Zkoušky nedělejte nad skutečnými zákazníky. Založte si kopii aplikace se smyšlenými daty, ideálně s vlastní databází a vlastními klíči. Pokud nástroj kopii neumí, aspoň si před kontrolou udělejte export a zkoušejte jen na záznamech, které jste sami založili.
+
+Totéž platí pro AI, která opravy provádí. Agent s přístupem k provozní databázi může omylem smazat tabulku stejně snadno, jako ji opraví. Dejte mu kopii, před úpravami si nechte uložit verzi a po každé si přečtěte, které soubory změnil.
+
+```text
+Budeme kontrolovat bezpečnost mé aplikace. Pracuj jen se zkušební kopií
+a smyšlenými daty. Nic nemaž, neměň nastavení produkce a nespouštěj migrace
+bez mého výslovného souhlasu. Před každou úpravou napiš, co uděláš a jak
+to vrátím zpátky.
+```
+
+Jak smyšlená data rychle vyrobit, ukazuje [tip na testovací data](/tipy/ai-testovaci-data).
+
+## Zkouška 1: klíče a tajemství v kódu
+
+Tajný klíč v kódu, který běží v prohlížeči, je veřejný. Netýká se to jen souboru, který vidíte v editoru, ale všeho, co se návštěvníkovi stáhne.
+
+Rozlišujte dva druhy klíčů. Některé jsou určené k tomu, aby byly v prohlížeči, a chrání je až pravidla na serveru. U Supabase je to klíč `publishable` (starší název `anon`). Klíč `secret` (starší `service_role`) obchází veškerá pravidla na úrovni řádků a smí být jen na serveru. Supabase navíc oznámila, že staré klíče `anon` a `service_role` začátkem roku 2027 vyřadí, takže u projektu, který vám AI postavila podle staršího návodu, to zkontrolujte. Staré klíče poznáte podle toho, že jsou dlouhé a začínají `eyJ`.
+
+```text
+Zkontroluj celý projekt i historii commitů, jestli neobsahuje tajné klíče,
+hesla, připojovací řetězce k databázi nebo tokeny. Klíče nikdy nevypisuj celé,
+stačí prvních a posledních několik znaků a soubor. U každého rozhodni,
+jestli smí být v prohlížeči, a tajné přesuň na server do proměnných prostředí.
+```
+
+Sami si to ověřte: otevřete vlastní web, v nástrojích pro vývojáře (klávesa F12) přejděte na zdrojové soubory a hledejte slova jako `secret`, `service_role`, `password`, `sk-` nebo začátek vašich klíčů.
+
+Když klíč unikl, pořadí je jasné: zrušit ho u poskytovatele, vydat nový, projít záznamy o použití. Smazání z kódu samo nepomůže. Pro příště máte k dispozici ochranu při odesílání na GitHub, která odchytí známé typy klíčů dřív, než se dostanou do repozitáře. Zapíná se v nastavení zabezpečení a u některých variant je vázaná na placenou funkci, takže si ověřte, co platí pro váš účet. Obecně k tématu patří [kde klíče skladovat](/agenti/kam-patri-api-klice).
+
+## Zkouška 2: kdo ověřuje přihlášení
+
+Přihlašovací formulář ještě neznamená ochranu. Wiz popisuje aplikace, kde heslo porovnával kód v prohlížeči a po úspěchu si zapsal značku „přihlášen“. Heslo pak leží v souboru, který si stáhne každý, a značku lze nastavit ručně.
+
+```text
+Vysvětli, kde přesně se ověřuje přihlášení a oprávnění: v prohlížeči,
+nebo na serveru? Ukaž konkrétní soubory. Najdi všechna místa, kde rozhoduje
+hodnota uložená v prohlížeči (localStorage, cookie, proměnná).
+Navrhni opravu pomocí hotového poskytovatele přihlášení a ověření na serveru.
+```
+
+Zkouška rukama: otevřete stránku, která má být za přihlášením, v anonymním okně, a to přímo podle její adresy. Pokud se ukáže byť jen na okamžik obsah, který měl zůstat skrytý, máte chybu. Skrytá tlačítka nejsou ochrana.
+
+## Zkouška 3: dva účty a cizí záznam
+
+Tohle je nejdůležitější zkouška celého návodu a nepotřebujete k ní žádné znalosti.
+
+1. Založte dva testovací účty, A a B, se smyšlenými údaji.
+2. Účtem A vytvořte záznam, poznamenejte si jeho adresu nebo číslo.
+3. Přihlaste se v jiném prohlížeči účtem B a adresu otevřete.
+4. Zkuste záznam upravit a smazat, pokud to aplikace jinde umožňuje.
+5. Zopakujte totéž odhlášeni.
+
+Správný výsledek je odmítnutí ve všech krocích. OWASP radí pravidlo „co není výslovně povolené, je zakázané“ a kontrolu vlastnictví záznamu na straně serveru.
+
+```text
+Vytvoř automatické testy oprávnění se dvěma uživateli A a B a nepřihlášeným
+návštěvníkem. Pro každou tabulku a každou akci (číst, založit, upravit, smazat)
+ověř, že B ani nepřihlášený se k záznamům A nedostanou.
+Ukaž mi výsledek jako tabulku povoleno a zakázáno. Neupravuj test tak,
+aby prošel. Když selže, oprav pravidlo.
+```
+
+Poslední dvě věty nevynechávejte. Nástroj, kterému zadáte „ať testy projdou“, může oslabit test.
+
+Jestli máte databázi Supabase, platí navíc: tabulka ve veřejně dostupném schématu bez zapnutého Row Level Security je čitelná i zapisovatelná pro roli, která na ni má oprávnění. Po zapnutí RLS se přes veřejný klíč nedostanete k ničemu, dokud nenapíšete pravidla. Dokumentace doporučuje pravidlo zvlášť pro každou operaci a testy, které ověřují povolení i zákaz.
+
+### Jak to vypadalo u Radka
+
+Po opravě přihlášení si Radek nechal zkoušky sepsat do tabulky. Takový tvar chtějte i vy, protože z něj je na první pohled vidět, co ještě chybí.
+
+| Kdo | Akce s rezervací zákazníka A | Očekávaný výsledek | Před opravou |
+|---|---|---|---|
+| zákazník A | zobrazit, upravit, zrušit | povoleno | povoleno |
+| zákazník B | zobrazit | zakázáno | povoleno |
+| zákazník B | upravit nebo zrušit | zakázáno | neověřeno |
+| nepřihlášený | zobrazit | zakázáno | zakázáno |
+| nepřihlášený | stáhnout fotku dokladu přímým odkazem | zakázáno | neověřeno |
+
+U fotky dokladu pozor. Soubory mívají vlastní adresy a vlastní nastavení přístupu, takže správná pravidla nad tabulkou je nechrání automaticky. Zkopírujte si adresu nahraného souboru jako přihlášený uživatel a otevřete ji v anonymním okně. Pole „neověřeno“ není úspěch, je to úkol.
+
+```text
+Kde a jak ukládá aplikace nahrané soubory? Může je otevřít někdo, kdo zná jen
+jejich adresu? Uprav to tak, aby soubor vydal server až po ověření, že
+žadatel je jeho vlastník nebo správce, a přidej test, který to hlídá.
+```
+
+A nezapomeňte na správce. Pokud má aplikace administrátorskou stránku, zkuste ji otevřít jako obyčejný uživatel. Role „admin“ se musí určovat na serveru, nikoli podle hodnoty, kterou si drží prohlížeč.
+
+## Zkouška 4: co posílá formulář a co přijímá server
+
+Kontrola v prohlížeči (červené políčko, zašedlé tlačítko) slouží pohodlí. Server musí zkontrolovat totéž znovu.
+
+```text
+U každého formuláře a každé serverové funkce vypiš, co server ověřuje sám:
+povinná pole, délku, formát, rozsah čísel, typ a velikost souboru,
+a jestli si bere cenu, roli nebo ID uživatele z požadavku místo z databáze
+a přihlášení. Kde to bere z požadavku, oprav to.
+```
+
+Praktický příklad: cena rezervace se nesmí brát z toho, co poslal prohlížeč. Server ji spočítá z termínu a ceníku. U nahrávaných souborů omezte typ a velikost a ukládejte je tak, aby je nešlo procházet bez přihlášení.
+
+### Obnova hesla a registrace
+
+Tyhle dvě obrazovky se při stavbě zkoušejí nejméně, protože autor je přihlášený. Ověřte si je odhlášení. Odkaz pro obnovu hesla by měl fungovat jednou a jen omezenou dobu. Hláška po zadání adresy by neměla prozradit, jestli u vás účet existuje. A pokud se do aplikace nemá kdokoli registrovat sám, musí být registrace vypnutá i na serveru, nejen schovaná v nabídce.
+
+```text
+Projdi registraci, přihlášení, obnovu hesla a smazání účtu. U každého kroku
+napiš, co se dozví cizí člověk, jak dlouho platí odkazy a tokeny a co se stane
+po opakovaných pokusech. Je možné se zaregistrovat mimo nabídku v rozhraní?
+```
+
+## Zkouška 5: limity, aby vás nikdo nevyčerpal
+
+Chybějící limit nemusí vést k úniku dat. Stačí ale k tomu, aby někdo tisíckrát za hodinu spustil funkci, která volá placený model nebo posílá SMS, a účet dorazí vám.
+
+```text
+Vypiš veřejně dostupné akce, které stojí peníze nebo zátěž: přihlášení,
+registrace, obnova hesla, odesílání e-mailů a SMS, volání AI, nahrávání souborů.
+Ke každé navrhni limit (počet za minutu a za den na uživatele a na adresu),
+chybovou zprávu a upozornění pro mě při překročení.
+```
+
+K tomu si u poskytovatelů nastavte strop útraty nebo upozornění, pokud je nabízejí. Aplikaci dejte vlastní klíč k AI službě s nízkým limitem, ne svůj osobní.
+
+## Zkouška 6: chybové hlášky, záznamy a závislosti
+
+Vyvolejte chybu na vlastní aplikaci (nesmyslné datum, odpojená síť). Návštěvník má vidět srozumitelnou zprávu, ne výpis programu, cesty k souborům a název databáze. Xint mezi nálezy uvádí i ladicí režim ponechaný v provozu, přes který šlo spustit cizí kód.
+
+```text
+Zkontroluj nastavení pro provoz: vypnutý ladicí režim, žádné výchozí heslo
+ani testovací účty, chybové hlášky bez technických detailů, záznamy bez hesel,
+tokenů a zbytečných osobních údajů. Potom vypiš knihovny se známými
+zranitelnostmi podle nástroje správce balíčků a navrhni aktualizaci.
+```
+
+U výpisu zranitelností chtějte jméno nástroje, který ho vytvořil, a spusťte ho sami. Model si verze a čísla zranitelností může domýšlet.
+
+## Zkouška 7: kdo to smí otevřít a jak to smažete
+
+Zkontrolujte sdílení v samotné platformě, která aplikaci hostuje. U ChatGPT Sites je nový web soukromý a o publiku rozhodujete v okně Share. Jiné nástroje mají jiná výchozí nastavení, takže se vždy podívejte, co uvidí cizí člověk s odkazem. Srovnání je v přehledu [mini-aplikací v Claude](/tipy/claude-artefakty-miniappky).
+
+Pak si ověřte, že umíte jeden záznam i celou databázi smazat a že víte, kde ještě kopie leží: zálohy, e-mailová upozornění, exporty v počítači.
+
+## Nechte kontrolu udělat druhý model
+
+Autor kódu (i umělý) má slepá místa. Otevřete nový chat bez předchozí konverzace a dejte mu roli oponenta.
+
+```text
+Jsi zkušený kontrolor bezpečnosti. Tohle je moje vlastní aplikace.
+Hledej chyby v řízení přístupu, v práci s klíči, ve validaci vstupů
+a v limitech. U každého nálezu uveď soubor, scénář dopadu pro uživatele,
+závažnost a opravu. Co nedokážeš potvrdit z kódu, označ jako neověřené.
+Nehodnoť styl kódu.
+```
+
+Nálezy opravujte po jednom a po každém zopakujte zkoušku dvou účtů. Stejný princip oponentury popisuje tip [nechte AI hledat díry](/tipy/ai-oponent).
+
+## Co všechno odchází ven
+
+Aplikace z chatu si ráda přibalí cizí služby: měření návštěvnosti, písma z internetu, mapu, chatovací okénko nebo volání jazykového modelu. Každá z nich může dostat údaje vašich uživatelů. Než aplikaci pustíte, chtějte jejich seznam a zbytečné vyřaďte.
+
+```text
+Vypiš všechny externí domény, na které aplikace posílá požadavky z prohlížeče
+i ze serveru. U každé uveď, jaké údaje tam odcházejí a co se rozbije, když ji
+odstraníme. Zvlášť označ místa, kde se do jazykového modelu posílá jméno,
+kontakt nebo jiný osobní údaj, a navrhni, jak to vynechat.
+```
+
+Totéž platí pro vás při ladění. Do chatu s AI nevkládejte výpisy z databáze se skutečnými zákazníky, hesla ani tajné klíče. Na popis chyby stačí smyšlený záznam se stejným tvarem. Placený osobní účet sám o sobě není smlouva o zpracování osobních údajů.
+
+## Jak si nechat vysvětlit nález
+
+Nástroje rády odpovídají odborným slovníkem. Když nálezu nerozumíte, nedokážete ani posoudit, jestli je opravený.
+
+```text
+Vysvětli nález [popis] tak, abych mu rozuměl jako neprogramátor:
+co by konkrétní cizí člověk viděl nebo mohl udělat, koho by to poškodilo,
+a jak já sám po opravě ověřím ve svém prohlížeči, že to už nejde.
+```
+
+Pokud na poslední část odpoví jen „spusťte testy“, chtějte zkoušku, kterou můžete provést rukama, nebo výpis testů s jejich výsledky.
+
+## Rozhodnutí: pustit, nebo nepustit
+
+| Nález | Co s tím |
+|---|---|
+| tajný klíč v prohlížeči nebo v repozitáři | nepouštět, klíč vyměnit |
+| účet B vidí nebo mění záznamy účtu A | nepouštět |
+| přihlášení ověřuje jen prohlížeč | nepouštět |
+| chybí limity u placených akcí | pustit jen uzavřené skupině a s nízkým stropem útraty |
+| technické chybové hlášky | opravit před veřejným spuštěním |
+| chybí informace o zpracování údajů | doplnit před prvním skutečným uživatelem |
+| ukládáte doklady, zdravotní údaje nebo údaje o dětech | nechte aplikaci posoudit odborníkem, nebo použijte hotovou službu |
+
+## Nejčastější chyby při samotné kontrole
+
+**Zkouška jen s vlastním účtem.** Správce vidí všechno, takže z jeho pohledu chyba oprávnění neexistuje.
+
+**„AI to zkontrolovala.“** Věta, že aplikace je bezpečná, nic nedokazuje. Chtějte seznam toho, co se zkoušelo a s jakým výsledkem.
+
+**Oprava v prohlížeči.** Model skryje tlačítko nebo přidá podmínku do stránky a problém vypadá vyřešený. Po opravě zopakujte zkoušku přímou adresou a druhým účtem.
+
+**Vypnutá pravidla, aby to fungovalo.** Když po zapnutí pravidel aplikace přestane zobrazovat data, je lákavé je zase vypnout nebo povolit všem. Chtějte pravidlo, které pustí právě vlastníka.
+
+```text
+Po zapnutí pravidel se aplikaci nenačítají data. Nevypínej je a nepovoluj
+přístup všem. Vysvětli, které konkrétní čtení nebo zápis selhává, a navrhni
+nejužší pravidlo, které ho povolí jen správnému uživateli.
+```
+
+**Jednorázová akce.** Kontrola platí pro stav, který jste zkoušeli. Nová funkce „sdílet rezervaci s partnerem“ otevírá nové cesty k datům.
+
+## Kdy přizvat člověka
+
+Pozvěte někoho, kdo se bezpečností živí, když aplikace přijímá platby, ukládá doklady, údaje o zdraví nebo o dětech, když ji používá organizace pro zaměstnance či klienty, nebo když po dvou kolech oprav stejná zkouška selhává. Připravte mu inventuru, tabulku rolí a seznam provedených zkoušek. Ušetří tím čas a vy peníze.
+
+```text
+Sestav podklady pro externí bezpečnostní posouzení mé aplikace: stručný popis,
+použité služby, role uživatelů, druhy osobních údajů, provedené zkoušky
+s výsledky a otevřené otázky. Žádné klíče, hesla ani skutečné osobní údaje
+do dokumentu nevkládej.
+```
+
+## Když se to přesto stane
+
+Sepište si předem pět řádků: jak aplikaci vypnete, které klíče zrušíte, komu napíšete, kde jsou záznamy o přístupech a kdo rozhoduje o ohlášení. Článek 33 GDPR ukládá správci ohlásit porušení zabezpečení dozorovému úřadu bez zbytečného odkladu a pokud možno do 72 hodin, výjimkou je situace, kdy riziko pro lidi není pravděpodobné. Každý případ se má také zdokumentovat. Článek 32 vyžaduje zabezpečení přiměřené riziku, včetně pravidelného testování.
+
+```text
+Připrav pro moji aplikaci jednostránkový plán pro únik dat: kroky v prvních
+hodinách, seznam klíčů ke zrušení, šablonu zprávy uživatelům bez technického
+žargonu a záznam o incidentu. Kde jde o právní posouzení, napiš, co ověřit
+u právníka nebo na webu ÚOOÚ.
+```
+
+## Kde tahle kontrola končí
+
+Sedm zkoušek zachytí hrubé a časté chyby. Neodhalí složitější útoky, chyby v infrastruktuře ani problémy, které vzniknou příští úpravou. Aplikace s platbami, doklady nebo zdravotními údaji potřebuje odborný test. A po každé větší změně začněte znovu od zkoušky tři.
+
+## Co říct prvním uživatelům
+
+Prvních pár lidí pozvěte jako zkušební skupinu a napište jim to na rovinu. Řekněte, že aplikace je nová, co do ní nemají zadávat a kam nahlásit, když uvidí něco cizího. Člověk, který ví, že má hlásit, se ozve dřív než ten, kdo si myslí, že je to jeho chyba.
+
+```text
+Napiš krátkou zprávu zkušebním uživatelům mé aplikace [co dělá]. Uveď, že jde
+o novou verzi, jaké údaje do ní zadávat nemají, kam hlásit chybu nebo cizí data
+v jejich účtu a že je mají neuložit ani nepřeposílat. Bez technických výrazů.
+```
+
+Po týdnu projděte hlášení a záznamy o přístupech, a teprve potom pošlete odkaz zbytku.
+
+## Kontrolní seznam
+
+- [ ] Vím, jaké údaje aplikace ukládá, a zbytečné jsem odstranil.
+- [ ] V prohlížeči ani v historii repozitáře nejsou tajné klíče.
+- [ ] Přístup ověřuje server.
+- [ ] Účet B se nedostane k datům účtu A, nepřihlášený také ne.
+- [ ] Cenu a roli určuje server.
+- [ ] Placené akce mají limit a upozornění.
+- [ ] Chybové hlášky neprozrazují vnitřnosti a testovací účty jsou pryč.
+- [ ] Je zveřejněná informace o zpracování údajů a kontakt.
+- [ ] Mám zapsaný postup pro vypnutí a únik.
+
+## Kdy kontrolu zopakovat
+
+Zapište si do kalendáře tři okamžiky. Před prvním odesláním odkazu. Po každé úpravě, která přidá roli, tabulku, nahrávání nebo platbu. A jednou za čtvrt roku i bez úprav, protože služby mění výchozí nastavení a názvy klíčů, jak ukazuje chystané vyřazení starých klíčů u Supabase. Při čtvrtletní prohlídce také smažte účty a záznamy, které už nepotřebujete.
+
+## První krok
+
+Založte ve své aplikaci druhý testovací účet a zkuste z něj otevřít záznam toho prvního. Zabere to pět minut. Když se záznam ukáže, odkaz zatím nikomu neposílejte.

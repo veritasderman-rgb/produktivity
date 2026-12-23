@@ -1,0 +1,352 @@
+---
+title: "Díl na míru z popisu a fotky: od Claude 3D Builds k hotovému výtisku"
+excerpt: "Jak zadat rozměry, kdy použít Claude 3D Builds a kdy Meshy, jak si ověřit tisk a na co AI model nestačí."
+category: "ai"
+platform: "vsude"
+audience: []
+keys: []
+saves: "hodiny učení CADu u jednoduchých dílů"
+date: "2027-02-05"
+updated: "2026-12-23"
+tldr: >-
+  Držák, rozpěrku nebo víčko dnes navrhnete popisem a několika rozměry, bez kreslení v CADu. Rozhodující je měření a zkušební výtisk. U dílů, na kterých závisí zdraví, teplo nebo nosnost, AI odhad nestačí.
+faq:
+  - q: >-
+      Potřebuju 3D tiskárnu?
+    a: >-
+      Na tisk ano, ale soubor můžete poslat i do tiskové služby nebo do komunitní dílny. Claude umí navrhnout i stavbu z jiných materiálů s tisknutelnými šablonami.
+  - q: >-
+      Na jakých tarifech je Claude 3D Builds?
+    a: >-
+      V beta verzi na tarifech Pro, Max a Ultra, na webu, v desktopové aplikaci a v aplikacích pro iOS a Android. Potřebuje zapnuté spouštění kódu a tvorbu souborů v nastavení.
+  - q: >-
+      Jaký formát exportovat?
+    a: >-
+      STL nese jen tvar, 3MF i barvy a nastavení tisku, STEP je pro další úpravy v CADu. Pro tisk obvykle volte 3MF.
+  - q: >-
+      Můžu výtisk použít na jídlo?
+    a: >-
+      Nedoporučuje se. Vrstvy drží bakterie, barviva a aditiva nejsou známá, mosazná tryska není pro potraviny a pryskyřice také ne.
+  - q: >-
+      Musím model na Printables označit jako vytvořený AI?
+    a: >-
+      Při drobné pomoci AI je štítek nepovinný, portál ho ale doporučuje. Pokud AI tvar z velké části vytvořila, štítek přidejte.
+sources:
+  - name: "Get started with Claude 3D Builds — Claude Help Center"
+    url: "https://support.claude.com/en/articles/19151300"
+  - name: "Claude and creative tool connectors — Claude changelog"
+    url: "https://claude.com/changelog/creative-tool-connectors"
+  - name: "Pricing and credits — Meshy Docs"
+    url: "https://docs.meshy.ai/en/webapp/pricing"
+  - name: "Image to 3D — Meshy Docs"
+    url: "https://docs.meshy.ai/en/webapp/image-to-3d"
+  - name: "Printables AI Tag: Rules & Guidelines — Prusa Knowledge Base"
+    url: "https://help.prusa3d.com/article/printables-ai-tag-rules-guidelines_1306155"
+  - name: "Food safe FDM printing — Prusa Knowledge Base"
+    url: "https://help.prusa3d.com/article/food-safe-fdm-printing_112313"
+  - name: "PLA — Prusa Knowledge Base"
+    url: "https://help.prusa3d.com/article/pla_2062"
+  - name: "PETG — Prusa Knowledge Base"
+    url: "https://help.prusa3d.com/article/petg_2059"
+---
+
+Ulomil se plastový háček u pračky a náhradní díl výrobce nedodává. Nebo potřebujete držák na router, který se vejde do mezery 38 milimetrů. Ještě nedávno to znamenalo naučit se kreslit v CADu. Teď stačí vědět, co chcete, změřit to a zkusit to vytisknout.
+
+## Vzorová situace
+
+Tomáš má sluchátka, která se válejí po stole. Chce je pověsit na háček na hraně desky silné 25 mm. Napíše to do Claude, nechá si udělat model, vytiskne ho v PLA a zjistí, že svorka je o chlup volná. Změní jeden parametr, vytiskne znovu a hotovo. Kdyby čekal hotový výrobek napoprvé, byl by zklamaný. Počítejte se dvěma až třemi pokusy.
+
+## Vyberte nástroj podle toho, co vyrábíte
+
+| Co potřebujete | Nástroj | Proč |
+|---|---|---|
+| technický díl s rozměry (držák, víčko, rozpěrka) | Claude 3D Builds | pracuje s parametry a měřením |
+| figurku nebo organický tvar z obrázku | Meshy (image to 3D) | generuje povrch z fotky |
+| úpravy v profesionálním CADu | Claude s konektorem pro Autodesk Fusion nebo SketchUp, Blender | práce v nástroji, který už umíte |
+| nábytek a věci ze dřeva | Claude 3D Builds | nákupní seznam a montážní kroky |
+| přesný díl s tolerancemi pro stroj | člověk s CAD a zkušeností | AI odhad nestačí |
+
+Konektory pro Autodesk Fusion vyžadují předplatné Fusion, jednotlivé nástroje mají vlastní podmínky. Jsou pro ty, kdo už v nich pracují.
+
+## Materiál ovlivňuje víc než model
+
+Stejný tvar se v různých materiálech chová jinak. Pro první pokusy stačí dva:
+
+| Materiál | Kdy | Na co pozor |
+|---|---|---|
+| PLA | dekorace, držáky v pokoji, prototypy | měkne teplem, láme se po vrstvách a nehodí se ven |
+| PETG | pevnější držáky, spony, díly do kuchyně bez kontaktu s jídlem, ven | tiskne se o něco hůř, teploty vyšší |
+
+Další materiály existují, ale mívají vyšší nároky na tiskárnu a větrání. Řekněte AI, v čem budete tisknout, navrhne pak jinou tloušťku a spoje. Teploty tisku nastavte podle výrobce vašeho filamentu a profilu ve sliceru, ne podle rady chatbota.
+
+```text
+Chystám se tisknout [díl] a váhám mezi PLA a PETG. Bude [uvnitř, venku, na slunci, v koupelně], zatížení [popis]. Porovnej oba materiály pro tento případ, napiš, co nevíš, a co ověřit v technickém listu filamentu.
+```
+
+## Co si ujasnit, než otevřete nástroj
+
+Pět minut přemýšlení ušetří několik iterací. Napište si odpovědi na tyto otázky a vložte je do zadání jako jeden odstavec:
+
+1. Co má díl dělat a co se stane, když selže.
+2. Kde bude: uvnitř, venku, u tepla, u vody.
+3. Které rozměry musí sedět a které mohou být přibližné.
+4. Jakou silou a kterým směrem se na něj bude tlačit nebo tahat.
+5. Na čem ho vytisknete a z čeho.
+
+Když na některou otázku neumíte odpovědět, je to signál k měření nebo k dotazu, ne k odhadu modelu.
+
+```text
+Než začneš navrhovat, polož mi nejvýš 6 otázek, bez kterých by návrh byl hádání. Na každou chci jen krátkou odpověď. Až je zodpovím, shrň zadání v bodech a počkej na potvrzení.
+```
+
+## Claude 3D Builds
+
+### Co potřebujete
+
+**Claude 3D Builds** je zatím v beta verzi na tarifech **Pro, Max a Ultra**. Nejlépe funguje na webu nebo v desktopové aplikaci, běží i na iOS a Androidu (na iPhonu, iPadu a v Safari od verze 26.2). V Settings, Capabilities musí být zapnuté **Cloud code execution and file creation** (v novém rozložení nastavení se jmenuje Create and edit files). Ovládání je anglicky, s Claudem můžete psát česky. Práce na 3D návrhu spotřebuje víc z limitu vašeho tarifu než běžný chat.
+
+Napište, že chcete použít 3D Builds, nebo na webu otevřete knihovnu či Artifacts v postranním panelu, klikněte na plus a vyberte 3D Builds.
+
+### Zadání, které vede k použitelnému dílu
+
+Do zadání patří účel, rozměry, které musí sedět, a jak díl vyrobíte. Pomůže fotka nebo náčrtek. Claude se může zeptat, jakou máte tiskárnu nebo nářadí.
+
+```text
+Use 3D Builds. Navrhni držák sluchátek, který se nasadí na hranu stolu silnou 25 mm. Vytisknu ho z PLA na FDM tiskárně s tryskou 0,4 mm, pracovní plocha [rozměr]. Sluchátka váží asi [hmotnost] g. Potřebuji, aby se díl dal vytisknout s co nejmenšími podpěrami. Než začneš, zeptej se na údaje, které ti chybí.
+```
+
+```text
+Na přiložené fotce je ulomený háček z [spotřebič]. Změřil jsem posuvkou: šířka [x] mm, hloubka [y] mm, výška [z] mm, otvor pro šroub [průměr] mm, vzdálenost os otvorů [d] mm. Vytvoř náhradní díl se stejnými úchytnými body. Kde rozměr neznáš, neodhaduj ho z fotky, zeptej se.
+```
+
+Rozměry změřené z fotky jsou odhad. Použijte posuvné měřidlo a v zadání uveďte, co jste změřili přímo.
+
+### Úpravy a zkoušky
+
+Model upravíte v konverzaci nebo přímo v artefaktu: tlačítkem Change kliknete nebo zakroužkujete místo a popíšete změnu, v Parts vyberete součást a přepíšete hodnotu, přes číslo verze (například v3) se vrátíte ke starší. Nabízí se také měření, řez a rozložení na díly.
+
+Před tiskem můžete v pohledu **Try it** zkoušet chování v simulaci a požádat o **zátěžový test**. Nápověda je tady jasná: jde o odhady a návrh, který projde, může v reálu selhat. Test kontroluje jeden díl, nepočítá se spoji, převrácením ani prudkými nárazy a nemusí plně zohlednit výplň tisku. Cokoli, co může někoho zranit, musí posoudit kvalifikovaný člověk.
+
+```text
+Proveď odhad, kde se držák nejspíš zlomí při zátěži [x] N ve směru dolů na konci háku. Napiš, co test nebere v úvahu, a navrhni dvě úpravy tloušťky nebo zaoblení. Nevydávej výsledek za záruku.
+```
+
+### Od modelu k tisku
+
+1. Otevřete **Build it**. Uvidíte díly, kroky sestavení a podle návrhu i tiskovou podložku (Parts, View bed).
+2. Když kroky chybí, požádejte o ně. Po ruční úpravě návrhu je tlačítkem Update obnovte.
+3. Pro tisk vyberte tiskárnu a stáhněte **Download 3MF**, jiné formáty najdete pod **Share, Export**.
+
+| Formát | Co nese | Kdy |
+|---|---|---|
+| STL | jen tvar | když slicer nic jiného neumí |
+| 3MF | barvy a nastavení tisku | běžný tisk |
+| STEP | tvary bez historie prvků | další úpravy v jiném CADu |
+
+STEP neuloží skeny ani tvarované figurky a může si nechat i trochu dat ze smazané součásti. Pokud byla smazaná část důvěrná, sdílejte raději STL nebo 3MF.
+
+4. Soubor otevřete ve sliceru své tiskárny, zkontrolujte nastavení a podpěry.
+
+Existující model lze naopak otevřít v 3D Builds: přetáhněte STEP, STL, 3MF nebo OBJ, případně přiložte i DXF nebo SVG a napište „Open this in a 3D Builds artifact“. STEP může mít až 400 MB, velké soubory jsou ale pomalé.
+
+```text
+Přiložil jsem soubor [název]. Otevři ho v 3D Builds, popiš rozměry a řekni, co bys zkontroloval před tiskem na FDM. Potom [požadovaná úprava, například zvětši otvory o 0,3 mm]. Vypiš, co se změnilo.
+```
+
+Claude odmítne zbraně a jejich díly včetně replik a modelů v měřítku a kopie chráněných postav.
+
+## Meshy: tvar z fotky
+
+Když chcete figurku, ozdobu nebo tvar, který nejde popsat rozměry, nabízí **Meshy** převod obrázku na 3D model. Nahrajete PNG, JPG nebo WEBP do 20 MB, nejlépe jeden předmět na jednoduchém pozadí, aspoň 512 × 512 bodů. Model Meshy 7.5 vzniká asi minutu.
+
+Cena podle dokumentace (ověřeno 23. prosince 2026):
+
+| Plán | Kredity | Licence modelu |
+|---|---|---|
+| Free | 100 měsíčně, bez platební karty | CC BY 4.0, komerčně s uvedením autora |
+| placené | podle plánu | soukromá, plné komerční využití |
+
+Generování z obrázku stojí u Meshy 7.5, 7.1 a 6 v základním rozlišení 20 kreditů, v rozlišení Ultra 2K nebo 4K 25 kreditů. Na placených plánech kromě Enterprise je u Meshy 7.5 a 7.1 předvybrané Ultra 2K, takže když volbu nezměníte, zaplatíte 25. Za neúspěšné generování se neplatí a u zrušených úloh se kredity vracejí. Multi-view, tedy víc fotek z různých úhlů pro přesnější zadní stranu, je u Meshy 7.5 a 7.1 a patří k placeným plánům. Účty zdarma na něj mají omezený počet pokusů.
+
+Funkce Image Enhancement je ve výchozím stavu zapnutá a umí překreslit vstup pro čistší model, detaily se tím mohou změnit. Když chcete co nejvěrnější tvar, zvažte její vypnutí a porovnejte výsledek.
+
+Než tisknete, model obejděte ze všech stran. Zadní strana, kterou model „neviděl“, je domyšlená. Zkontrolujte tenké stěny, díry v povrchu a plochu na spodku.
+
+```text
+Mám model z [nástroj], chci ho vytisknout na FDM s tryskou 0,4 mm, výška [v] mm. Vypiš, co před tiskem zkontrolovat a v jakém pořadí: stěny, díry, převisy, plochu na podložku, měřítko. Netvrď, co v souboru je, dokud ho nevidíš.
+```
+
+Vytvářet z cizí fotky model člověka nebo cizího výrobku bez souhlasu není dobrý nápad. U značek, log a postav hrozí porušení práv.
+
+## Příklad od začátku do konce
+
+Smyšlená, ale běžná situace. Jana potřebuje krytku na vypadlé tlačítko kávovaru. Jak postupuje:
+
+1. Vyfotí zbylé tlačítko a otvor, změří posuvkou průměr, hloubku a výšku nad panelem a napíše si čísla.
+2. Kávovar po celou dobu nechá vytažený ze zásuvky. V zadání uvede, že jde o krytku nad kontaktem v kávovaru, a zeptá se, zda je to vhodné vyrábět. Teplo a voda v blízkosti jsou důvod k opatrnosti, a pokud hrozí přístup k elektřině, projekt končí a volá se servis.
+3. Když jde o čistě mechanický díl daleko od tepla, nechá si nejdřív udělat jen krček se třemi vůlemi.
+4. Vytiskne všechny tři, vyzkouší, který drží, a zadá ho zpět.
+5. Teprve potom tiskne celou krytku.
+
+```text
+Výsledky zkušebních kusů: vůle 0,1 mm nejde zasunout, 0,2 mm drží pevně, 0,3 mm se klepe. Uprav díl na vůli 0,2 mm a zbytek nech beze změny. Vypiš, které rozměry jsi opravdu změnil.
+```
+
+Odmítnutí projektu je legitimní výsledek. Když AI nebo vy nevíte, co díl drží a co se stane, když praskne, netiskněte ho.
+
+## Ověření v sliceru
+
+Slicer je poslední kontrola před tím, než spotřebujete filament. Projděte náhled po vrstvách a hledejte místa, která se tisknou do vzduchu, a příliš tenké stěny, které slicer vynechá.
+
+- **Podpěry** zapněte, když převisy nejde obejít orientací dílu.
+- **Orientace** rozhoduje o pevnosti, vrstvy se oddělují snáz, než se trhají napříč.
+- **Výplň** a počet obvodů zvyšte u dílů, které drží zátěž.
+- **Měřítko** zkontrolujte, soubory z jiných nástrojů se občas otevřou v jiných jednotkách.
+- **Odhad času a materiálu** vás upozorní, když je model omylem mnohem větší.
+
+```text
+Tisknu [díl] z [materiál] na tiskárně [model]. Slicer hlásí [popis varování]. Vysvětli, co varování znamená, a navrhni nejvýš dvě úpravy. Netvrď nic o nastavení, které v popisu není.
+```
+
+Když tiskárnu nemáte, pošlete soubor do tiskové služby a zeptejte se, jaký formát a materiál doporučí. U dílu s vůlemi jim popište, k čemu je a do čeho musí zapadnout.
+
+## Jak měřit, aby díl seděl
+
+AI neumí opravit špatné číslo. Změřte:
+
+- Rozměr otvoru i čepu, třikrát na různých místech.
+- Tloušťku, o kterou se díl opírá, a rozteče otvorů od středu ke středu.
+- Vůli mezi díly. Vytištěné otvory bývají o něco menší než v modelu, zkušební kus vám řekne o kolik na vaší tiskárně.
+
+Nechte si nejdřív udělat **zkušební kus**: jen úchyt nebo jen otvor, pár minut tisku. Teprve když sedí, tiskněte celý díl.
+
+```text
+Vytvoř zkušební díl jen s částí, která se opírá o [hrana, čep, otvor], se třemi variantami vůle: 0,1 mm, 0,2 mm a 0,3 mm. Každou označ číslem na povrchu. Celý díl zatím nenavrhuj.
+```
+
+## Bezpečnost
+
+**Potraviny.** Prusa výslovně nedoporučuje výtisky jako nádoby na jídlo. Drážky mezi vrstvami drží bakterie, složení barviv není známé, mosazná tryska není pro potraviny vhodná a pryskyřice také ne. Vykrajovátka jsou mezní případ a po čase je lépe je vyhodit. Existují certifikované epoxidové nátěry, ale o vhodnosti rozhodují podklady výrobce, ne odhad chatbota.
+
+**Teplo a elektřina.** Díl u topení, motoru, v autě na slunci nebo u síťového napětí posuzujte podle materiálu a teplot od výrobce filamentu. Podle Prusy PLA měkne a deformuje se nad 60 °C, špatně snáší UV a nehodí se ven. PETG má teplotní odolnost lepší, Prusa ho uvádí jako vhodný i pro mechanické díly a venkovní použití pod 80 °C. Do elektrických krytů se nepouštějte bez odborníka.
+
+**Nosnost.** Cokoli, co drží váhu nad hlavou, dětskou postýlku, žebřík, brzdu nebo sedačku, netiskněte podle odhadu AI.
+
+**Děti.** Malé součásti, které lze spolknout, patří mimo dosah. Při vdechnutí nebo otravě volejte 155 nebo 112.
+
+**Tisk sám.** Tiskárnu nenechávejte bez dozoru, pokud to výrobce nedoporučuje, a větrejte, hlavně u pryskyřice.
+
+## Když nemáte tiskárnu ani nechcete tisknout
+
+3D Builds umí podle nápovědy i stavbu z jiných materiálů s tisknutelnými šablonami, například ze dřeva nebo kartonu, a když o to požádáte, sepíše i nákupní seznam. V zadání uveďte, jaké nářadí máte, a požádejte o přehled řezů.
+
+```text
+Use 3D Builds. Navrhni nízkou polici pod okno o rozměrech [šířka × výška × hloubka] z [materiál a tloušťka]. Mám pilu a vrtačku. Přidej seznam dílů s rozměry, nákupní seznam a kroky sestavení. Uveď, co musím před řezáním ověřit.
+```
+
+U nábytku, který ponese váhu nebo stojí u dětí, si nechte ověřit kotvení ke zdi a nosnost u někoho, kdo to umí. AI zátěžový test nepočítá s převrácením. Tabulku řezů si přepište a přeměřte dřív, než vezmete pilu, chyba v jednom čísle zkazí celou desku.
+
+Vyplatí se i zkusit nápad z kartonu. Krabičku podle šablony složíte za pár minut a zjistíte, zda se vejde na místo a nepřekáží dvířkům, dřív než spotřebujete materiál. U dílů, které mají sedět v úzké mezeře, je to nejlevnější zkouška vůbec.
+
+## Slovníček, který ušetří nedorozumění
+
+Pár slov stačí, abyste AI i tiskové službě rozuměli a ptali se přesně.
+
+| Pojem | Co znamená |
+|---|---|
+| slicer | program, který model rozdělí na vrstvy pro tiskárnu |
+| podpěry | pomocný materiál pod převisy, po tisku se odlamuje |
+| výplň | jak hustý je vnitřek dílu |
+| obvody | počet stěn kolem obrysu |
+| vůle | mezera, aby díly do sebe šly zasunout |
+| převis | část, pod kterou při tisku nic není |
+| manifold | uzavřený povrch bez děr, který slicer umí správně spočítat |
+
+Když slovo ve výstupu neznáte, požádejte o vysvětlení na příkladu z vašeho dílu.
+
+```text
+Vysvětli mi pojem [slovo] na příkladu mého dílu, obyčejnou češtinou, ve třech větách. Potom řekni, jestli se mě v tomto případě týká.
+```
+
+## Jak zadávat opravy
+
+Nejlépe fungují opravy po jedné a s čísly. „Trochu silnější“ si model vyloží po svém, „zvětši tloušťku stěny z 2 na 3 mm a nic jiného neměň“ ne.
+
+| Místo | Napište |
+|---|---|
+| nejasné | vyboulené, divné, moc velké |
+| přesné | která stěna, o kolik milimetrů, co má zůstat |
+
+```text
+V poslední verzi změň jen: [co] z [hodnota] na [hodnota]. Ostatní rozměry ponech. Po změně vypiš tabulku hlavních rozměrů: díl, rozměr před, rozměr po.
+```
+
+Když se návrh po několika úpravách rozpadne, vraťte se přes číslo verze k poslední dobré a změny zadejte znovu, stručněji.
+
+## Kde to selhává
+
+| Problém | Proč | Co dělat |
+|---|---|---|
+| díl nesedí | špatné nebo odhadnuté rozměry | změřit znovu, zkušební kus |
+| zlomí se ve spoji | test spoje neřeší | tlustší stěny, zaoblení, jiná orientace tisku |
+| nejde vytisknout | převisy a tenké stěny | požádat o úpravu pro tisk bez podpěr |
+| soubor je velký nebo pomalý | složitý návrh, na telefonu | otevřít na počítači, zjednodušit |
+| dojde limit | 3D práce je náročná | shrnout zadání do jedné zprávy, měnit po jedné věci |
+
+Orientace tisku na pevnost má velký vliv, vrstvy se trhají mezi sebou snáz než napříč. Při zadání napište, v jakém směru bude díl tažen.
+
+## Soukromí a přiložené soubory
+
+Fotky nahrávané do nástrojů mohou obsahovat víc, než je vidět: obličeje, poštovní štítky, sériová čísla a obsah stolu. Foťte jen díl na čistém pozadí. Výrobní výkresy od zaměstnavatele nebo klienta bez svolení do cizí služby nedávejte. U každé služby si přečtěte, co s nahranými daty dělá, a osobní tarif neberte jako smluvní ochranu dat.
+
+Kdo chce navrhovat i z náčrtu v ruce, může si projít postup s [převodem skici do počítače](/tipy/architekt-skica-do-pocitace-mcp). Kdo si chce vyrobit spíš obrazovkovou pomůcku než fyzický díl, najde nápady v návodu o [malých aplikacích z artefaktů](/tipy/claude-artefakty-miniappky).
+
+## Uložte si, co fungovalo
+
+Za půl roku se ulomí stejný háček znovu. Uložte si exportovaný soubor, číslo verze, materiál, orientaci tisku a vůli, která seděla. Jeden textový soubor vedle modelu stačí a ušetří opakované zkoušení. Když model sdílíte dál, přiložte tytéž údaje, jinak další uživatel začne od nuly.
+
+```text
+Sestav mi krátký záznam o tomto dílu: účel, hlavní rozměry, materiál, orientaci tisku, vůli, číslo verze, co ještě není ověřené. Vycházej jen z toho, co zaznělo v této konverzaci.
+```
+
+## Sdílení a licence
+
+Na **Printables** rozhoduje o štítku **AI** to, jak vznikla samotná geometrie. Když AI pomohla jen drobně nebo když model vytvořila vaše aplikace skriptem či matematickým algoritmem, je štítek nepovinný, portál ho ale doporučuje. Pokud tvar z velké části vytvořila AI, štítek k modelu přidejte. Portál si vyhrazuje právo ho sám doplnit nebo odebrat. Obrázky nahrané k modelu musí přesně odpovídat souboru ke stažení, AI náhled, který přidá detaily nebo změní proporce, vede ke smazání. Za práva k obsahu odpovídáte vy, včetně ochranných známek, log a okopírovaných návrhů.
+
+Stažené cizí modely mají vlastní licenci a některé zakazují úpravy nebo komerční použití, takže si ji přečtěte dřív, než model začnete předělávat. Než začnete vyrábět a prodávat náhradní díly podle cizího výrobku, poraďte se s odborníkem na průmyslová práva. Tvar může být chráněný vzorem nebo patentem.
+
+U sdílení artefaktu z Claude platí, že lidé s přístupem jen k prohlížení nebo s veřejným odkazem nemohou přímo exportovat, ale pokud mají 3D Builds, můžou si návrh zkopírovat a upravit.
+
+## Kdy to nechat člověku
+
+Některé věci se vyplatí zadat konstruktérovi nebo tiskové dílně. Jde o díly s přesnými tolerancemi, mechanismy s ozubenými koly pod zátěží, součásti pro auto, kolo nebo zdravotní pomůcky a všechno, kde je potřeba doložit vlastnosti materiálu. Konstruktérovi ale můžete ušetřit hodinu tím, že přinesete změřené rozměry, fotku a model z AI jako náčrt. Řekněte mu, že je to návrh od modelu a neprošel zkouškou.
+
+Komunitní dílny a knihovny s tiskárnou bývají dobrým místem, kde si nechat první soubor zkontrolovat zkušenějším člověkem. Ptejte se i na to, jak účtují materiál a zda přijmou váš formát souboru. Vezměte s sebou i změřený díl nebo jeho fotku.
+
+Totéž platí pro opravy spotřebičů. Krytka je jedna věc, součást, která něco jistí, je druhá. Nevíte-li, do které skupiny díl patří, zeptejte se servisu.
+
+```text
+Připrav stručný popis dílu pro konstruktéra: k čemu slouží, v jakém prostředí bude, jaké rozměry mám změřené přímo a jaké jsou odhad, jaké zatížení očekávám a co se stane při selhání. Nic nedoplňuj z domýšlení.
+```
+
+## Nejčastější chyby začátečníků
+
+- Zadání bez jediného čísla, ze kterého vznikne pěkný, ale nepoužitelný tvar.
+- Tisk celého dílu místo zkušebního kousku a zbytečně spotřebovaný filament.
+- Změny po pěti najednou, takže není poznat, která pomohla.
+- Důvěra v zátěžový test jako v certifikát.
+- Zahozená fungující verze. Poznamenejte si číslo verze, které sedělo, a exportujte si ji.
+
+## Kontrolní seznam
+
+- Rozměry jsem změřil měřidlem, ne z fotky.
+- Vím, v jakém materiálu a orientaci budu tisknout.
+- Vím, na co díl bude, a při selhání nehrozí zranění.
+- Vytiskl jsem zkušební kus.
+- Zkontroloval jsem slicer: podpěry, orientaci, výplň.
+- Zátěžový test beru jako odhad.
+- Nejde o kontakt s jídlem, teplem ani elektřinou bez ověření.
+
+## První krok
+
+Vezměte jednu drobnost, kterou doma potřebujete a která se nedá zlomit o nic důležitého, například držák kabelu. Změřte ji, zadejte do 3D Builds nebo do sliceru hotový model a vytiskněte nejdřív zkušební kus.

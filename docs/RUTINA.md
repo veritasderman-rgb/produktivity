@@ -157,7 +157,9 @@ Každá položka dostane vlastní den vydání do pole `date`:
 - **AI novinky dej na začátek týdne** (pondělí, úterý), ať nezestárnou;
   stálé tipy snesou čtvrtek i pátek;
 - střídej témata: dva tipy ze stejné kategorie nedávej na dva dny po sobě;
-- `updated` nevyplňuj, doplní se samo podle `date`;
+- vychází-li článek později, než ho píšeš, vyplň `updated` dnem, kdy jsi fakta
+  opravdu kontroloval. Bez něj by web v den vydání tvrdil „Naposledy ověřeno“
+  s datem, kdy článek nikdo neviděl;
 - v textu nepiš „dnes“, „včera“ ani „tento týden“ — článek vyjde o několik dní
   později, než ho píšeš. U novinek uveď konkrétní datum události.
 

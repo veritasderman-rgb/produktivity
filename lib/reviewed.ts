@@ -23,3 +23,14 @@ export function formatReviewed(iso: string | undefined, locale: Locale): string 
   }
   return `${d}. ${m}. ${y}`;
 }
+
+/**
+ * Datum poslední změny pro stroje (sitemap, JSON-LD, Open Graph). Článek
+ * naplánovaný dopředu má revizi starší než vydání; stroje pak dostanou den
+ * vydání, čtenář dál vidí skutečné datum revize.
+ */
+export function lastModifiedIso(item: { date?: string; updated?: string }): string | undefined {
+  const { date, updated } = item;
+  if (!date || !updated) return updated ?? date;
+  return updated > date ? updated : date;
+}

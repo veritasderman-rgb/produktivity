@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~měsíce vývoje na zakázku"
 date: "2026-08-16"
-updated: "2026-08-16"
+updated: "2026-12-23"
 tldr: >-
   Vlastní interní CRM není projekt pro softwarovou firmu — je to pět tabulek
   v PostgreSQL, pár bezpečnostních politik a jednoduchá webová aplikace, kterou
@@ -97,7 +97,7 @@ V [návodu o značce jako systému](/tipy/firma-brand-voice-brozura-web-crm) pro
 
 Klíčová myšlenka: **malá firma nepotřebuje CRM se sto funkcemi — potřebuje pět tabulek odpovídajících jejímu provozu a databázi, která sama vymáhá, kdo smí co.** Všechno ostatní je nadstavba. Právě proto je stavba vlastního CRM realistická i pro firmu bez vývojáře: SQL, politiky i aplikaci navrhne Claude Code, vy rozhodujete a schvalujete.
 
-Čtěte po fázích — jdou v pořadí, ve kterém se staví: data, zámky, napojení, rozvaha nákladů, stavba. Každá fáze má prompty k okopírování; hranaté závorky nahraďte vlastními údaji. A zásada z předchozího dílu platí od prvního řádku: firemní a osobní údaje patří jen do placeného účtu se smluvní ochranou dat, ne do anonymního free chatu.
+Čtěte po fázích — jdou v pořadí, ve kterém se staví: data, zámky, napojení, rozvaha nákladů, stavba. Každá fáze má prompty k okopírování; hranaté závorky nahraďte vlastními údaji. A zásada z předchozího dílu platí od prvního řádku: firemní a osobní údaje patří jen do účtu se smluvní ochranou dat, ne do anonymního free chatu.
 
 Ještě jedna věc, než začneme: tenhle návod je psaný pro člověka, který nikdy neviděl SQL, nikdy nezakládal databázi a slovo „migrace“ mu evokuje leda stěhovavé ptáky. Před každým blokem kódu a před každým promptem stojí věta „co se teď stane a co uvidíte“ — abyste nikdy nespouštěli nic naslepo. Pokročilí čtenáři můžou vysvětlující pasáže přeskakovat; kód a prompty fungují stejně pro obě skupiny. Kdo si potřebuje nejdřív osahat samotnou práci s Claude, začne u [průvodce pro začátečníky](/tipy/ai-zacatecnik-instalace-a-rozdily) a vrátí se sem.
 
@@ -172,7 +172,7 @@ Skoro žádná firma nezačíná od nuly. Typické zdroje, které stojí za expo
 - **Faktury.** Fakturační nástroj umí export — a faktury jsou nejspolehlivější zdroj IČO, fakturačních adres a skutečných částek. Kde se Excel a faktury rozcházejí, věřte fakturám.
 - **Historie komunikace.** E-mailová vlákna nepřenášejte celá; vytáhněte z nich jen fakta o vztahu — kdy proběhla poslední schůzka, co bylo dohodnuto. Zbytek nechte v poště, CRM není archiv e-mailů.
 
-Kam ty exporty nahrát? Nejpohodlnější je Claude Cowork — desktopový režim, který pracuje nad složkou souborů: založte složku „crm-podklady“, nasypte do ní všechny exporty a Cowork je uvidí najednou. Alternativně jde soubory nahrávat po jednom do konverzace na claude.ai. V obou případech platí zásada z úvodu: osobní údaje zákazníků jen v placeném účtu.
+Kam ty exporty nahrát? Nejpohodlnější je Claude Cowork — práce nad složkou souborů v desktopové aplikaci: založte složku „crm-podklady“, nasypte do ní všechny exporty a Cowork je uvidí najednou. Alternativně jde soubory nahrávat po jednom do konverzace na claude.ai. V obou případech platí zásada z úvodu: osobní údaje zákazníků jen v placeném účtu.
 
 Co se teď stane a co uvidíte: první prompt nic nečistí — jen mapuje. Vrátí vám přehledovou tabulku (soubor, počet záznamů, sloupce, problémy) a seznam nálezů; žádný váš soubor se nezmění. U práce s daty se vyplatí stejný rytmus jako u brožury v předchozím dílu: návrh, schválení, teprve pak výroba.
 
@@ -421,9 +421,9 @@ Pro netechnika stojí za to si ten útok představit konkrétně, protože „vo
 
 Tři pojmy, které rozhodují o bezpečnosti celé stavby. **Anon klíč** identifikuje váš projekt a je veřejný — počítejte s tím, že ho má každý; sám o sobě nedává práva k datům, jen otevírá dveře k API, za kterými stojí RLS. **JWT** je podepsaný token, který uživatel dostane při přihlášení; nese jeho identitu a databáze z něj čte `auth.uid()` — podpis zaručuje, že si ho nikdo nevyrobil sám. Roli si politiky dohledávají v `profiles`; jde ji do tokenu i vkládat jako vlastní claim (rychlejší, ale role se pak mění až s novým přihlášením — pro šest lidí zbytečná optimalizace). **Service role klíč** RLS úplně obchází — generální klíč pro serverové úlohy jako import dat. Patří výhradně do proměnných prostředí na serveru, nikdy do prohlížeče ani do gitu; klíč, který kdy byl v repozitáři, je prozrazený i po smazání.
 
-Kde přesně oba klíče v administraci najdete, až je budete potřebovat: v levém menu dole klikněte na **Project Settings** (ikona ozubeného kola) a v něm na **API Keys**. Stránka ukazuje dva řádky. První se jmenuje `anon` `public` — dlouhý řetězec začínající „eyJ“, u něj tlačítko Copy; to je anon klíč, ten smí do kódu aplikace. Druhý řádek `service_role` `secret` je skrytý za tlačítkem Reveal — a to je záměr: odkrývejte ho jen v okamžiku, kdy ho vkládáte do proměnných prostředí na serveru, a nikdy ho nikam nevypisujte, ani do chatu s Claude. Hned vedle, v sekci **Data API** týchž Project Settings, je i **Project URL** — adresa API vašeho projektu ve tvaru „https-adresa-projektu.supabase.co“; aplikace bude potřebovat právě dvojici Project URL plus anon klíč. Kdyby se vám stránka nezdála (Supabase administraci občas přeskládá), hledejte v nastavení projektu slova „API“ a „keys“ — oba klíče jsou vždycky pohromadě.
+Kde přesně oba klíče v administraci najdete, až je budete potřebovat: v nastavení projektu otevřete **Settings → API Keys** a záložku **Publishable and secret API keys**. Jsou tam dva klíče. **Publishable key** (začíná `sb_publishable_`) je veřejný a smí do kódu aplikace; v tomhle návodu mu říkáme anon klíč. **Secret key** (začíná `sb_secret_`) obchází RLS a v tomhle návodu je to service role klíč: kopírujte ho jen ve chvíli, kdy ho vkládáte do proměnných prostředí na serveru, a nikdy ho nikam nevypisujte, ani do chatu s Claude. Adresu projektu (**Project URL**) spolu s publishable klíčem ukáže tlačítko **Connect** nahoře v projektu; aplikace potřebuje právě tuhle dvojici. Supabase administraci občas přeskládá, takže kdyby se vám stránka nezdála, hledejte v nastavení slovo „keys“.
 
-Novější projekty nabízejí místo dvojice anon/service_role nové pojmenování **publishable key** a **secret key** — logika je totožná: publishable je ten veřejný do aplikace, secret ten serverový, který nesmí ven. Návod zůstává u zavedených názvů anon a service role, protože je uvidíte ve starší dokumentaci i ve většině návodů.
+Ve starších návodech uvidíte klíče `anon` a `service_role` (dlouhé řetězce začínající „eyJ“). Supabase je ruší, podle dokumentace na začátku roku 2027, takže nový projekt stavte rovnou na publishable a secret klíči. Logika je totožná a Claude Code to napište do zadání jednou větou: „Používej nové publishable a secret klíče, ne legacy anon a service_role.“
 
 Než pustíte do systému kolegy, otestujte matici rolí doopravdy. Co se teď stane a co uvidíte: prompt níže nechá Claude Code založit tři testovací účty a zkusit za každý všechny operace; výstupem je barevná matice povoleno/zamítnuto. Trvá to pár minut a je to nejdůležitější test celé stavby:
 
@@ -569,9 +569,9 @@ Součet: **74 USD plus doména, tedy zhruba 1 600 Kč měsíčně — kolem 19 0
 
 ### Proti tomu: hotová CRM a agenturní implementace
 
-Hotová CRM se platí za uživatele a měsíc. Orientační ceník k srpnu 2026 u řešení, na která malá česká firma narazí nejdřív: česká Raynet CRM stojí podle tarifu 449 až 1 199 Kč za uživatele měsíčně (při roční platbě zhruba 399 až 999 Kč), eWay-CRM začíná na 300 Kč za uživatele měsíčně při roční platbě, Pipedrive vyjde na 14 až 79 USD za uživatele měsíčně při roční platbě (tedy zhruba 300 až 1 660 Kč) a HubSpot má sice startovní tarif levný, ale funkce, kvůli kterým se CRM kupuje, žijí v tarifu Professional za zhruba 90 USD za uživatele měsíčně s povinným placeným zaškolením v řádu vyšších desítek tisíc korun jednorázově.
+Hotová CRM se platí za uživatele a měsíc. Orientační měsíční ceny u řešení, na která malá česká firma narazí nejdřív: česká Raynet CRM stojí podle [ceníku platného od 4. prosince 2026](https://raynet.cz/cenik/) 449 Kč (Start), 949 Kč (Professional) nebo 1 199 Kč (Ultimate) za uživatele měsíčně bez DPH; ostatní ceny jsou ze srpna 2026: eWay-CRM začíná na 300 Kč za uživatele měsíčně při roční platbě, Pipedrive vyjde na 14 až 79 USD za uživatele měsíčně při roční platbě (tedy zhruba 300 až 1 660 Kč) a HubSpot má sice startovní tarif levný, ale funkce, kvůli kterým se CRM kupuje, žijí v tarifu Professional za zhruba 90 USD za uživatele měsíčně s povinným placeným zaškolením v řádu vyšších desítek tisíc korun jednorázově.
 
-Pro tým pěti lidí to znamená: **zhruba 18 000 Kč ročně u nejlevnějších tarifů (eWay, Pipedrive Lite), kolem 24 000 Kč u Raynet Start — a 48 000 až 100 000 Kč ročně u středních tarifů**, které teprve obsahují reporting a automatizace srovnatelné s tím, co si v návodu stavíte pohledy. K tomu připočtěte, co ceníky nepíšou tučně: příplatky za API, úložiště a pokročilé funkce, a hlavně růst — sedmý zaměstnanec znamená sedmou licenci.
+Pro tým pěti lidí to znamená: **zhruba 1 500 Kč měsíčně u nejlevnějších tarifů (eWay, Pipedrive Lite při roční platbě), 2 245 Kč u Raynet Start a přibližně 4 700 až 8 300 Kč měsíčně u středních a vyšších tarifů**, které teprve obsahují reporting a automatizace srovnatelné s tím, co si v návodu stavíte pohledy. K tomu připočtěte, co ceníky nepíšou tučně: příplatky za API, úložiště a pokročilé funkce, a hlavně růst — sedmý zaměstnanec znamená sedmou licenci.
 
 Druhá srovnávací cena je **implementace CRM agenturou či dodavatelem na míru**: pro malou firmu v Česku se jednorázové nasazení a přizpůsobení hotového CRM pohybuje orientačně mezi 20 000 a 80 000 Kč, u složitějších integrací klidně přes 100 000 Kč — a to je jen implementace, měsíční licence běží vedle toho. Vývoj CRM na míru od softwarové firmy je pak úplně jiná liga, řádově stovky tisíc. Proti tomu stojí vaše varianta: čtyři večery a víkend vlastního času plus předplatné Claude.
 
@@ -593,7 +593,6 @@ Srovnání pro tým pěti až šesti lidí, ceny k srpnu 2026, kurz 21 Kč za do
 | --- | --- | --- | --- |
 | Jednorázově na start | 0 Kč + 4 večery a víkend práce | 0 Kč (u vyšších tarifů zaškolení i desítky tisíc) | orientačně 20 000–80 000 Kč |
 | Měsíčně | cca 1 600 Kč za celou firmu | cca 1 500–8 300 Kč podle tarifu | licence CRM + případná podpora |
-| Ročně | cca 19 000 Kč | cca 18 000–100 000 Kč | implementace + roční licence |
 | Šestý a další uživatel | 0 Kč | plná další licence | plná další licence |
 | Nový sloupec či pohled | týž den, večer s Claude | podle možností tarifu | změnový požadavek: tisíce Kč, týdny |
 | Data a jurisdikce | vlastní databáze v EU | u dodavatele, dle smlouvy | u dodavatele, dle smlouvy |
@@ -723,9 +722,9 @@ Zatím aplikace běží jen na vašem počítači — nasazení znamená dostat 
 Je to rozbalovací sekce přímo na importní obrazovce (a kdykoli později ji najdete v **Settings → Environment Variables** projektu). Formulář má dvě pole: **Key** (jméno proměnné) a **Value** (hodnota) a tlačítko Add. Sem patří všechna tajemství — přesně ta, která nesmí do kódu. Pro naše CRM vložíte postupně čtyři:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL        # Project URL ze Supabase (Project Settings → Data API)
-NEXT_PUBLIC_SUPABASE_ANON_KEY   # anon klíč (Project Settings → API Keys)
-SUPABASE_SERVICE_ROLE_KEY       # service role klíč — POZOR, bez prefixu NEXT_PUBLIC_
+NEXT_PUBLIC_SUPABASE_URL        # Project URL ze Supabase (tlačítko Connect)
+NEXT_PUBLIC_SUPABASE_ANON_KEY   # publishable klíč (Settings → API Keys)
+SUPABASE_SERVICE_ROLE_KEY       # secret klíč — POZOR, bez prefixu NEXT_PUBLIC_
 BREVO_API_KEY                   # API klíč Brevo (SMTP & API → API Keys)
 ```
 
@@ -881,7 +880,7 @@ A na konci týdne krátká retrospektiva, patnáct minut: co bylo otravné? Kde 
 ## Co vám to přinese
 
 - **Čas:** konec hledání „kde je aktuální tabulka“ a přepisování kontaktů mezi soubory — u týmu velikosti pražírny střízlivě 25 až 40 hodin měsíčně rozpuštěných v dohledávání. Přehled spících odběratelů je hotový za sekundy místo za hodinu probírání Excelu — a hlavně se skutečně dělá.
-- **Peníze:** fixní náklad kolem 1 600 Kč měsíčně za celou firmu (v cenách ze srpna 2026) místo licence za každého uživatele hotového CRM, která u pěti lidí dělá 18 000 až 100 000 Kč ročně podle tarifu — a zachycené odchody: jeden včas oslovený velkoobchodní odběratel ročně systém zaplatí. Střízlivě: úspora se dostaví až po zaběhnutí, první měsíc stojí večery.
+- **Peníze:** fixní náklad kolem 1 600 Kč měsíčně za celou firmu (v cenách ze srpna 2026) místo licence za každého uživatele hotového CRM, která u pěti lidí dělá zhruba 1 500 až 8 300 Kč měsíčně podle tarifu — a zachycené odchody: jeden včas oslovený velkoobchodní odběratel ročně systém zaplatí. Střízlivě: úspora se dostaví až po zaběhnutí, první měsíc stojí večery.
 - **Klid:** data v jedné databázi v EU, role vymáhané databází, souhlasy s datem a zdrojem, klíče mimo git. Když se zeptá zákazník nebo úřad, odpovídáte z evidence, ne z paměti.
 - **Kvalita:** vztahy se zákazníky přestávají záviset na tom, co má kdo v hlavě a v mobilu. Nemoc, dovolená ani odchod obchodníka neodnesou půlku firemní paměti.
 

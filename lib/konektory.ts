@@ -180,8 +180,8 @@ export const connectors: Connector[] = [
       en: "Creates items and whole boards, fills columns and logs activities into the CRM.",
     },
     limit: {
-      cs: "Běží lokálně jako balíček z npm proti vašemu API tokenu, ne jako hostovaná služba.",
-      en: "Runs locally as an npm package against your own API token, not as a hosted service.",
+      cs: "Doporučená je hostovaná služba na mcp.monday.com; kdo chce, může server pustit i lokálně z npm proti svému API tokenu.",
+      en: "The hosted service at mcp.monday.com is the recommended route; you can also run the server locally from npm with your own API token.",
     },
   },
   {
@@ -236,8 +236,8 @@ export const connectors: Connector[] = [
       en: "Searches and reads Drive files and saves documents created during the conversation back to Drive.",
     },
     limit: {
-      cs: "Vytahuje jen textový obsah souborů. V týmových tarifech ho musí nejdřív povolit správce.",
-      en: "Extracts text content only. On team plans an administrator must enable it first.",
+      cs: "Z dokumentů bere jen text, vložené obrázky nezpracuje. Sdílet, přesouvat a mazat smí jen soubory, které sám vytvořil. V týmových tarifech ho může muset nejdřív povolit správce.",
+      en: "Takes only the text from documents, not embedded images. It can share, move and trash only files it created. On team plans an administrator may have to enable it first.",
     },
   },
   {
@@ -348,7 +348,7 @@ export const connectors: Connector[] = [
   {
     name: "Canva",
     vendor: "Canva",
-    url: "https://www.canva.dev/docs/apps/mcp-server/",
+    url: "https://www.canva.dev/docs/apps/mcp/",
     status: "oficialni",
     category: "grafika",
     desc: {
@@ -533,7 +533,7 @@ export const connectors: Connector[] = [
   {
     name: "Rhino a Grasshopper",
     vendor: "McNeel",
-    url: "https://mcneel.github.io/RhinoMCP/docs/",
+    url: "https://mcneel.github.io/RhinoMCP/",
     status: "oficialni",
     category: "cad",
     desc: {
@@ -1005,12 +1005,12 @@ export const connectors: Connector[] = [
     status: "oficialni",
     category: "komunikace",
     desc: {
-      cs: "Prohledává schránku, čte a shrnuje vlákna a připravuje odpovědi i nové koncepty.",
-      en: "Searches the mailbox, reads and summarizes threads and drafts replies and new messages.",
+      cs: "Prohledává schránku, čte a shrnuje vlákna, otevírá přílohy, píše koncepty a po vašem schválení i odesílá a přeposílá.",
+      en: "Searches the mailbox, reads and summarizes threads, opens attachments, drafts messages and, with your approval, sends and forwards them.",
     },
     limit: {
-      cs: "K obsahu příloh se nedostane, vidí jen jejich metadata. Část pokročilých filtrů nepodporuje.",
-      en: "It cannot read attachment contents, only their metadata, and some advanced filters are unsupported.",
+      cs: "Přílohy otevře jen do velikosti zhruba 12 MB a ne v každé organizaci. V režimu Auto může odesílat i bez dotazu. Část pokročilých filtrů nepodporuje.",
+      en: "Opens attachments only up to about 12 MB, and not in every organization. In Auto mode it can send without asking. Some advanced filters are unsupported.",
     },
   },
   {

@@ -1,0 +1,375 @@
+---
+title: "Sto formulářů bez API: agent v prohlížeči pro úřad, školu a firmu"
+excerpt: "Když systém neumí hromadný import, dá se přepisování svěřit agentovi. Jak připravit data, udělat zkušební dávku, hlídat odeslání a dokázat, co se do systému dostalo."
+category: "workflow"
+platform: "prohlizec"
+audience: ["samosprava", "ucitel", "manazer", "freelancer"]
+keys: []
+saves: "hodiny přepisování u desítek záznamů, kontrola ale zůstává na vás"
+date: "2027-01-18"
+updated: "2026-12-23"
+tldr: >-
+  Agent v prohlížeči vyplní opakovaný formulář z tabulky, pokud mu dáte čistá data, přesné mapování polí a pravidlo, kdy se zastavit. Nejdřív zkontrolujte, jestli systém neumí import. Začněte třemi záznamy, odesílání potvrzujte a vedte protokol.
+faq:
+  - q: >-
+      Kdy se agent nevyplatí a je lepší import?
+    a: >-
+      Kdykoli systém nabízí nahrání CSV nebo Excelu, nebo má rozhraní pro programátory. Import je rychlejší, opakovatelný a nechává po sobě jasný záznam. Agent je náhradní cesta, když nic takového není.
+  - q: >-
+      Může agent nahrát k formuláři přílohu?
+    a: >-
+      Vestavěný prohlížeč Coworku to na Macu umí a před každým nahráním se ptá s názvem souboru a webu. Funkce se ale zavádí postupně, takže ji ve svém účtu ověřte.
+  - q: >-
+      Jak poznám, které záznamy se opravdu uložily?
+    a: >-
+      Z protokolu, který agent vede po jednom řádku na záznam, a z výpisu přímo ze systému. Obě čísla porovnejte a rozdíly dohledejte ručně.
+  - q: >-
+      Smím do nástroje dát osobní údaje žáků nebo občanů?
+    a: >-
+      Jen pokud to má vaše organizace smluvně ošetřené a schválené. Osobní placený účet takovou smlouvu nenahrazuje. Ptejte se pověřence pro ochranu údajů dřív, než nahrajete první řádek.
+  - q: >-
+      Co když formulář po dvaceti záznamech vyskočí s CAPTCHOU?
+    a: >-
+      Claude se zeptá, jak pokračovat, a ověření můžete vyřešit sami. Opakované CAPTCHY jsou signál, že provozovatel automatizaci nechce. Zkontrolujte podmínky webu a zeptejte se provozovatele na import.
+sources:
+  - name: "Use the built-in browser in Claude Cowork — Claude Help Center"
+    url: "https://support.claude.com/en/articles/16607400"
+  - name: "Claude in Chrome permissions guide — Claude Help Center"
+    url: "https://support.claude.com/en/articles/12902446-claude-in-chrome-permissions-guide"
+  - name: "Use Claude Cowork safely — Claude Help Center"
+    url: "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely"
+  - name: "Get started with Claude in Chrome — Claude Help Center"
+    url: "https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome"
+  - name: "Using cloud browser in ChatGPT — OpenAI Help Center"
+    url: "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt"
+---
+
+Na stole leží tabulka se sto čtyřiceti řádky a vedle je systém, který přijímá jeden záznam za druhým: otevřít „Nový“, vyplnit deset polí, uložit, potvrdit, zavřít, znovu. Import nikdo nezapnul a dodavatel odpověděl, že rozhraní „je v plánu“. Na takovou práci dřív nastupoval brigádník. Teď to jde zkusit s agentem v prohlížeči. Jde to dobře, když práci připravíte jako pro brigádníka, který nic neví a nebude se ptát, dokud mu to nenařídíte.
+
+## Vzorová situace
+
+Paní Vrbová je hospodářka na základní škole a v lednu zapisuje do krajského webového systému kroužky na druhé pololetí: název, den, hodinu, vedoucího, kapacitu a cenu. Řádků je šedesát dva. Systém nemá import a po patnácti minutách nečinnosti odhlašuje.
+
+Nejdřív si ověří, že v tabulce nejsou jména dětí, a s pověřencem pro ochranu osobních údajů probere, zda smí do nástroje vložit jména vedoucích, která škola zveřejňuje na webu. Pak agentovi předá tabulku bez telefonních čísel. Zkušební dávka tří řádků odhalí, že pole „cena“ chce celé koruny bez mezery a že systém tiše zahodí kapacitu nad třicet. Obě věci by jinak objevila až u rodičů.
+
+## Nejdřív hledejte jinou cestu
+
+Než pustíte agenta, projděte tyhle čtyři možnosti. Každá je spolehlivější než klikání.
+
+1. **Hromadný import.** Hledejte v menu slova import, nahrát, hromadné, CSV, XLSX, šablona. Často je schovaný v nastavení modulu, ne na stránce s formulářem.
+2. **Dodavatel.** Zeptejte se e-mailem, zda neimportuje data za poplatek, nebo nemá rozhraní. Odpověď si uložte, hodí se i pro příští výběrové řízení.
+3. **Hromadná úprava.** Když jde o změnu existujících záznamů, mívá systém funkci „upravit vybrané“.
+4. **Konektor.** Pokud má služba konektor nebo MCP server, agent pracuje přes něj místo klikání. Přehled je v textu o [nástrojích s MCP konektorem](/tipy/mcp-konektory-nastroje).
+
+Agent v prohlížeči je správná volba, když záznamů je mezi desítkami a nízkými stovkami, formulář se opakuje beze změny a chyba jde opravit. Pro tisíce záznamů je to drahé a křehké. Pro nevratné úkony (podání s právními účinky, platby, mazání) je to špatný nápad bez ohledu na počet.
+
+| Úkol | Agent ano, nebo ne | Poznámka |
+|---|---|---|
+| Zápis kroužků, skladových položek, akcí do kalendáře webu | ano | chyba se dá opravit |
+| Stažení přehledů z portálu po jednom | ano | nic nezapisuje |
+| Objednávky kancelářského materiálu | jen do košíku | odeslání potvrdí člověk |
+| Podání na úřad, datová schránka, daňová přiznání | ne | právní účinky a lhůty |
+| Zápis známek, zdravotních záznamů, mezd | ne | citlivá data a těžko zjistitelné chyby |
+
+## Spočítejte, jestli se to vyplatí
+
+Než začnete, změřte si tři ruční záznamy se stopkami. Z toho vyjde hrubý rozpočet: čas na přípravu, čas na zkušební dávku, čas na dohled a na kontrolu proti systému. Agent ruční práci neodstraní, jen ji přesune z psaní na kontrolování.
+
+| Počet záznamů | Obvyklý závěr |
+|---|---|
+| do 15 | napište to ručně, příprava by trvala déle |
+| desítky | agent dává smysl, hlavně pokud se úkol bude opakovat |
+| stovky | nejdřív znovu tlačte na import, agenta použijte po dávkách |
+| tisíce | agent v prohlížeči není správný nástroj |
+
+Hranice jsou orientační. Formulář o třech polích se napíše rychle i padesátkrát, formulář o dvaceti polích s přílohou otráví už po pěti.
+
+Do rozvahy patří i riziko. Zapište si, co se stane, když bude každý desátý záznam špatně a nikdo si toho měsíc nevšimne. U seznamu kroužků přijde pár telefonátů. U evidence, ze které se počítají peníze, je to problém na půl roku.
+
+## Tři situace z praxe
+
+**Obecní úřad: akce do kalendáře webu.** Kulturní referent má od spolků tabulku s akcemi na jaro. Data jsou veřejná, chyba se opraví jedním kliknutím a výsledek je vidět na webu. Ideální první úkol. V zadání stačí zakázat zveřejnění a nechat události jako koncepty, pokud to systém umí.
+
+**Škola: přihlášky kroužků a kurzy.** Katalog kroužků ano, jména dětí ne, dokud zpracování neschválí pověřenec. Pokud systém spojuje kroužek s dětmi, rozdělte práci: agent založí kroužky, lidi přiřadí člověk.
+
+**Firma: položky do skladového systému.** Nové zboží od dodavatele má kód, název, cenu a jednotku. Největší riziko je záměna jednotek (kus a balení) a desetinná čárka. Kontrola po dávce ať porovnává právě tyhle dva sloupce.
+
+```text
+Před zápisem zkontroluj v každém řádku jednotku a cenu:
+- jednotka musí být jedna z [seznam povolených],
+- cenu o řád vyšší nebo nižší, než mají ostatní položky
+  stejné kategorie, mi vypiš k potvrzení,
+- u balení uveď počet kusů, pokud ho tabulka má.
+Bez mého potvrzení tyto řádky nezapisuj.
+```
+
+## Připravte data dřív, než otevřete prohlížeč
+
+Agent s nepořádnou tabulkou dělá nepořádek rychle. Tabulku upravte takto:
+
+- Jeden řádek je jeden záznam, první řádek jsou názvy sloupců.
+- Každý záznam má **jedinečné číslo** v prvním sloupci. Budete ho potřebovat v protokolu.
+- Datumy v jednom formátu, ideálně v tom, který formulář přijímá.
+- Žádné sloučené buňky, komentáře ani barvy, které nesou význam.
+- Smažte sloupce, které formulář nechce. Co v tabulce není, nemůže uniknout.
+- Zvlášť sloupec „stav“, kam se zapíše, co se se záznamem stalo.
+
+Kontrolu tabulky zvládne AI ještě před prohlížečem, a to i bez agenta. Přiložte vzorek bez osobních údajů:
+
+```text
+Přikládám tabulku se [počet] záznamy, které chci zapsat do
+webového formuláře. Formulář má tato pole a omezení:
+[pole 1: typ, maximální délka, povinné?]
+[pole 2: ...]
+
+Najdi řádky, které formulář nepřijme nebo přijme špatně:
+chybějící povinné hodnoty, příliš dlouhý text, jiný formát data,
+duplicity, mezery v číslech. Vypiš číslo záznamu, sloupec a
+navrženou opravu. Nic sám neopravuj.
+```
+
+Když potřebujete dělit slepené sloupce (jméno a příjmení, ulice a číslo), pomůže [text do sloupců](/tipy/excel-text-do-sloupcu) a u porovnání dvou verzí tabulky tip o [dvou seznamech vedle sebe](/tipy/ai-porovnani-seznamu).
+
+### Mapa polí
+
+Mapa je krátký dokument, který říká, který sloupec patří do kterého políčka. Udělejte ji jednou a používejte ji pro všechny dávky.
+
+```text
+Otevři stránku [adresa formuláře] a nic neodesílej.
+Vypiš všechna pole formuláře: popisek, typ (text, výběr,
+zaškrtávátko, datum), povinnost, omezení a u výběrů všechny
+nabízené hodnoty.
+Potom navrhni mapu: sloupec tabulky -> pole formuláře.
+Sloupce bez protějšku a pole bez sloupce vypiš zvlášť.
+```
+
+Mapu si zkontrolujte sami. Nejčastější chyba je u výběrových polí, kde tabulka říká „Po“ a formulář nabízí „pondělí“, nebo dvě hodnoty se jmenují podobně.
+
+### Přílohy a soubory
+
+Formulář, který chce u každého záznamu přílohu, potřebuje pořádek v souborech dřív než agenta. Pojmenujte je podle čísla záznamu (například 017.pdf), dejte je do jedné složky, kde nic jiného není, a do tabulky přidejte sloupec s názvem souboru. Agent pak nemusí hádat, která smlouva patří ke které řádce.
+
+Vestavěný prohlížeč Coworku umí soubory z vašeho počítače nahrát na Macu a na tarifech Pro, Max a Ultra se funkce zavádí postupně. Před každým nahráním se ptá a ukáže název souboru i web. Ten dotaz neodklikávejte naslepo, je to jediné místo, kde zachytíte, že k záznamu 17 jde soubor 71.
+
+```text
+Před nahráním přílohy vždy porovnej číslo záznamu s názvem
+souboru. Když se neshodují, soubor chybí nebo jich je víc,
+záznam přeskoč a zapiš to do protokolu. Nikdy nenahrávej jiný
+soubor jako náhradu.
+```
+
+## Kde agent poběží
+
+| Varianta | Výhoda | Omezení |
+|---|---|---|
+| Vestavěný prohlížeč Coworku | oddělený od vašeho, sledujete ho v bočním panelu | aplikace Claude Desktop musí běžet a být online |
+| Claude in Chrome | pracuje na stránce, kde už jste přihlášeni | vidí vaše ostatní přihlášení v tom profilu |
+| Prohlížeč ChatGPT v cloudu | běží i po zavření počítače | weby ho mohou blokovat, není ve Free a Go |
+
+Pro práci v úřadu nebo škole obvykle vychází nejlépe vestavěný prohlížeč, protože v něm jsou jen přihlášení, která mu dáte. Cowork i rozšíření jsou v placených tarifech. Jestli váš systém nepustí agenta vůbec, poznáte během jedné zkoušky.
+
+U firemních tarifů může vlastník organizace prohlížeč vypnout nebo omezit na povolené weby. Pokud volbu nevidíte, zeptejte se správce, neřešte to osobním účtem.
+
+Ještě jedna praktická věc k systémům, které po chvíli odhlašují: přihlaste se těsně před dávkou, držte dávky kratší a v zadání řekněte, že při odhlášení se má agent zastavit a nepokračovat.
+
+## Zkušební dávka: tři záznamy a zastavit
+
+Nikdy nepouštějte celou tabulku napoprvé. Zkušební dávka odhalí chyby v mapě a chování systému, které z popisu polí nepoznáte.
+
+```text
+Pracuj jen na stránce [adresa]. Zpracuj POUZE záznamy číslo
+[1, 2, 3] z přiložené tabulky podle mapy polí.
+
+Pro každý záznam:
+1. vyplň formulář,
+2. ukaž mi vyplněné hodnoty jako seznam pole: hodnota,
+3. počkej na "ulož",
+4. po uložení přečti potvrzení ze stránky a zapiš ho.
+
+Když pole nepřijme hodnotu nebo ji systém změní, zastav se.
+Nikdy nezaokrouhluj, nezkracuj ani nedoplňuj bez mého pokynu.
+Neklikej na "smazat", "odeslat na úřad" ani "hromadně".
+```
+
+Po zkušební dávce otevřete tři uložené záznamy v systému ručně a porovnejte je s tabulkou pole po poli. Hledejte hlavně zkrácené texty, posunutá data (den a měsíc), desetinné čárky a ztracené diakritické znaky.
+
+## Hlavní dávka s protokolem
+
+Teprve teď pusťte zbytek, ale po částech. Dávka dvaceti záznamů se zkontroluje za pár minut, dávka dvou set se nezkontroluje nikdy.
+
+```text
+Zpracuj záznamy [od čísla] až [do čísla] podle stejné mapy.
+Po uložení každého záznamu přidej do protokolu jeden řádek:
+číslo záznamu | stav (uloženo / chyba / přeskočeno) |
+text potvrzení nebo chyby | čas.
+
+Pravidla zastavení:
+- dvě chyby za sebou: zastav celou dávku
+- odhlášení, CAPTCHA, nová nabídka nebo vyskakovací okno,
+  které neznáš: zastav a popiš ho
+- záznam, který v systému už existuje: přeskoč a zapiš to
+Po dávce vypiš souhrn: uloženo, chyby, přeskočeno.
+```
+
+Režim schvalování volte podle rizika. U vratných zápisů lze po třech úspěšných dávkách přejít na automatické schvalování s kontrolou po dávce. Průvodce oprávněními Claude in Chrome popisuje, že Claude si i tak vyžádá výslovné povolení k zadávání potenciálně citlivých údajů, trvalému mazání a udělování oprávnění. Nákupy a zakládání účtů má zakázané úplně. Režim bez schvalování u formulářů nepoužívejte.
+
+Boční panel Coworku startuje v automatickém režimu. Pokud chcete u prvních dávek potvrzovat každé uložení, přepněte si ho na ruční, nebo to napište do zadání jako výše.
+
+### Jak vypadá dobrý protokol
+
+```text
+001 | uloženo    | "Záznam byl uložen, č. 5541"           | 10:02
+002 | uloženo    | "Záznam byl uložen, č. 5542"           | 10:03
+003 | chyba      | "Pole Kapacita: hodnota mimo rozsah"    | 10:04
+004 | přeskočeno | záznam se stejným názvem už existuje    | 10:04
+Souhrn: uloženo 2, chyby 1, přeskočeno 1
+```
+
+Ukázka je vymyšlená, jde o tvar. Čísla přidělená systémem jsou nejcennější údaj v celém protokolu, protože podle nich záznam kdykoli najdete.
+
+## Kontrola proti systému
+
+Protokol říká, co si agent myslí, že udělal. Pravdu má systém. Stáhněte z něj přehled zapsaných záznamů (export, tisk seznamu) a porovnejte:
+
+```text
+Mám zdrojovou tabulku a export ze systému. Spáruj záznamy
+podle [sloupec nebo název + datum].
+Vypiš zvlášť:
+a) záznamy ve zdroji, které v exportu chybí,
+b) záznamy v exportu, které ve zdroji nejsou,
+c) spárované záznamy, kde se liší některé pole (ukaž obě hodnoty).
+Žádné rozdíly nevysvětluj domněnkou, jen je vypiš.
+```
+
+Když systém export nemá, porovnejte ručně vzorek podle oddílu o kontrole vzorku níže.
+
+## Opravy a mazání
+
+Chyba v jednom záznamu se opraví ručně. Chyba v mapě polí znamená chybu ve všech záznamech dávky. Pro takový případ mějte dopředu jasno:
+
+- Umí systém hromadné mazání nebo vrácení dávky? Zjistěte to před první dávkou, ne po ní.
+- Mazání nechte na člověku. Agent může připravit seznam čísel k opravě.
+- Dokud neznáte příčinu, nespouštějte dávku znovu. Vznikly by duplicity.
+
+```text
+V protokolu jsou chyby u záznamů [čísla]. Pro každý popiš
+příčinu podle textu chybové hlášky, navrhni úpravu v tabulce
+a řekni, jestli se záznam v systému částečně uložil.
+Nic v systému neupravuj ani nemaž.
+```
+
+## Opakovaný úkol jako postup
+
+Pokud stejný formulář vyplňujete každý měsíc, nepište zadání pokaždé znovu. Uložte mapu polí, pravidla zastavení a šablonu protokolu do jednoho dokumentu a přikládejte ho.
+
+```text
+Sepiš z dnešního postupu návod pro příští měsíc: adresa,
+přihlášení (bez hesla), mapa polí, pravidla zastavení, tvar
+protokolu a kontrola po dávce. Na konec dej seznam věcí, které
+se mohou změnit a které je potřeba před spuštěním ověřit.
+```
+
+U opakovaných úloh pozor na automatické spouštění. Vestavěný prohlížeč Coworku potřebuje otevřenou aplikaci na vašem počítači, takže „naplánováno na noc“ nefunguje, pokud počítač spí. A formuláře se mění. Úkol, který zapisuje, by neměl běžet bez dozoru. Nahrávání postupu v rozšíření má jen klasický boční panel, který zůstal v některých firemních organizacích. Na tarifech Pro, Max, Ultra a Team lze místo toho nahrát dovednost v Claude pro Mac.
+
+## Když agent zůstane viset
+
+U delší dávky se občas stane, že postup přestane postupovat a agent jen popisuje, co vidí. Nenechte ho zkoušet dokola.
+
+```text
+Zastav. Napiš mi:
+1. číslo posledního záznamu, u kterého systém potvrdil uložení,
+2. číslo rozpracovaného záznamu a co je v něm vyplněné,
+3. co přesně teď vidíš na stránce,
+4. co jsi naposledy udělal.
+Na nic dalšího neklikej, dokud neodpovím.
+```
+
+Potom zkontrolujte rozpracovaný záznam přímo v systému. Buď se uložil celý, nebo vůbec, nebo zůstal jako koncept. Novou dávku začněte až od dalšího čísla. Pokud se to opakuje na stejném místě, popište to místo v zadání, třeba že tlačítko Uložit je až dole po posunutí stránky.
+
+## Předání kolegovi
+
+Postup, který umí jen jeden člověk, se po jeho dovolené ztratí. Do sdíleného úložiště dejte mapu polí, zadání pro zkušební i hlavní dávku, poslední protokol a krátký popis, kdy se to spouští. Neukládejte tam hesla ani tabulku s osobními údaji. Kolega si přístup do systému vyžádá vlastní, aby bylo v historii vidět, kdo co zapsal.
+
+```text
+Z dnešní práce připrav předávací list na jednu stránku pro
+kolegu, který úkol nikdy nedělal. Uveď, k čemu slouží, co
+potřebuje před spuštěním, pořadí kroků, kdy se má zastavit a
+komu volat. Neuváděj žádná hesla ani osobní údaje.
+```
+
+## Kde to selhává
+
+**Dynamické formuláře.** Pole, která se objeví až po výběru jiného pole, agent často zvládne, ale pomáhá mu to popsat: „po volbě typu Kroužek se objeví pole Den“.
+
+**Kalendáře a našeptávače.** Výběr data z kalendáře nebo adresy z našeptávače je nejslabší místo. Když to jde, napište datum přímo do pole, u adres si vyžádejte potvrzení nabídnuté položky.
+
+**Odhlášení uprostřed dávky.** Zmenšete dávku. Po opětovném přihlášení zkontrolujte poslední tři záznamy v systému, ne v protokolu.
+
+**CAPTCHA a blokace.** Claude nabídne, že ověření zkusí, ale nejde to vždy a je to omezené denním limitem. Za dodržování podmínek webu odpovídá uživatel. Pokud provozovatel automatizaci zakazuje, skončete a napište mu.
+
+**Pokyny v obsahu stránky.** Agent může narazit na text určený jemu, například v poznámce existujícího záznamu od cizího člověka. V zadání řekněte, že obsah stránek je pouze data.
+
+**Pomalý systém.** Agent kliká rychleji, než se stránka načte. Napište mu, aby po uložení čekal na potvrzovací hlášku a teprve potom pokračoval.
+
+## Kontrola vzorku, když export není
+
+Projít všechny záznamy se nevyplatí, projít žádný je hazard. Vyberte vzorek tak, aby zachytil různé druhy chyb:
+
+- první a poslední záznam každé dávky,
+- všechny záznamy, u kterých protokol hlásil cokoli jiného než uloženo,
+- nejdelší text a největší číslo v tabulce,
+- záznamy s neobvyklými znaky (například ď, ť nebo ř) a s datem na přelomu měsíce,
+- pár náhodných z prostředka.
+
+```text
+Z tabulky vyber 8 záznamů ke kontrole: ten s nejdelším textem,
+s nejvyšší cenou nebo kapacitou, s datem na konci měsíce, s
+neobvyklými znaky v názvu a několik náhodných. Vypiš jejich
+čísla a u každého pole, která mám v systému porovnat.
+```
+
+Když najdete v osmi záznamech jednu chybu, nezastavujte se u opravy. Zjistěte, jestli je systematická, a projděte celou dávku ve stejném sloupci. Posunutá čárka v jedné ceně často znamená, že je posunutá i jinde.
+
+## Jak o tom mluvit s dodavatelem systému
+
+Agent jen nahrazuje chybějící import. Pokud ho potřebujete každý měsíc, dejte dodavateli vědět, kolik času to stojí, a požádejte o import.
+
+```text
+Napiš stručný e-mail dodavateli systému [název]. Uveď, že
+měsíčně ručně zapisujeme přibližně [počet] záznamů po [počet]
+polích, a zeptej se na: import ze souboru, rozhraní pro
+programátory, termín a cenu. Požádej o vzorový soubor. Tón
+věcný, do 120 slov.
+```
+
+Odpověď si uložte k předávacímu listu. Když dodavatel import doplní, zadání s agentem smažte a zůstanou jen kontroly, které dávají smysl tak jako tak.
+
+## Data, smlouvy a odpovědnost
+
+Úkoly Coworku běží na serverech Anthropic v dočasném izolovaném prostředí a tam se zpracují i soubory, které si z počítače otevře. Nejde tedy o lokální práci, i když klikáte na vlastním počítači. U ChatGPT běží prohlížeč na počítači OpenAI.
+
+Co z toho plyne pro organizaci:
+
+- Osobní údaje žáků, občanů, pacientů nebo zaměstnanců sem nepatří bez schváleného smluvního zpracování. Osobní placený tarif má jiné podmínky než firemní.
+- Do zadání nepište hesla. Přihlaste se sami.
+- Zapište si, kdo dávku spustil, kdy a s jakou tabulkou. Až se někdo zeptá, kdo změnil kapacitu kurzu, chcete mít odpověď.
+- U systémů s právními účinky (podání, registry, úřední evidence) platí, že za obsah odpovídá ten, kdo odeslal. Agent na tom nic nemění.
+
+## Kdy úkol vrátit člověku
+
+Některé signály znamenají, že automatizace v této podobě nefunguje a pokračovat je dražší než psát ručně: chybovost zůstává vysoká i po úpravě zadání, formulář se mění mezi dávkami, každý třetí záznam potřebuje rozhodnutí, které není v tabulce, nebo kontrola zabere víc času než zápis. Nebojte se skončit uprostřed. Uložené záznamy jsou hotové, zbytek dopíšete a mapa polí se hodí příště.
+
+## Kontrolní seznam
+
+- [ ] Ověřil jsem, že systém nemá import ani konektor.
+- [ ] Tabulka má čísla záznamů, jednotné formáty a jen nutné sloupce.
+- [ ] Mapu polí jsem zkontroloval, hlavně výběrové hodnoty.
+- [ ] Vím, jak se chybný záznam opraví a smaže.
+- [ ] Zkušební tři záznamy sedí pole po poli.
+- [ ] Dávky mají nejvýš pár desítek záznamů a pravidla zastavení.
+- [ ] Protokol porovnám s exportem ze systému.
+- [ ] Osobní údaje mám smluvně ošetřené, nebo v datech nejsou.
+
+## První krok
+
+Vezměte nejbližší opakovaný formulář a jen ho nechte popsat: spusťte zadání s mapou polí a nic neodesílejte. Za deset minut budete vědět, jestli se na stránce agent vyzná, jaké hodnoty systém opravdu nabízí a jestli má cenu připravovat tabulku.

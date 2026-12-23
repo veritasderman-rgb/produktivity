@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~months of custom development"
 date: "2026-08-16"
-updated: "2026-08-16"
+updated: "2026-12-23"
 tldr: >-
   A homemade internal CRM isn’t a project for a software company — it’s five
   tables in PostgreSQL, a handful of security policies, and a simple web app
@@ -111,7 +111,7 @@ In the [guide on the brand as a system](/tipy/firma-brand-voice-brozura-web-crm)
 
 The core idea: **a small company doesn’t need a CRM with a hundred features — it needs five tables that match how it actually operates, and a database that enforces on its own who’s allowed to do what.** Everything else is a bonus layer. That’s exactly what makes building your own CRM realistic even for a company with no developer: Claude Code drafts the SQL, the policies, and the app; you decide and approve.
 
-Read it phase by phase — they follow the order you build in: data, locks, integrations, cost reckoning, the build itself. Every phase has copy-paste prompts; replace the brackets with your own details. And the principle from the previous guide holds from the very first line: company and personal data belong only in a paid account with contractual data protection, never in an anonymous free chat.
+Read it phase by phase — they follow the order you build in: data, locks, integrations, cost reckoning, the build itself. Every phase has copy-paste prompts; replace the brackets with your own details. And the principle from the previous guide holds from the very first line: company and personal data belong only in an account with contractual data protection, never in an anonymous free chat.
 
 One more thing before we start: this guide is written for someone who has never seen SQL, never set up a database, and hears the word “migration” and thinks of birds. Before every block of code and every prompt there’s a sentence explaining what’s about to happen and what you’ll see — so you never run anything blind. Readers with more experience can skip the explanatory passages; the code and the prompts work the same for both groups. If you need to get comfortable working with Claude first, start with the [beginner’s guide](/tipy/ai-zacatecnik-instalace-a-rozdily) and come back here.
 
@@ -186,7 +186,7 @@ Almost no company starts from zero. The typical sources worth exporting:
 - **Invoices.** Your invoicing tool can export data — and invoices are the most reliable source of tax IDs, billing addresses, and actual amounts. Where the spreadsheets and the invoices disagree, trust the invoices.
 - **Communication history.** Don’t import whole email threads; pull out only the facts about the relationship — when the last meeting happened, what was agreed. Leave the rest in your inbox; a CRM isn’t an email archive.
 
-Where do you upload these exports? The most comfortable option is Claude Cowork — a desktop mode that works over a folder of files: set up a folder called “crm-source-data,” drop every export into it, and Cowork sees them all at once. Alternatively, you can upload files one by one into a conversation on claude.ai. Either way, the rule from the introduction applies: customer personal data only in a paid account.
+Where do you upload these exports? The most comfortable option is Claude Cowork — work in the desktop app over a folder of files: set up a folder called “crm-source-data,” drop every export into it, and Cowork sees them all at once. Alternatively, you can upload files one by one into a conversation on claude.ai. Either way, the rule from the introduction applies: customer personal data only in a paid account.
 
 Here’s what happens now and what you’ll see: the first prompt doesn’t clean anything — it just maps the terrain. It returns a summary table (file, number of records, columns, problems) and a list of findings; none of your files change. Working with data rewards the same rhythm as the brochure in the previous guide: draft, approve, only then build.
 
@@ -442,9 +442,9 @@ It’s worth picturing the attack concretely, since “call the API directly” 
 
 Three terms that decide the security of the whole build. The **anon key** identifies your project and is public — assume everyone has it; on its own it grants no rights to data, it just opens the door to the API, behind which RLS stands guard. The **JWT** is a signed token a user gets when they sign in; it carries their identity, and the database reads `auth.uid()` from it — the signature guarantees nobody forged it themselves. Policies look up the role in `profiles`; you can also embed it in the token as a custom claim (faster, but then the role only updates on the next sign-in — an unnecessary optimization for six people). The **service role key** bypasses RLS entirely — a master key for server-side jobs like a data import. It belongs exclusively in server-side environment variables, never in the browser and never in git; a key that was ever committed to a repository is compromised even after you delete it.
 
-Exactly where to find both keys in the dashboard: left-hand menu, bottom, **Project Settings** (the gear icon), then **API Keys**. The page shows two rows. The first, `anon` `public`, is a long string starting with “eyJ,” with a Copy button next to it — that’s the anon key, the one allowed into your app’s code. The second, `service_role` `secret`, is hidden behind a Reveal button — deliberately: only uncover it the moment you’re pasting it into a server-side environment variable, and never print it anywhere, not even into a chat with Claude. Right next to it, in the **Data API** section of the same Project Settings, is the **Project URL** — your project’s API address, shaped like “your-project-address.supabase.co”; the app needs exactly that pair. If the page doesn’t match this description (Supabase reshuffles its dashboard now and then), search the project settings for “API” and “keys” — the two keys are always kept together.
+Exactly where to find both keys in the dashboard: open **Settings → API Keys** in your project and pick the **Publishable and secret API keys** tab. There are two keys. The **publishable key** (starts with `sb_publishable_`) is public and may go into your app’s code; this guide calls it the anon key. The **secret key** (starts with `sb_secret_`) bypasses RLS and is what this guide calls the service role key: copy it only at the moment you paste it into a server-side environment variable, and never print it anywhere, not even into a chat with Claude. The **Connect** button at the top of the project shows the **Project URL** together with the publishable key, which is the pair your app needs. Supabase rearranges its dashboard from time to time, so if the page looks different, search the settings for “keys”.
 
-Newer projects offer a different naming instead of the anon/service_role pair: **publishable key** and **secret key** — the logic is identical: publishable is the public one that goes in the app, secret is the server-side one that must never leave it. This guide sticks with the established anon and service role names, since you’ll see them in older documentation and in most other guides.
+Older guides show keys called `anon` and `service_role` (long strings starting with “eyJ”). Supabase is retiring them, in early 2027 according to its documentation, so build a new project on the publishable and secret keys from the start. The logic is identical, and one sentence in your brief to Claude Code covers it: “Use the new publishable and secret keys, not the legacy anon and service_role ones.”
 
 Before you let colleagues loose on the system, actually test the role matrix. Here’s what happens now and what you’ll see: the prompt below has Claude Code set up three test accounts and try every operation with each one; the output is a color-coded matrix of allowed/denied. It takes a few minutes and it’s the single most important test in the whole build:
 
@@ -600,9 +600,9 @@ The total: **74 USD plus the domain, roughly 1,600 CZK a month — around 19,000
 
 ### Against that: off-the-shelf CRMs and agency implementations
 
-Off-the-shelf CRMs charge per user per month. A rough price list as of August 2026, at Czech market rates (21 CZK to the dollar), for the Czech CRM vendors a small company runs into first: Raynet CRM runs 449 to 1,199 CZK per user per month depending on the tier — roughly 21 to 57 USD, or 19 to 48 USD with annual billing — eWay-CRM starts at 300 CZK (about 14 USD) per user per month with annual billing, Pipedrive runs 14 to 79 USD per user per month with annual billing, and HubSpot has a cheap starter tier on paper, but the features people actually buy a CRM for live in the Professional tier at roughly 90 USD per user per month, plus paid onboarding running into the tens of thousands of crowns one-time.
+Off-the-shelf CRMs charge per user per month. Rough monthly prices, at Czech market rates (21 CZK to the dollar), for the vendors a small Czech company runs into first: according to its [price list valid from 4 December 2026](https://raynet.cz/cenik/), Raynet CRM costs 449 CZK (Start), 949 CZK (Professional) or 1,199 CZK (Ultimate) per user per month excluding VAT (the other prices date from August 2026); eWay-CRM starts at 300 CZK (about 14 USD) per user per month with annual billing, Pipedrive runs 14 to 79 USD per user per month with annual billing, and HubSpot has a cheap starter tier on paper, but the features people actually buy a CRM for live in the Professional tier at roughly 90 USD per user per month, plus paid onboarding running into the tens of thousands of crowns one-time.
 
-For a team of five, that means: **roughly 18,000 CZK (about 860 USD) a year at the cheapest tiers, around 24,000 CZK for Raynet Start — and 48,000 to 100,000 CZK a year for mid-tier plans**, the ones that actually include reporting and automations comparable to what you build here with views. Add what the price lists don’t print in bold: surcharges for API access, storage, advanced features — and, above all, growth: a seventh employee means a seventh license.
+For a team of five, that means: **roughly 1,500 CZK a month at the cheapest tiers (eWay, Pipedrive Lite with annual billing), 2,245 CZK for Raynet Start, and about 4,700 to 8,300 CZK a month for mid and higher tiers**, the ones that actually include reporting and automations comparable to what you build here with views. Add what the price lists don’t print in bold: surcharges for API access, storage, advanced features — and, above all, growth: a seventh employee means a seventh license.
 
 The second comparison figure is **implementing an off-the-shelf CRM through an agency or a vendor**: for a small Czech company, a one-time deployment and customization runs roughly 20,000 to 80,000 CZK, and well over 100,000 CZK for more complex integrations — and that’s just the implementation, the monthly license runs alongside it. Custom CRM development from a software company is an entirely different league, typically in the hundreds of thousands. Against that stands your version: four evenings and a weekend of your own time, plus a Claude subscription.
 
@@ -624,7 +624,6 @@ A comparison for a team of five to six people, prices as of August 2026, 21 CZK 
 | --- | --- | --- | --- |
 | One-time, to start | 0 CZK + 4 evenings and a weekend of work | 0 CZK (onboarding on higher tiers can run into the tens of thousands) | roughly 20,000-80,000 CZK |
 | Monthly | about 1,600 CZK for the whole company | about 1,500-8,300 CZK depending on tier | CRM license + possible support |
-| Annually | about 19,000 CZK | about 18,000-100,000 CZK | implementation + annual license |
 | Sixth and further users | 0 CZK | a full extra license | a full extra license |
 | A new column or view | same day, an evening with Claude | depends on what the tier allows | a change request: thousands of CZK, weeks |
 | Data and jurisdiction | your own database in the EU | at the vendor, per contract | at the vendor, per contract |
@@ -758,9 +757,9 @@ Right now the app only runs on your computer — deployment means getting it ont
 It’s a collapsible section right on the import screen (and you’ll find it anytime later under the project’s **Settings → Environment Variables**). The form has two fields, **Key** (the variable’s name) and **Value**, plus an Add button. This is where every secret goes — exactly the ones that must never appear in code. For our CRM, you’ll enter four, one at a time:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL        # Project URL from Supabase (Project Settings -> Data API)
-NEXT_PUBLIC_SUPABASE_ANON_KEY   # anon key (Project Settings -> API Keys)
-SUPABASE_SERVICE_ROLE_KEY       # service role key -- WARNING, no NEXT_PUBLIC_ prefix
+NEXT_PUBLIC_SUPABASE_URL        # Project URL from Supabase (Connect button)
+NEXT_PUBLIC_SUPABASE_ANON_KEY   # publishable key (Settings -> API Keys)
+SUPABASE_SERVICE_ROLE_KEY       # secret key -- WARNING, no NEXT_PUBLIC_ prefix
 BREVO_API_KEY                   # Brevo API key (SMTP & API -> API Keys)
 ```
 
@@ -921,7 +920,7 @@ And at the end of the week, a short retro, fifteen minutes: what was annoying, a
 ## What you get out of it
 
 - **Time:** no more hunting for “which is the current spreadsheet” and retyping contacts between files — for a team the roastery’s size, a sober 25 to 40 hours a month dissolved into searching. The dormant-customers overview is ready in seconds instead of an hour of digging through spreadsheets — and, crucially, it actually gets done.
-- **Money:** a fixed cost of around 1,600 CZK a month for the whole company (at August 2026 prices) instead of a per-user license for an off-the-shelf CRM, which for five people runs 18,000 to 100,000 CZK a year depending on the tier — plus caught departures: one wholesale customer reached in time pays for the system for the year. To be sober about it: the savings show up only once it’s bedded in; the first month costs you evenings.
+- **Money:** a fixed cost of around 1,600 CZK a month for the whole company (at August 2026 prices) instead of a per-user license for an off-the-shelf CRM, which for five people runs roughly 1,500 to 8,300 CZK a month depending on the tier — plus caught departures: one wholesale customer reached in time pays for the system for the year. To be sober about it: the savings show up only once it’s bedded in; the first month costs you evenings.
 - **Peace of mind:** data in a single EU database, roles enforced by the database, consent with a date and a source, keys nowhere near git. When a customer or an authority asks, you answer from records, not from memory.
 - **Quality:** customer relationships stop depending on what’s in someone’s head and phone. Illness, vacation, or a salesperson leaving no longer carries off half the company’s memory.
 

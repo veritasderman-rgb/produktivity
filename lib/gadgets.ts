@@ -67,8 +67,8 @@ export const gadgetCategories: GadgetCategory[] = [
         name: "Sluchátka s aktivním potlačením hluku",
         nameEn: "Noise-cancelling headphones",
         blurb: {
-          cs: "Sony WH-1000XM5, Bose QuietComfort nebo AirPods Pro — ticho na přání v openspace i doma.",
-          en: "Sony WH-1000XM5, Bose QuietComfort or AirPods Pro — silence on demand, in an open office or at home.",
+          cs: "Sony WH-1000XM6, Bose QuietComfort nebo AirPods Pro — ticho na přání v openspace i doma.",
+          en: "Sony WH-1000XM6, Bose QuietComfort or AirPods Pro — silence on demand, in an open office or at home.",
         },
         why: {
           cs: "Jediný gadget, u kterého se investice vrací každý den: hluboká práce i tam, kde to jinak nejde.",
@@ -148,8 +148,8 @@ export const gadgetCategories: GadgetCategory[] = [
         name: "Ergonomická myš",
         nameEn: "An ergonomic mouse",
         blurb: {
-          cs: "Logitech MX Master s horizontálním kolečkem a gesty, nebo vertikální myš proti bolesti zápěstí.",
-          en: "Logitech MX Master with a horizontal wheel and gestures, or a vertical mouse to save your wrist.",
+          cs: "Logitech MX Master 4 s horizontálním kolečkem a gesty, nebo vertikální myš proti bolesti zápěstí.",
+          en: "Logitech MX Master 4 with a horizontal wheel and gestures, or a vertical mouse to save your wrist.",
         },
         why: {
           cs: "Programovatelná tlačítka + kolečko na palec = desítky ušetřených pohybů denně. Zápěstí poděkuje.",
@@ -157,7 +157,7 @@ export const gadgetCategories: GadgetCategory[] = [
         },
         links: {
           cs: [alza("Logitech MX Master")],
-          en: [amazon("Logitech MX Master 3S")],
+          en: [amazon("Logitech MX Master 4")],
         },
       },
     ],

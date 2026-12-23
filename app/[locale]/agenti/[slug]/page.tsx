@@ -24,7 +24,7 @@ import { SaveButton } from "@/components/SaveButton";
 import { JsonLd, articleJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/components/JsonLd";
 import { annotateGlossary } from "@/lib/annotate";
 import { extractHeadings, flatText, slugify } from "@/lib/toc";
-import { formatReviewed, reviewedLabel } from "@/lib/reviewed";
+import { formatReviewed, lastModifiedIso, reviewedLabel } from "@/lib/reviewed";
 import { isLocale, otherLocale, localePath, type Locale } from "@/lib/i18n";
 import { ogImage } from "@/lib/og";
 import { articleOpenGraph, metaDescription, metaTitle } from "@/lib/seo";
@@ -96,7 +96,7 @@ export async function generateMetadata({
       locale,
       image: ogImage(article.title, locale),
       published: article.date,
-      modified: article.updated ?? article.date,
+      modified: lastModifiedIso(article),
     }),
   };
 }
@@ -161,7 +161,7 @@ export default async function AgentArticleDetail({
           title: article.title,
           description: article.excerpt,
           datePublished: article.date,
-          dateModified: reviewedIso,
+          dateModified: lastModifiedIso(article),
           section: track.name,
           tldr: article.tldr,
           citations: article.sources,
