@@ -2,7 +2,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-// @ts-expect-error skript bez typů
 import { spust, zkontroluj, zprava } from "../scripts/overeni-navodu.mjs";
 
 const navod = (slug: string) => ({ slug, titul: slug, telo: "Klikněte na **Nastavení** a zvolte Export." });
