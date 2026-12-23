@@ -29,6 +29,11 @@ vzestupně: nikdy neověřené první, pak nejstarší ověření. Z fronty vezm
 tolik článků, kolik stihneš **důkladně** — radši 3 skutečně ověřené než 10
 proklikaných. Výstup: slug, titul, tested, kategorie.
 
+Podklady umí připravit i workflow **Overeni navodu**
+(`scripts/overeni-navodu.mjs`): projde velké návody bez `tested` a vrátí zprávu
+s nálezy a odkazy. Texty nemění. `tested` se zapisuje až poté, co nálezy
+u konkrétního článku někdo projde a opraví.
+
 ## 2. Co u článku ověřovat
 
 Přečti celé tělo `content/tipy/<slug>.mdx` a každé ověřitelné tvrzení
