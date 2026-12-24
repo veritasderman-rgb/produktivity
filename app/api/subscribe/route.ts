@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isRateLimited, MAX_EMAIL_LENGTH } from "@/lib/api-guard";
 import { brevoListId, sendConfirmationEmail, type Locale } from "@/lib/optin";
 
 const ERR = {
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
   const locale: Locale = rawLocale === "en" ? "en" : "cs";
   const err = ERR[locale];
 
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (typeof email !== "string" || email.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: err.badEmail }, { status: 400 });
   }
 
@@ -57,6 +58,10 @@ export async function POST(req: Request) {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey || !brevoListId(locale)) {
     return NextResponse.json({ error: err.notReady }, { status: 503 });
+  }
+
+  if (isRateLimited(req, "subscribe", 10)) {
+    return NextResponse.json({ error: err.failed }, { status: 429 });
   }
 
   // Dvojité potvrzení: teď odchází jen e-mail s odkazem. Kontakt se v Brevo

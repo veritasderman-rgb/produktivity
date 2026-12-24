@@ -51,3 +51,29 @@ export function isBotSubmission(hp: unknown, elapsed: unknown): boolean {
 export function clip(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
+
+/** Horní limit délky e-mailové adresy (RFC 5321). */
+export const MAX_EMAIL_LENGTH = 254;
+
+const hits = new Map<string, number[]>();
+
+/**
+ * Pojistka proti hromadnému odesílání formulářů z jedné adresy. Počítadlo žije
+ * v paměti instance, takže jde o brzdu, ne o tvrdý limit; na ten je potřeba
+ * pravidlo ve Vercel Firewall.
+ *
+ * Vrací `true`, když adresa v daném okně limit vyčerpala.
+ */
+export function isRateLimited(req: Request, bucket: string, limit: number, windowMs = 10 * 60_000): boolean {
+  // Na Vercelu obě hlavičky nastavuje platforma, klient je nepodvrhne.
+  const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  if (!ip) return false;
+  const now = Date.now();
+  if (hits.size > 5000) hits.clear();
+  const key = `${bucket}:${ip}`;
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+  const limited = recent.length >= limit;
+  if (!limited) recent.push(now);
+  hits.set(key, recent);
+  return limited;
+}

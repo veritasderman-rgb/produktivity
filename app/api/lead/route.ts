@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clip, isBotSubmission } from "@/lib/api-guard";
+import { clip, isBotSubmission, isRateLimited, MAX_EMAIL_LENGTH } from "@/lib/api-guard";
 
 // Poptávka školení — kontakt jde do Brevo s tagem "skoleni-lead".
 // Vyžaduje env BREVO_API_KEY (a volitelně BREVO_SKOLENI_LIST_ID).
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   }
 
   const email = data.email;
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (typeof email !== "string" || email.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Zadejte platný e-mail." }, { status: 400 });
   }
 
@@ -33,6 +33,13 @@ export async function POST(req: Request) {
           "Formulář právě spouštíme. Napište mi prosím zatím napřímo — odkaz najdete na stránce O projektu.",
       },
       { status: 503 },
+    );
+  }
+
+  if (isRateLimited(req, "lead", 10)) {
+    return NextResponse.json(
+      { error: "Odeslání se nepovedlo. Zkuste to prosím znovu." },
+      { status: 429 },
     );
   }
 
