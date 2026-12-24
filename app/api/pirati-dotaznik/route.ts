@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isBotSubmission } from "@/lib/api-guard";
+import { isBotSubmission, isRateLimited } from "@/lib/api-guard";
 import { neon } from "@neondatabase/serverless";
 import {
   GRAFIKA,
@@ -168,6 +168,11 @@ export async function POST(req: Request) {
   const dbUrl = process.env.DATABASE_URL;
   if (!dbUrl) {
     return NextResponse.json({ error: ERR.notReady }, { status: 503 });
+  }
+
+  // Vyšší limit: poslanecký klub může vyplňovat ze stejné kancelářské adresy.
+  if (isRateLimited(req, "pirati-dotaznik", 40)) {
+    return NextResponse.json({ error: ERR.failed }, { status: 429 });
   }
 
   const recs = doporuc({ uroven, nastroje, grafika, placenyUcet, kbMcp, pojmy, zroutCasu, ocekavani });

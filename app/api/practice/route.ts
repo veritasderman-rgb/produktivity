@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clip, isBotSubmission } from "@/lib/api-guard";
+import { clip, isBotSubmission, isRateLimited, MAX_EMAIL_LENGTH } from "@/lib/api-guard";
 
 type Locale = "cs" | "en";
 
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
   if (name.length < 2 || name.length > 100) {
     return NextResponse.json({ error: err.badName }, { status: 400 });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: err.badEmail }, { status: 400 });
   }
   if (role.length < 2 || role.length > 120) {
@@ -101,6 +101,10 @@ export async function POST(req: Request) {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: err.notReady }, { status: 503 });
+  }
+
+  if (isRateLimited(req, "practice", 10)) {
+    return NextResponse.json({ error: err.failed }, { status: 429 });
   }
 
   const block = (label: string, value: string) =>
