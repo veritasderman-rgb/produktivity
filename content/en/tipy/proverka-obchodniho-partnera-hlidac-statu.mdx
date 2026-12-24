@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer", "samosprava"]
 keys: []
 saves: "~hours of research and the risk of an unpaid invoice"
 date: "2026-08-16"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   The most expensive piece of information about a business partner is the one you
   learn only after you've signed. Yet a surprising amount of it is public: insolvencies,
@@ -74,7 +74,7 @@ faq:
     a: >-
       Enforcement/garnishment proceedings (the central enforcement register is a
       paid lookup), financial statements and the collection of documents (justice.cz),
-      beneficial owners (the beneficial ownership register), debts to social security
+      beneficial owners (the beneficial ownership register is not open to the public), debts to social security
       administration and health insurers (not public — ask for a certificate of no
       debt), real-estate holdings in the land registry, and of course anything
       private: obligations between companies, disputes in progress, reputation in
@@ -82,7 +82,7 @@ faq:
       these cases.
 ---
 
-The most expensive sentences in business sound innocent: "They're a proven company, they do a lot of work" and "It's a big company, surely they'll pay." Both usually get said right before signing — and both can be replaced with facts in under an hour, because a surprising amount of information about Czech companies is publicly available: who owns them, whether they're in insolvency, whether they've faced criminal prosecution, how much they take from the state, and which political party they sponsor. The problem was never that the data doesn't exist. The problem is that it sits in six different registries, each with its own search interface, and nobody wants to dig through court filings on a Friday afternoon when the contract "has to be signed."
+The most expensive sentences in business sound innocent: "They're a proven company, they do a lot of work" and "It's a big company, surely they'll pay." Both usually get said right before signing — and both can be replaced with facts in under an hour, because a surprising amount of information about Czech companies is publicly available: who owns them, whether they're in insolvency, whether they have a final criminal conviction, how much they take from the state, and which political party they sponsor. The problem was never that the data doesn't exist. The problem is that it sits in six different registries, each with its own search interface, and nobody wants to dig through court filings on a Friday afternoon when the contract "has to be signed."
 
 That's exactly the problem Hlídač státu's MCP server solves: it plugs Hlídač's data straight into Claude, so instead of clicking through registries you hold a guided conversation — company name, company ID, a series of checks, interpretation. But connecting the server is only half the story. **The other half is that the output of a vetting session shouldn't be a chat answer — it should be a document: a one-page risk profile, versioned and updatable with a single prompt before every subsequent contract.** You won't find a chat answer six months from now; you'll open a document in git or Notion, have it updated, and see what's changed. It's the same line of thinking we used in the guide on [building a brand as a system](/tipy/firma-brand-voice-brozura-web-crm) to build a brand voice and a brochure: one concrete situation, an inventory, a single source of truth, derived outputs, an editable asset — and security and costs handled honestly at the end.
 
@@ -144,7 +144,7 @@ The exact list of tools may change, but at the time of writing the server covers
 
 - **Identifying entities:** finding a company or institution by name (`find_legal_entity_by_name`), basic business information about an entity (`get_legal_entity_business_info`), subsidiaries (`get_subsidiaries_of_legal_entity`), finding people and politicians by name (`find_persons_by_name`, `find_politicians_by_name`), and a person's detail with their engagements in companies and offices (`get_person_detail`).
 - **Register of Contracts:** full-text and structured contract search (`search_contracts`), the detail of a specific contract including amendments (`get_contract_detail`), contract categories (`list_contract_categories`), and a summary of an entity's business with the state (`get_business_with_government`).
-- **Existential risks:** insolvency records by company ID (`find_insolvency_records_by_ico`), records of criminal proceedings against companies by company ID (`find_criminal_records_by_ico`), and unreliable VAT payer status (`get_unreliable_vat_payer_status`).
+- **Existential risks:** insolvency records by company ID (`find_insolvency_records_by_ico`), records of corporate convictions by company ID (`find_criminal_records_by_ico`), and unreliable VAT payer status (`get_unreliable_vat_payer_status`).
 - **Money from the state:** subsidy search (`search_subsidies`) and the detail of a specific subsidy (`get_subsidy_detail`).
 - **Political ties:** party sponsorship by a specific company (`find_party_sponsoring_by_company`), by a specific person (`find_party_sponsoring_by_person`), donations received by a party (`find_party_sponsors`), and general search across sponsorship records (`find_party_sponsoring_records`).
 - **Public-sector context:** an institution's K-index (`get_kindex_for_legal_entity`), politicians' salaries (`get_politician_salaries`), decisions of the antitrust office UOHS (`search_uohs_decisions`, `get_uohs_decision_detail`), legislation in preparation (`search_veklep_legislation`, `get_veklep_legislation_detail`), and lists of government offices by type (`list_government_offices_by_type`).
@@ -166,7 +166,7 @@ We'll use the same arc as the guide on [building a brand as a system](/tipy/firm
 3. **One source of truth.** The output is a single document — the risk profile — and every decision happens on top of it. Not five chats, three screenshots, and a note on your phone.
 4. **Derived outputs.** From the profile you derive what you actually need: a yes/no/conditional decision, specific contract adjustments (advances, retention, payment terms), talking points for the negotiation. The profile isn't the goal — it's the source you derive the goal from.
 5. **An editable asset.** The profile is a versioned file in git or a page in Notion. You update it with a single prompt before the next contract and — this is the whole point — you see the diff against the last state. That nothing changed is itself information.
-6. **Security.** The API token stays out of prompts and repositories, profiles are treated as internal documents with their own handling rules, sensitive reasoning stays in an account with contractual data protection.
+6. **Security.** The API token stays out of prompts and repositories, profiles are treated as internal documents with their own handling rules, sensitive reasoning stays in an account with a data processing agreement.
 7. **Honest costs.** What's free, what costs money, and what costs time — laid out qualitatively and without illusions, at the end of the guide.
 
 If you take away one thing from this whole article, make it point 5. Vetting as a one-off event has a lousy return: you do it once, with enthusiasm, for your biggest partner — and then never again. Vetting as a living document has a compounding return: the first pass costs an hour, every update costs minutes, and over time a portfolio of profiles becomes institutional memory you can't buy. We'll come back to that compounding return in the section on re-checking a portfolio.
@@ -224,7 +224,7 @@ Date of check: [2026-08-16] | Checked by: [name] | Version: [1]
 ## Findings from public data (Hlídač státu, [date])
 | Check | Result | Note |
 | --- | --- | --- |
-| Insolvency (debtor) | [clean / finding] | [detail, case number] |
+| Insolvency (debtor) | [clean per ISIR / finding / verify in ISIR] | [detail, case number] |
 | Insolvency (creditor) | [number of records] | [what it indicates] |
 | Corporate criminal record | [clean / finding] | [detail] |
 | Unreliable VAT payer | [no / YES] | [since when] |
@@ -361,7 +361,7 @@ The three checks in this phase answer the hardest question of the whole vetting 
 
 ### Insolvency: role first, then time, then outcome
 
-The insolvency register is a public list of bankruptcy proceedings. Hlídač can pull records by IČO — but "the company has a record in the insolvency register" is a sentence that means nothing without three clarifications:
+The insolvency register is a public list of bankruptcy proceedings. Hlídač can pull records by IČO. Watch out: without the journalist or Admin role, the MCP server returns only [proceedings of tracked subjects](https://mcp.api.hlidacstatu.cz/doc). An empty result therefore does not mean a clean register, so always check insolvency by IČO directly at isir.justice.cz. And even when something turns up, "the company has a record in the insolvency register" is a sentence that means nothing without three clarifications:
 
 **Role.** Insolvency proceedings involve debtors and creditors — and the register records both. A company as **debtor** is the bad news. A company as **creditor** means it filed a claim against someone who went under — which says nothing bad about the company itself; it says something about its customers. Jana's client had exactly this in the register: two entries as creditor. For Jana that's actually useful context — the client's customers are going bankrupt, so its cash flow may be tight, and that may well be the reason behind the sixty-day payment terms; one more reason to ask for an advance, one less reason to fear fraud.
 
@@ -382,11 +382,12 @@ and for each record found, distinguish:
 Run the same check for the IČOs of companies from the director's
 past engagements: [IČO, IČO]. Give the output as rows for the profile's
 findings table, with separate rows for "insolvency — debtor" and
-"insolvency — creditor." If you find nothing, write explicitly
-"no record as of [date]" — not just a blank.
+"insolvency — creditor." If nothing comes back, write "Hlídač
+returned nothing as of [date], verify in ISIR". A regular account
+only gets tracked subjects, so this is no proof of a clean register.
 ```
 
-The phrase "no record as of [date]" isn't pedantry. An insolvency petition could arrive tomorrow — that's why the profile dates every check, and why re-checking exists. And one more trap: the absence of a record in the model's answer isn't the same as the absence of a record in the register. For a check that a decision worth hundreds of thousands rests on, verify the key result by clicking through — either on Hlídač or directly on isir.justice.cz using the case number. AI proposes, a human confirms; here that applies literally.
+A dated note that you still have to verify isn't pedantry. Write "no record" into the profile only after checking isir.justice.cz. An insolvency petition could arrive tomorrow — that's why the profile dates every check, and why re-checking exists. And one more trap: the absence of a record in the model's answer isn't the same as the absence of a record in the register. For a check that a decision worth hundreds of thousands rests on, verify the key result by clicking through — either on Hlídač or directly on isir.justice.cz using the case number. AI proposes, a human confirms; here that applies literally.
 
 ### Corporate criminal records
 
@@ -394,9 +395,10 @@ A less widely known fact: legal entities in Czechia have carried their own crimi
 
 ```text
 Next in the check on IČO [12345678]: check corporate criminal records.
+The register shows convictions only,
+you cannot learn about ongoing prosecutions from it.
 If a record exists, list:
-1. What the offense was and what stage the case is at — a final
-   conviction, or just proceedings underway?
+1. What the offense was and whether the conviction is final
 2. When the act took place and when the decision was made
 3. What penalty the company received (fine, ban from public
    procurement, publication of the judgment...)
@@ -408,11 +410,11 @@ no judgmental adjectives, I'll form my own assessment. If there's no
 finding, write "no record as of [date]."
 ```
 
-Interpretation calls for a level head in two directions. First: **proceedings underway are not a conviction.** Presumption of innocence applies to companies the same as to people, and vexatious criminal complaints are a real thing in competitive rivalries. A record of ongoing proceedings belongs in the profile as a fact with a question mark, not as a verdict. Second: for a final conviction, read the offense and the timing. A company convicted eight years ago of tax evasion, with new management and clean since then, is a different story from a company convicted last year of harming a creditor — which is exactly what you, as a creditor, are worried about. And for suppliers on public contracts, a ban from public procurement is a critical penalty: if your collaboration depends on the partner being allowed to supply the state, this penalty kills it outright.
+Interpretation calls for a level head in two directions. First: **the criminal record shows convictions only.** You can't learn about an ongoing prosecution from it, so "no record" means only "no conviction on file". If you know about a prosecution from elsewhere, remember that proceedings underway are not a conviction. Presumption of innocence applies to companies the same as to people. Ongoing proceedings belong in the profile as a fact with a question mark, not as a verdict. Second: for a final conviction, read the offense and the timing. A company convicted eight years ago of tax evasion, with new management and clean since then, is a different story from a company convicted last year of harming a creditor — which is exactly what you, as a creditor, are worried about. And for suppliers on public contracts, a ban from public procurement is a critical penalty: if your collaboration depends on the partner being allowed to supply the state, this penalty kills it outright.
 
 ### Unreliable VAT payer status: an unassuming check with a direct impact on you
 
-The third check is the fastest of them all, and the only one that hits you financially, even if the partner never goes bankrupt. The tax authority keeps a public list of unreliable VAT payers — companies that seriously breached their tax obligations. The point for you: **if you do business with an unreliable payer, you become liable for the VAT that payer fails to remit.** That's not an abstract risk — it's a mechanism by which someone else's tax debt can become yours.
+The third check is the fastest of them all, and the only one that hits you financially, even if the partner never goes bankrupt. The tax authority keeps a public list of unreliable VAT payers — companies that seriously breached their tax obligations. The point for you: **if you receive a taxable supply from an unreliable payer, you become liable for the VAT on it that the payer fails to remit.** That's not an abstract risk — it's a mechanism by which someone else's tax debt can become yours. One exception is worth knowing: construction and assembly work between two VAT payers falls under the reverse charge (Section 92e of the VAT Act). The customer declares the tax, so on Roman's facade work this liability would practically not arise. Unreliable status is still a warning sign. Check the tax regime with your accountant.
 
 ```text
 Last existential check for IČO [12345678]: is the company listed as
@@ -439,7 +441,9 @@ context: [new client, wants 60-day payment terms, project worth
 roughly two months of capacity].
 
 Run: insolvency (distinguish debtor/creditor, ongoing/closed),
-corporate criminal records, unreliable VAT payer status.
+corporate criminal records, unreliable VAT payer status. An empty
+insolvency result from Hlídač is not a clean register, mark it
+"verify at isir.justice.cz".
 
 Output: a table of check / result / date, followed by a traffic-light
 rating with reasoning — red only for an ongoing insolvency as debtor,
@@ -457,7 +461,7 @@ The existential checks were hunting for problems. The fourth phase hunts for som
 
 ### The Register of Contracts: everything one table of contracts can tell you
 
-A quick reminder of the mechanics: since mid-2016, public institutions have had to publish contracts above a statutory threshold in the Register of Contracts, or the contracts are void. For vetting, that yields a golden rule and its limit. The golden rule: **a claim about working for the state is 100% testable.** The limit: the register only contains contracts with public institutions above the threshold — it says nothing about a partner's business with private companies, and smaller contracts below the threshold aren't in it either. So absence from the register isn't a finding by itself; the finding is absence from the register combined with a claim like "we do work for the region."
+A quick reminder of the mechanics: since mid-2016, public institutions have had to publish contracts above CZK 50,000 excluding VAT in the Register of Contracts (with exceptions); contracts concluded from 1 July 2017 are void without publication. For vetting, that yields a golden rule and its limit. The golden rule: **a claim about working for the state is 100% testable.** The limit: the register only contains contracts with public institutions above the threshold — it says nothing about a partner's business with private companies, and smaller contracts below the threshold aren't in it either. So absence from the register isn't a finding by itself; the finding is absence from the register combined with a claim like "we do work for the region."
 
 ```text
 Continuing the check on IČO [12345678]: the Register of Contracts.
@@ -505,6 +509,8 @@ stated" — don't guess at it.
 ```
 
 ### Subsidies: money, dependency, and a sensitive history
+
+One warning first. Since 12 December 2026 subsidies have been a [paid database](https://mcp.api.hlidacstatu.cz/doc) on Hlídač. Without a subscription you get only a limited number of trial queries, after which a query is refused. Don't record a refused query as "no subsidies". Current terms are in [Hlídač's price list](https://www.hlidacstatu.cz/cenik).
 
 The subsidy records show how much a company draws from the state and from EU funds. For vetting purposes, there are three ways to read it. The first is simple: subsidies are income — a company built on subsidy-funded projects is vulnerable to changes in the programs, which is information about stability. The second reading is a cross-check: subsidy history intersects with the criminal check from Phase 3 — subsidy fraud is one of the most common corporate offenses, so heavy subsidy drawdown plus a criminal record in that area is a combination you don't want to overlook. The third reading is positive: successfully completed subsidy projects mean the company has gone through the provider's strict audits — the administrative discipline that subsidies enforce shows up in everyday invoicing too.
 
@@ -670,7 +676,8 @@ the client wants 60-day payment terms.
 1. Confirm the IČO matches the company [name from the email] — if
    not, stop
 2. Existential triage: insolvency (debtor vs. creditor!), criminal
-   records, unreliable VAT payer
+   records, unreliable VAT payer. An empty insolvency result from
+   Hlídač is not a clean register, I will check isir.justice.cz myself
 3. Contracts with the state as an indirect reference: does the
    company supply public institutions repeatedly and over a long
    period?
@@ -698,13 +705,13 @@ The real treasure, though, is the **collection of documents**: financial stateme
 
 ARES, run by the Ministry of Finance, aggregates basic data from all the registries (commercial, trade licensing, VAT...) under one IČO. Free, with an open API. For vetting, it serves as a second source to confirm identification — and as a quick check of trade licenses: does the partner actually hold the license for the activity it's offering you? For skilled trades and regulated trade licenses, that's not a formality.
 
-### The central enforcement register: the one paid item in a basic check
+### The central enforcement register: a paid lookup outside Hlídač
 
 Enforcement/garnishment proceedings are the blind spot in everything we've covered so far — they're neither in the insolvency register nor on Hlídač. The central enforcement register is run by the Chamber of Executors, and looking someone up is a paid lookup (per query; check the register's website for current rates). Whether every check deserves a paid query is up to you; in practice, a proportionality rule works well — for a contract where you're handing the counterparty an advance or two months of work, it's a cheap insurance policy; for a small order, it isn't. An active enforcement proceeding against a company that wants money from you upfront is a red-category finding.
 
 ### The beneficial ownership register
 
-Who actually owns the company? For simple s.r.o.'s, the commercial register will tell you, but for multi-layered structures, the answer is the beneficial ownership register (esm.justice.cz) — a partial extract is publicly available for free. What you mainly want to know: is the beneficial owner a traceable person, or does the chain end in an opaque foreign structure? Opacity isn't a crime, but for a partner you might one day need to collect from, it's good to know there's somewhere to collect from.
+Who actually owns the company? For simple s.r.o.'s, the commercial register will tell you, but for multi-layered structures, the answer used to be the beneficial ownership register (esm.justice.cz). Since 17 December 2025, however, it [has not been open to the public](https://esm.justice.cz/). Look for owners in the commercial register and, for complex structures, ask the counterparty for its beneficial owner information. What you mainly want to know: is the beneficial owner a traceable person, or does the chain end in an opaque foreign structure? Opacity isn't a crime, but for a partner you might one day need to collect from, it's good to know there's somewhere to collect from.
 
 ### The VAT payer register and published accounts
 
@@ -738,15 +745,15 @@ items off as I go.
 | What you're checking | Hlídač státu via MCP | Where else, and how |
 | --- | --- | --- |
 | Company identification, IČO, ties between people | Yes — finding entities, person detail, subsidiaries | Cross-check: justice.cz (full extract incl. history), ARES (free) |
-| Insolvency | Yes — records by IČO, role, status | Case detail: isir.justice.cz (free) |
-| Corporate criminal records | Yes — by IČO | Primary source: the public register of corporate criminal records (free) |
+| Insolvency | Only partly — a regular account gets tracked subjects only | Always check by IČO at isir.justice.cz (free) |
+| Corporate criminal records | Yes — by IČO, convictions only | Primary source: an extract from the criminal register of legal entities (paid) |
 | Unreliable VAT payer | Yes — status | Before paying: the VAT payer register, including published accounts (free) |
 | Contracts with the state, amendments | Yes — a strong point: full text, details, summaries | Primary source: Register of Contracts (free), but harder to search directly |
-| Subsidies | Yes — search and detail | Provider sources — scattered; Hlídač aggregates them |
-| Party sponsorship, K-index, UOHS, salaries, VeKLEP | Yes — unique aggregation, not found together elsewhere | Practically no substitute in one place |
+| Subsidies | Yes — paid database, only trial queries free | Provider sources — scattered; Hlídač aggregates them |
+| Party sponsorship, K-index, UOHS, salaries (paid), VeKLEP | Yes — unique aggregation, not found together elsewhere | Practically no substitute in one place |
 | Enforcement/garnishment | No | Central enforcement register — paid query |
 | Financial statements, financial health | No | Collection of documents on justice.cz (free); Claude can analyze the PDF |
-| Beneficial owners | No | esm.justice.cz — partial extract, free |
+| Beneficial owners | No | Register not public; ask the counterparty, check the commercial register |
 | Trade licenses | Only marginally | ARES / the trade licensing register (free) |
 | Social security and health insurance debts | No — not public | Certificate of no outstanding debt from the counterparty |
 | Real estate holdings | No | Land registry (free lookup, paid extracts) |
@@ -792,7 +799,8 @@ Once you have more than a few profiles — a smaller company could easily have t
 Quarterly portfolio re-check. Here's the table of partners with IČOs
 and traffic lights [paste / link to portfolio.md].
 
-For each IČO, run a shortened check: insolvency (debtor role only),
+For each IČO, run a shortened check: insolvency (debtor role only; mark an empty
+result from Hlídač "verify in ISIR"),
 criminal records, unreliable VAT payer status, and for partners
 marked as [dependent on public contracts] also significant changes
 in the Register of Contracts over the last quarter.
@@ -849,7 +857,7 @@ It's worth running this "ethics proofread" over any profile more than one person
 Security notes were scattered through the text; here they are gathered together, because together they form a system — short, but without exceptions.
 
 - **Hlídač's API token is a key to your account.** It belongs in your MCP client's configuration or a password manager. Never in a prompt, a shared document, or a repository with profiles in it — git history doesn't forget, and a token that was ever in it is a compromised token. If you suspect it's been exposed, rotate the token in your profile at api.hlidacstatu.cz.
-- **Run checks in an account with contractual data protection.** The registry data is public, but your vetting conversation isn't: it contains who you're vetting, why, what terms you're preparing, and what you're worried about — in other words, your business strategy. That doesn't belong in an anonymous free chat.
+- **Run checks ideally in a business account (Team or Enterprise).** Those come under [commercial terms with a data processing agreement](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa); on a personal Pro or Max account, at least turn off using chats to improve models in Settings → Privacy. The registry data is public, but your vetting conversation isn't: it contains who you're vetting, why, what terms you're preparing, and what you're worried about — in other words, your business strategy. That doesn't belong in an anonymous free chat.
 - **Profiles are sensitive documents.** A private repository or a restricted Notion section, access limited to the people who decide on contracts, and the rule from the ethics section: a profile never leaves the company. If you use git, consider keeping profiles separate from repositories that outside contractors can access.
 - **The agent reads, a human changes things.** A scheduled re-check may read registries and draft a summary; writing to profiles, changing traffic lights, and any communication with the counterparty goes through a human. For vetting, this matters double, because a mistake here isn't measured in typos, but in damaged reputation.
 - **Don't turn vetting into a pretext for collecting data on people.** These safeguards protect the counterparty too — and, incidentally, a dated version history of the profile is also your own evidence that you handled the data proportionately and in a business context.
@@ -858,9 +866,9 @@ Security notes were scattered through the text; here they are gathered together,
 
 No numbers here — they change, and you'll find them at the source; but everyone deciding whether to introduce this kind of vetting deserves to know the shape of the costs.
 
-**What's free.** The vast majority of the data layer: a basic Hlídač státu account, the public registries (justice.cz, ARES, isir, the Register of Contracts, the VAT payer register, a partial extract from the beneficial ownership register, land-registry lookups). Czech transparency infrastructure is above average by European standards, and this guide lives off it.
+**What's free.** A large part of the data layer: a basic Hlídač státu account, the public registries (justice.cz, ARES, isir, the Register of Contracts, the VAT payer register, land-registry lookups). Czech transparency infrastructure is above average by European standards, and this guide lives off it.
 
-**What costs money.** A business AI assistant account with contractual data protection — a company most likely already has this for other tasks, so vetting is incremental value on top. Queries to the central enforcement register. Possibly higher-tier access to Hlídač's API for heavy use — the terms are in their documentation. And for large contracts, paid commercial reports or legal due diligence — this guide doesn't replace them, but makes sure you order them with full information, and only where it's worth it.
+**What costs money.** A business AI assistant account with a data processing agreement — a company most likely already has this for other tasks, so vetting is incremental value on top. Queries to the central enforcement register. Subsidy and salary databases on Hlídač beyond the trial limit. An extract from the criminal register of legal entities. Possibly higher-tier access to Hlídač's API for heavy use — the terms are in their documentation. And for large contracts, paid commercial reports or legal due diligence — this guide doesn't replace them, but makes sure you order them with full information, and only where it's worth it.
 
 **What costs time — and how that changes.** The first check, while you're still learning the process: an evening. The second: an hour. A routine check following the template: under half an hour, plus manual checks proportionate to the stakes. A quarterly portfolio re-check: minutes of your time reviewing the routine's output. Against that stands the cost of the alternative, which isn't worth glossing over: an unvetted partner always reveals itself eventually — sometimes just via an overdue invoice, an advance swallowed into a bankruptcy estate, or liability for someone else's VAT. Roman, from our opening scenario, has this math worked out precisely — and his three hundred thousand crowns is a sum against which this entire toolkit is cheap, even in its most expensive configuration.
 
@@ -882,7 +890,7 @@ No numbers here — they change, and you'll find them at the source; but everyon
 - **Notion with the connector** — for non-technical teams: a partner database, profiles as pages, version history; Claude reads and writes to them through the connector, while approval stays with you.
 - **justice.cz (the register plus the collection of documents) and isir.justice.cz** — primary sources for the manual layer: full extracts, financial statements, insolvency case files. Free and no registration required; Claude can then analyze the downloaded statement PDFs.
 - **ARES and the VAT payer register** — quick cross-checks of identification, licenses, and published accounts before you pay.
-- **The central enforcement register** — the one paid item in the basic set; worth the query for contracts involving an advance or heavy exposure.
+- **The central enforcement register** — a paid lookup outside Hlídač; worth the query for contracts involving an advance or heavy exposure.
 
 ## What you get out of it
 

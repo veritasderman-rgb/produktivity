@@ -7,14 +7,14 @@ audience: ["vyvojar"]
 keys: []
 saves: "~3 hrs a week"
 date: "2026-08-12"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   MCP is an open standard that works like USB-C for AI: plug in a connector once and
   the assistant sees straight into your mail, calendar, Notion, or Drive — no more
   shuttling data back and forth. You proceed one connector at a time, read-only for
-  the first week, with permissions set by the least-privilege principle. A connector
-  is permission to read and prepare, not to send or pay — anything with an
-  outward-facing consequence is approved by a human.
+  the first week, with permissions set by the least-privilege principle. Treat a connector
+  as permission to read and prepare. It can also act, so block actions with an
+  outward-facing consequence or require approval for them.
 faq:
   - q: "Does a connector mean AI has access to all my data?"
     a: >-
@@ -26,7 +26,7 @@ faq:
   - q: "How should I set connector permissions?"
     a: >-
       By the least-privilege principle: read instead of write whenever it's enough,
-      a narrower scope instead of a wider one (one folder, not the whole drive),
+      a narrower scope instead of a wider one (one workspace, not the whole company),
       work account for work things, and no permission granted “just in case.” The
       proven sequence: one connector to start, a week of read-only, then write —
       and the next connector only after that.
@@ -65,7 +65,7 @@ The most common way people use AI is also the most labor-intensive: find somethi
 
 This guide goes deep. First we'll get clear on what MCP is and isn't — without that, people make bad decisions about permissions. Then we'll cover your first connection, the least-privilege principle, an overview of the main connectors with ready-made scenarios and prompts, the security side including a risk almost nobody talks about, a look at building your own MCP server for internal systems, and finally the payoff for all of it: connectors are the prerequisite for routines and agents that work without you. Every phase has prompts you can copy; just fill in the brackets.
 
-Two principles apply across this whole guide. **A connector is permission to read and prepare, not to send or pay.** Anything with an outward-facing consequence — a sent email, a transfer, a deleted file, a canceled meeting — gets approved by a human. And **the content of your mail and documents flows through a connector**: sensitive material belongs strictly on a business account with contractual data protection, not a free chat, and anonymize whatever can be anonymized. Where MCP fits into the bigger picture is covered in [the chapter on AI and automation](/prirucka/ai-a-automatizace).
+Two principles apply across this whole guide. **Treat a connector as permission to read and prepare, not to send or pay.** It doesn’t enforce that line by itself: depending on the service, it can send an email, delete a file, or cancel a meeting. Block those actions in the settings or require approval. And **the content of your mail and documents flows through a connector**: sensitive material belongs strictly on a business account (Team, Enterprise, or API) with a data processing agreement, not on a free chat or a personal Pro or Max plan, and anonymize whatever can be anonymized. Where MCP fits into the bigger picture is covered in [the chapter on AI and automation](/prirucka/ai-a-automatizace).
 
 ## A typical scenario
 
@@ -108,7 +108,7 @@ The second crucial part: a connector runs under **your own** account and your ow
 Turning everything on at once is the fastest route to confusion — you won't know what came from where, and at the first odd answer you'll turn the whole thing off. Do it this way instead:
 
 1. **One connector to start.** In claude.ai's connector settings, turn on the tool you spend the most time in. Usually that's mail or a document store. The connector directory has ready-made integrations for hundreds of services — from mail and calendar through Notion, Slack, and Drive to design tools or ad management.
-2. **Sign in and read the permissions screen.** This is the one place where what the assistant is allowed to do actually gets decided, and the one thing people click through without reading. Read the whole thing.
+2. **Sign in and read the permissions screen.** People click through it without reading, yet it shows what you’re allowing with the service. Read the whole thing. Then in Claude open **Customize → Connectors**, pick the connector, and under **Tool permissions** set everything that changes something to **Blocked** or **Needs approval**.
 3. **A week of read-only.** For the first few days, ask only for things that don't change anything — search, summarize, compare. You'll get a feel for what the connector can do, and more importantly, how often it gets things wrong.
 4. **Only then, writing.** Drafting an email, creating a page, proposing an event. Even here, a draft is a draft — sending stays with you.
 5. **Add a second connector.** Once the first one feels routine. The real power is in combining them, but that only makes sense once you trust each tool on its own.
@@ -117,7 +117,7 @@ Turning everything on at once is the fastest route to confusion — you won't kn
 
 A rule that's held in IT for decades and gets forgotten with connectors: **grant exactly what your scenario needs, and nothing more.** Not because something is about to be abused, but because permissions nobody granted can't be misused.
 
-In practice that means four things. **Read instead of write**, whenever that's enough — summarizing a week of mail doesn't require the ability to delete anything. **A narrower scope instead of a wider one**: one shared folder, not the whole drive; one workspace, not the whole company. **A work account for work things**, a personal one for personal things — mixed-up connectors are the fastest way for company data to end up in a personal summary. And **no permission “just in case”**: if you turn it on because “it might come in handy,” nobody will be watching it, because nobody knows it exists.
+In practice that means four things. **Read instead of write**, whenever that's enough — summarizing a week of mail doesn't require the ability to delete anything. **A narrower scope instead of a wider one**: the Google Drive connector sees what your account sees, so you limit scope mainly through which account you connect and what it can access; for services with workspaces, connect one, not the whole company. **A work account for work things**, a personal one for personal things — mixed-up connectors are the fastest way for company data to end up in a personal summary. And **no permission “just in case”**: if you turn it on because “it might come in handy,” nobody will be watching it, because nobody knows it exists.
 
 Before you enable a connector, say the scenario out loud: what will I actually ask the assistant to do? If the answer is “search and summarize,” you don't need write access.
 
@@ -306,7 +306,7 @@ You'll get a walkthrough that usually makes it obvious right away where it went 
 
 ### What flows through a connector
 
-A connector is exposure of content — mail, documents, messages. So one rule applies without exceptions: **sensitive data only on a business account with contractual data protection, and even there, as little as possible.** Clients' personal data, payroll, health information, trade secrets. If a scenario can be built so the assistant works with anonymized or aggregated data, build it that way.
+A connector is exposure of content — mail, documents, messages. So one rule applies without exceptions: **sensitive data only on a business account (Team, Enterprise, API) with a data processing agreement, and even there, as little as possible.** A paid personal Pro or Max plan doesn’t give you that protection. Clients' personal data, payroll, health information, trade secrets. If a scenario can be built so the assistant works with anonymized or aggregated data, build it that way.
 
 Before you turn on a connector over a system that holds personal data at your company, talk to whoever is responsible for data protection there. It's not a formality: a connector changes where data flows, and that's exactly the kind of change someone should evaluate beforehand, not after. The broader process is in [the guide to rolling out AI at a company](/tipy/ai-ve-firme-kompletni-pruvodce).
 
@@ -334,7 +334,7 @@ Then suggest which connectors or which permissions I could
 turn off without losing anything.
 ```
 
-You'll get material for a quarterly cleanup. Take the “don't know” column seriously — those are connectors you turned on and never used, exactly the ones that should go. Put a recurring reminder in your calendar for the review; without it, the collection of permissions just keeps growing.
+You'll get material for a quarterly cleanup. Take the “don't know” column seriously, but it only means Claude can’t tell from the conversations available to it. Before turning a connector off, check for yourself whether you use it. Put a recurring reminder in your calendar for the review; without it, the collection of permissions just keeps growing.
 
 ## Phase 6: a custom MCP server for your company
 
@@ -355,6 +355,8 @@ A custom server is work for a developer and costs time. It's worth it when at le
 Without the technical details, the project looks like this. Someone describes **what questions the assistant should be able to answer** — and that's a job for people in operations, not IT. From that comes a list of capabilities the server will offer: “find an order by number,” “return stock status for a product,” “list a client's invoices for a period.” Each capability has a clearly defined input and output.
 
 Then comes a decision **about permissions**: what the server may only read, what it may create, and above all, who gets access to what through it. The key decision here is whether permissions are derived from the logged-in person — which is almost always the right answer — or whether the server runs under a single technical account that sees everything. The second option is simpler, and it's the most common design mistake.
+
+Settle one technical condition with IT before you commission anything. Claude connects to a remote server from Anthropic’s cloud, so the server must be reachable from the internet (HTTPS, port 443), or your firewall must allow Anthropic’s IP addresses. On Enterprise you can use an MCP tunnel. Otherwise a system hidden behind a VPN might not work once it’s built.
 
 Next comes **deployment and operation**: where the server runs, how it's monitored, what gets logged. And **maintenance**, because the system underneath it will keep changing.
 
@@ -417,7 +419,7 @@ Connectors on their own speed up work you'd be doing anyway. The real leap comes
 
 ### From a request to a routine
 
-When you use some prompt the same way every week, it's a candidate for a **scheduled task** — a routine that runs on a schedule and delivers you the finished result. You don't have to write the Monday meeting prep from Phase 3 every Monday; it can be waiting for you Monday morning. The tip on [routines over mail and calendar](/tipy/claude-rutiny-posta-kalendar) covers this in detail.
+When you use some prompt the same way every week, it's a candidate for a **scheduled task** — a routine that runs on a schedule and delivers you the finished result. Scheduled tasks are on paid plans only, and if a tool requires approval, a task may wait for you or finish without it. You don't have to write the Monday meeting prep from Phase 3 every Monday; it can be waiting for you Monday morning. The tip on [routines over mail and calendar](/tipy/claude-rutiny-posta-kalendar) covers this in detail.
 
 The rule for routines is simple and non-negotiable: **a routine ends with a draft or a brief, not an action.** It prepares a summary, drafts a reply, flags an approaching deadline. Sending, confirming, and paying stay with a human — for something running unsupervised, that holds even more than it does for a conversation you're watching in real time.
 
@@ -447,11 +449,11 @@ That's exactly why it's worth setting connectors up properly now, even while you
 ## Common mistakes
 
 - **Turning on every connector at once.** You lose track of what came from where, and at the first strange answer, you turn everything off. One connector, a week, then the next.
-- **Clicking through the permissions screen.** It's the one place where what the assistant is allowed to do actually gets decided. Reading it takes a minute.
+- **Clicking through the permissions screen.** And then not checking the connector’s **Tool permissions**. Both together take a few minutes.
 - **Granting write access when read would do.** The cheapest security measure in the world is a permission you never granted.
 - **Letting a routine send things.** Anything that runs unsupervised should end with a draft. A sent email can't be taken back, and with content the assistant read from somewhere else, you never know what was hidden inside it.
 - **Mixing work and personal accounts.** Company data in a personal summary is an unpleasant surprise you find out about too late.
-- **Uploading sensitive data into a free chat.** Personal data, payroll, and health information belong only on a business account with contractual data protection — and even there, in the smallest scope necessary.
+- **Uploading sensitive data into a free chat.** Personal data, payroll, and health information belong only on a business account with a data processing agreement — and even there, in the smallest scope necessary.
 - **Never reviewing permissions.** A collection of connectors just keeps growing. A quarterly fifteen-minute review handles it.
 - **Trusting an answer with no sources.** When a claim has no link to a document or message, you have no way to tell whether the assistant found it or filled it in.
 
@@ -476,4 +478,4 @@ That's exactly why it's worth setting connectors up properly now, even while you
 
 An advanced trick: write yourself a **one-page description of your work** — what your projects are called, who's who, where things tend to be stored, what your week looks like — and save it into the standing context the assistant works from. Connectors then stop searching blind: “summarize what's new with Novák” suddenly means the right folder, the right channel, and the right people. The jump in answer quality is often bigger than the jump from one connector to three.
 
-And the closing rule to remember even if you forget everything else: **a connector is permission to read and prepare, not to send or pay.** Put a quarterly “connector review” reminder in your calendar, and when it comes up, turn off anything you haven't used in three months. Permissions you don't have can't be misused.
+And the closing rule to remember even if you forget everything else: **treat a connector as permission to read and prepare, not to send or pay, and set it up that way.** Put a quarterly “connector review” reminder in your calendar, and when it comes up, turn off anything you haven't used in three months. Permissions you don't have can't be misused.

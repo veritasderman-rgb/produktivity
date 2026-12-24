@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~4 hrs a week"
 date: "2026-08-11"
-updated: "2026-08-24"
+updated: "2026-12-24"
 tldr: >-
   A complete guide to automation from zero: what a trigger, action, branch, and run
   are, where AI fits in, and why the model is just one step in the middle, not the
@@ -123,7 +123,7 @@ Try saying your procedure aloud as one such sentence before building anything. I
 - **Time (a schedule)** — every day at 7:00, every Monday, the last day of the month. Nobody did anything; time simply passed. A note here: when the trigger is time and the data is reachable through a connector, you might not need a platform at all — a scheduled [Claude routine](/tipy/claude-rutiny-posta-kalendar) can be enough.
 - **An outside call (webhook)** — another system knocks on an address you gave it. This is the fastest and cheapest option, because the scenario wakes up exactly when something happened, not a second sooner.
 
-Hiding behind the first two is a fourth term: **polling.** The platform asks itself, every few minutes, “did anything new show up?” It looks like an event, but it's a timer running in a loop — and every check can count against your quota, even when nothing happened. That's why a webhook always beats polling, when the service supports one.
+Hiding behind the first two is a fourth term: **polling.** The platform asks itself, every few minutes, “did anything new show up?” It looks like an event, but it's a timer running in a loop — and every check can count against your quota, even when nothing happened. A webhook is faster and wastes no empty checks, so prefer it when both the service and your platform support it. Note that in Zapier, webhooks start on the paid Professional plan.
 
 ### Action: what the scenario does
 
@@ -145,11 +145,11 @@ Two helper steps do nothing on their own, but their absence makes scenarios brit
 
 This is where most budgets break, so pay attention. **A run is one wake-up of the scenario, from trigger to last step.**
 
-Platforms don't all bill the same way. Some count **runs** (one wake-up = one unit, regardless of steps). Others count **operations or tasks** (every executed step = one unit, so an eight-step scenario burns eight). The difference is tenfold, and you find out when your monthly quota runs out in week three.
+Platforms don't all bill the same way. Some count **runs** (one wake-up = one unit, regardless of steps). Others count **operations, credits, or tasks**, roughly the steps, so a long scenario burns several times more. The rules differ: Zapier doesn’t count triggers, filters, paths, or polling, and Make bills credits per module (an AI module can cost more). You find out when your monthly quota runs out in week three.
 
 Three practical rules follow, and they hold everywhere:
 
-1. **Filter right after the trigger.** A step that never runs costs nothing. A scenario that only discovers in step five that this item shouldn't have been processed just paid for four steps for nothing.
+1. **Filter right after the trigger.** A step that never runs costs nothing. A scenario that only discovers after several billed actions that this item shouldn't have been processed paid for them for nothing.
 2. **Don't use polling where a webhook will do.** Checking a mailbox every minute is forty-three thousand wake-ups a month, the vast majority of which find nothing.
 3. **Don't send the model more text than it needs.** An AI step is billed by the amount of text going in and out, and the gap between “send the whole email, signature and quoted history included” and “send just the message body” is often fivefold.
 
@@ -231,7 +231,7 @@ The most expensive beginner mistake: a seven-step scenario where one sentence in
 - The brief **changes often**, stays vague. Update a routine by rewriting one sentence; a platform scenario means remapping fields.
 - The output is **text for a person**: a draft, an overview, a list to approve.
 
-The typical example is a set of routines over mail and calendar, covered in full in the [Claude routines](/tipy/claude-rutiny-posta-kalendar) tip. If your task fits all four points, build it as a routine and skip the extra service.
+Routines, which Claude also calls scheduled tasks, come with paid plans only. The typical example is a set of routines over mail and calendar, covered in full in the [Claude routines](/tipy/claude-rutiny-posta-kalendar) tip. If your task fits all four points, build it as a routine and skip the extra service.
 
 ### You need a platform when…
 
@@ -292,9 +292,9 @@ Track four things:
 
 Zapier is the oldest and most widespread, and its main strength is sheer connector count: your app's odds of being there are the highest here. The editor is a simple stacked list, walks you through field mapping by hand, and your first scenario runs within twenty minutes.
 
-**Where it pinches:** the free tier, as of writing, is just for trying it out — a limited task count a month, and scenarios of only two steps: one trigger, one action. That rules out almost everything here, since “trigger, filter, AI step, write” alone is four steps. Zapier bills by task, so multi-step scenarios burn quota faster than expected. More complex logic — branching, loops, lists — is less clear than with the competition.
+**Where it pinches:** the free tier, as of writing, is just for trying it out — a limited task count a month, and scenarios of only two steps: one trigger, one action. That rules out almost everything here, since “trigger, filter, AI step, write” alone is four steps. Webhooks aren’t on the free plan, so for a first run use a trigger straight from the form, or a new spreadsheet row. Zapier bills by task, so multi-step scenarios burn quota faster than expected. More complex logic — branching, loops, lists — is less clear than with the competition.
 
-**AI and MCP:** Zapier has its own AI steps and assistants, and runs an MCP server exposing its actions to an AI assistant as tools. One catch: as of writing, MCP usage counts against the same quota as regular scenarios, so an AI assistant can burn through it on its own.
+**AI and MCP:** Zapier has its own AI steps and assistants, and runs an MCP server exposing its actions to an AI assistant as tools. One catch: from January 5, 2027 (noon US Eastern time), every successful MCP tool call costs one task from the same quota as regular scenarios, so an AI assistant can burn through it on its own. Until then, calls aren’t billed.
 
 **Pick it when:** you want a result today, have an unusual app you won't find elsewhere, and scenarios will stay simple.
 
@@ -302,15 +302,15 @@ Zapier is the oldest and most widespread, and its main strength is sheer connect
 
 Make builds a scenario on a canvas as a chain of round modules connected by lines. Sounds cosmetic, isn't: for branching, filters, and loops, Make is noticeably easier to read, and after a run you see right on the canvas how many items went down which branch and what was in them — the fastest way for a beginner to understand what a scenario is actually doing.
 
-**Where it pinches:** billed by operation, roughly per step, so a rich scenario burns through usage fast. The free tier, as of writing, allows on the order of a thousand operations a month, few simultaneously active scenarios, and a shortest run interval around fifteen minutes — plenty for learning, not production. Working with data structures (collections, arrays, aggregators) is powerful but has its own learning curve.
+**Where it pinches:** billed in credits, roughly per step, so a rich scenario burns through usage fast. The free tier, as of writing, gives 1,000 credits a month (an ordinary step costs one, AI modules can cost more), two active scenarios, and a shortest run interval of 15 minutes — plenty for learning, not production. Working with data structures (collections, arrays, aggregators) is powerful but has its own learning curve.
 
 **AI and MCP:** Make has ready-made LLM steps, its own agents, and MCP support. For our purposes, a plain “ask the model” step is enough — drop in a prompt, get back text or JSON.
 
-**Pick it when:** scenarios need branching and conditions, you want to see the data flow, and you don't mind counting operations.
+**Pick it when:** scenarios need branching and conditions, you want to see the data flow, and you don't mind counting credits.
 
-### n8n — an open platform you can run yourself
+### n8n — a platform you can run yourself
 
-n8n is a different category: open-source software you run on your own server, free with no run limit in that form — you only pay for the server. The editor is node-based like Make, with one crucial extra: drop in a step with your own code anywhere, doing something no ready-made block has a button for. A paid cloud version exists for those who'd rather not manage a server, billed by whole runs, not steps — a big win for long scenarios.
+n8n is a different category: software with publicly available source code under a fair-code license (not true open source), which you can run on your own server for your own use. In that form it’s free with no run limit, and you only pay for the server. The editor is node-based like Make, with one crucial extra: drop in a step with your own code anywhere, doing something no ready-made block has a button for. A paid cloud version exists for those who'd rather not manage a server, billed by whole runs, not steps — a big win for long scenarios.
 
 **Where it pinches:** self-hosting makes you the administrator. Updates, backups, crash recovery, certificates, uptime — all suddenly your job. Server down Friday evening, scenarios sit idle until Monday. n8n has fewer connectors than Zapier, though you won't notice for common apps, and gaps get covered with a generic API step.
 
@@ -322,9 +322,9 @@ n8n is a different category: open-source software you run on your own server, fr
 
 Power Automate is the automation platform built into Microsoft 365, and its biggest advantage is you probably already have it. When a company runs on Outlook, SharePoint, Teams, and Excel in the cloud, the connectors are within reach, sign-in runs through the company account, and IT sees what anyone built.
 
-**Where it pinches:** the standard/premium connector split is a trap you step in halfway through a build. A basic license builds scenarios over Microsoft services, but touch a database or outside system and you're in a different pricing tier. The free run allowance with Microsoft 365 is, as of writing, in the hundreds a month — fine for personal scenarios, not company-wide operations. The editor is wordier than the competition, error messages cryptic.
+**Where it pinches:** the standard/premium connector split is a trap you step in halfway through a build. A basic license builds scenarios over Microsoft services, but touch a database or outside system and you're in a different pricing tier. With Microsoft 365 you get standard connectors and, as of writing, a limit of 6,000 actions per user per 24 hours (every trigger and step counts, not the whole run). That covers ordinary scenarios; the real line is premium connectors. The editor is wordier than the competition, error messages cryptic.
 
-**AI and MCP:** built-in AI capabilities (AI Builder, assistants) are mostly behind a paywall, and their billing is being reworked as of writing. Nothing stops you from calling a language model over a plain API inside a flow instead.
+**AI and MCP:** built-in AI capabilities (AI Builder) are paid. Since November 2026, AI Builder credits have been giving way to Copilot Credits, bought separately (credits already granted run out with the contract). A plain API call to a model doesn’t get around a Microsoft 365 license either: the HTTP action is premium, so you need Power Automate Premium or a Process license.
 
 **Pick it when:** the company is all-Microsoft, IT wants oversight, and scenarios don't need to reach outside.
 
@@ -332,7 +332,7 @@ Power Automate is the automation platform built into Microsoft 365, and its bigg
 
 Shortcuts is the one entry here that doesn't run in the cloud at all — it runs on your device. The trigger can be time, location, plugging into a charger, opening an app, an incoming message, a Focus mode, or tapping a home-screen button. Something no cloud platform can do — and the reverse is just as true.
 
-**There's an AI step here too:** newer OS versions have an action sending text to a language model and returning the result as a variable, choosing an on-device model, Apple's cloud, or an external assistant. You can build “take the text from the clipboard, rewrite as a polite reply, save to Notes” without a single external service.
+**There's an AI step here too:** the Use Model action sends text to a language model and returns the result as a variable, choosing an on-device model, Apple's cloud, or an external assistant. You need iOS 26 or later (or the matching macOS and iPadOS) and an Apple Intelligence device, such as iPhone 15 Pro or iPhone 16 and later. Czech isn’t among the supported Apple Intelligence languages yet. You can build “take the text from the clipboard, rewrite as a polite reply, save to Notes” without a single external service.
 
 **Where it pinches:** personal, not a business tool. No team sharing, thin run history, annoying debugging, and nothing runs when the phone's off. Server-style tasks like “watch a form on a website” can't be built this way. More: [iPhone shortcuts and automation](/tipy/ios-zkratky-automatizace).
 
@@ -343,8 +343,8 @@ Shortcuts is the one entry here that doesn't run in the cloud at all — it runs
 Before adding another service, check what you already pay for — surprisingly often, it's enough:
 
 - **Mail rules** sort, archive, forward, and label — at no extra cost; how-to: [Outlook rules](/tipy/outlook-pravidla).
-- **Notion automations** can create a task, assign a person, or alert on a status change.
-- **Claude routines with connectors** handle “pull data from mail and calendar, write me a summary” without a single scenario.
+- **Notion automations** (custom ones on paid plans only) can create a task, assign a person, or alert on a status change.
+- **Claude routines with connectors** (paid plans) handle “pull data from mail and calendar, write me a summary” without a single scenario.
 - **Spreadsheet scripts** can recalculate and send a report on schedule.
 
 The rule: **every extra service is another account, another password, another place something can break.** Deciding between “add a platform” and “use what I already have” — start with the latter.
@@ -1561,7 +1561,7 @@ This is the most important chapter in a guide about automation, because it argue
 - **It's a relationship, not a data transfer.** A reply to a complaint, a thank-you, a condolence, negotiating a price. Automated politeness is worse than none — the recipient can tell.
 - **There are more exceptions than rules.** Stepping in on three cases out of ten means the scenario isn't saving time, just added a review step.
 - **The scenario would need permissions you wouldn't give an intern.** Sending under your name, deleting records, confirming orders. If the scope can't be narrowed, don't build it.
-- **It takes less than five minutes a month.** A classic trap: an annoying task feels expensive. Do the honest math — five minutes a month is an hour a year, and a build won't pay that back in ten years. Annoying isn't costly.
+- **It takes less than five minutes a month.** A classic trap: an annoying task feels expensive. Do the honest math — five minutes a month is an hour a year. If building and upkeep take more than ten hours, it won't pay off even in ten years. Annoying isn't costly.
 - **The inputs aren't stable.** A vendor sending invoices in a different format each time, a form with no required fields, source material that's text once and a photo next — the scenario fails on half the cases and you fix more than you'd have transcribed. Stabilize the input first, then automate.
 - **Nobody wants it.** A process whose owner insists there's no problem can't be automated — not technically, but humanly. Without someone who checks the output and wants it to work, the scenario freezes within a month.
 
@@ -1585,11 +1585,11 @@ On a borderline case, ask three questions out loud. **How many hours a year does
 
 - **Zapier** — the fastest path to a first working scenario, and the most connectors; the choice for simple scenarios.
 - **Make** — a visual editor where you see the data flow; clearer for conditions, branching, and loops.
-- **n8n** — an open platform you can run on your own server; the choice when data can't go to someone else's cloud, or you need a step with your own code.
+- **n8n** — a source-available platform you can run on your own server; the choice when data can't go to someone else's cloud, or you need a step with your own code.
 - **Power Automate** — when the company runs on Microsoft 365 and scenarios stay inside Outlook, SharePoint, Teams, and spreadsheets; watch the standard/premium connector line.
-- **Apple Shortcuts** — personal automation on your phone or Mac, with triggers the cloud can't touch (location, Focus mode, charging) and an on-device AI step; see [iPhone shortcuts and automation](/tipy/ios-zkratky-automatizace).
+- **Apple Shortcuts** — personal automation on your phone or Mac, with triggers the cloud can't touch (location, Focus mode, charging) and an on-device AI step (Apple Intelligence devices only); see [iPhone shortcuts and automation](/tipy/ios-zkratky-automatizace).
 - **The built-in automations you already have** — mail rules, Notion automations, inbox filters. When they're enough, skip the extra service.
-- **Claude routines with connectors** — when the trigger is time and the output is text for a person; how-to: [Claude routines](/tipy/claude-rutiny-posta-kalendar).
+- **Claude routines with connectors** (paid plans) — when the trigger is time and the output is text for a person; how-to: [Claude routines](/tipy/claude-rutiny-posta-kalendar).
 - **Claude Code or a custom script** — when a scenario needs to touch files or recompute data; see [scripts for non-developers](/tipy/ai-skripty-pro-nevyvojare).
 
 ## What you get out of it

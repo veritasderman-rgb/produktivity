@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~40 min a day"
 date: "2026-08-11"
-updated: "2026-08-12"
+updated: "2026-12-24"
 tldr: >-
   Instead of copying emails into a chat, you set up a routine that runs before you
   arrive: it goes through your inbox, prepares a draft in your tone for every
@@ -30,7 +30,9 @@ faq:
       taken back, and the difference between a draft and a sent message is the
       difference between an assistant and a risk. Once in a hundred emails
       you'd get damage the savings on the other ninety-nine can't cover. The
-      routine may read, write drafts, and label — nothing more.
+      routine may read, write drafts, and label — nothing more. A ban in the
+      instructions isn't enough: the Gmail connector in Claude can send mail, so
+      block the send and delete tools in its permissions.
   - q: "What if the model doesn't know the date or price it should put in a reply?"
     a: >-
       It must not invent it — the instructions tell it to leave a marker like
@@ -44,7 +46,8 @@ faq:
       involving a price or contractual term, and emotionally charged messages —
       the routine only lists those in the summary with a note on why. Exclude
       sensitive folders explicitly in the instructions, not with a “be careful”
-      rule. A draft on a sensitive matter is worse than no draft.
+      rule. That is still only an instruction: whatever AI must not see has to
+      stay out of the connected mailbox. A draft on a sensitive matter is worse than no draft.
   - q: "How do I tune the routine so drafts barely need edits?"
     a: >-
       Keep a corrections log for two weeks: write every draft edit down as a
@@ -54,7 +57,8 @@ faq:
       beats a long, complete one.
   - q: "Do I need a paid account for this?"
     a: >-
-      For work email, yes — the whole operation belongs on a work account with
+      Yes. Scheduled tasks in Claude come only with paid plans (Pro, Max, Ultra,
+      Team, Enterprise). Work email also belongs on a work account with
       contractual data protection, not a personal chat. Anonymize personal data
       in anything you feed the routine by hand: replace names, companies, and
       contract numbers with placeholders.
@@ -188,12 +192,12 @@ Connectors (built on the MCP protocol) are standardized links between AI and eve
 
 For this routine you need two: **mail** and **calendar**. The calendar isn't an extra nicety — without it, the routine will write "confirming that time" for a slot when you have three other meetings. With it, it can suggest "Wednesday morning doesn't work for me, Thursday after ten would."
 
-Before you turn anything on, go through three things. **What account this runs on:** work mail belongs on a work account with contractual data protection, not a personal chat. **What the connector can see:** usually your whole mailbox, not a single folder — you handle scoping through the routine's instructions, not permissions. **What it's allowed to write:** the right to save drafts and, optionally, add labels is enough. You don't need — and don't want — sending permission.
+Before you turn anything on, go through three things. **What account this runs on:** work mail belongs on a work account with contractual data protection, not a personal chat. **What the connector can see:** usually your whole mailbox, not a single folder — you handle scoping through the routine's instructions, not permissions. **What it's allowed to write:** the right to save drafts and, optionally, add labels is enough. The Gmail connector in Claude can also reply, send, forward, and delete, though, and the calendar connector can create, change, and delete events. Block whatever the routine doesn't need yourself.
 
 ### Setup step by step
 
 1. In your AI tool's settings, open the connector directory and connect your mail; you'll sign in with your account and approve the scope of permissions. Do the same for your calendar.
-2. Check exactly what you approved — for mail that's typically reading messages and creating drafts. If the option gives you a choice of a narrower scope, take the narrower one.
+2. Open Customize → Connectors, select Gmail, and under Tool permissions set the tools for sending, replying, forwarding, moving to trash, and marking as spam to **Blocked**. Block creating, editing, and deleting calendar events the same way. Leave reading, searching, and saving drafts on.
 3. Set up a **Project** (persistent context) named something like "Morning Mail" and put the rules card from Phase 1 into its instructions. The routine then doesn't need to receive the rules fresh every time, and you have them in one place that's easy to edit.
 4. Send yourself a test message so you have something to try it on.
 
@@ -226,7 +230,7 @@ Run this two days in a row before you let it start drafting. The "uncertain" col
 
 ## Phase 3: the routine's instructions and the scheduled task
 
-You have rules, you have mail connected. Now you turn that into a task that runs on its own every morning.
+You have rules, you have mail connected. Now you turn that into a task that runs on its own every morning. Scheduled tasks in Claude require a paid plan (Pro, Max, Ultra, Team, or Enterprise).
 
 ### Anatomy of a good instruction set
 
@@ -276,7 +280,8 @@ For the DRAFT group, write a reply per my rules card:
 
 4. SAVING
 Save every draft into the Drafts folder as a reply
-in the correct thread. NEVER send anything. Don't
+in the correct thread and keep the subject unchanged.
+NEVER send anything. Don't
 delete, archive, or edit any message.
 
 5. SUMMARY
@@ -287,9 +292,10 @@ At the end, write me a short overview:
 - the FLAG ONLY list with the reason you didn't draft a reply
 - what you were missing in the rules to decide
 Sort the summary by urgency, most pressing first.
+At the end of the summary, attach the full text of every draft.
 ```
 
-You'll get back a set of drafts and a summary you can read in a minute. Three places where the instructions most often break down: the time window (on a Monday, "since 6:00 p.m. the previous day" means Friday — spell that out explicitly), the `[FILL IN]` marker — check that the routine actually uses it instead of inventing plausible-looking numbers — and the ban on sending, which belongs in the instructions even when the connector can't send at all.
+You'll get back a set of drafts and a summary whose overview you can read in a minute. Three places where the instructions most often break down: the time window (on a Monday, "since 6:00 p.m. the previous day" means Friday — spell that out explicitly), the `[FILL IN]` marker — check that the routine actually uses it instead of inventing plausible-looking numbers — and the ban on sending. Keep it in the instructions, but don't rely on it: only a blocked tool technically stops a send.
 
 ### Templates for recurring questions
 
@@ -317,7 +323,11 @@ Put the templates into the Project next to the rules. Watch for one thing: templ
 
 ### Scheduled task: when to run it
 
-Save the instructions as a scheduled task (a routine) that runs on a schedule. **One to two hours before your own start time** (6:30 if you're in by 8:00), so it has time to finish. **Workdays only** — a weekend run produces drafts that don't hold on Monday. **One run a day is enough**; for very high volume, add a second one after lunch, but with a shorter window so it doesn't redo the same work twice.
+Save the instructions as a scheduled task (a routine) that runs on a schedule. Create it inside the "Morning Mail" project (under Scheduled tasks), because project instructions apply only to tasks in that project. If you can't create the task there, paste the rules card straight into the task.
+
+A task Claude creates for you starts in Auto mode and uses tools without asking. Open it and switch it to **Manual**. Before the first real morning, run it by hand and check that it follows your card and that saving drafts doesn't wait for approval. If it does wait, allow only draft saving for this task and leave sending and deleting blocked.
+
+Set the schedule like this: **One to two hours before your own start time** (6:30 if you're in by 8:00), so it has time to finish. **Workdays only** — a weekend run produces drafts that don't hold on Monday. **One run a day is enough**; for very high volume, add a second one after lunch, but with a shorter window so it doesn't redo the same work twice.
 
 If you want to go further and add calendar prep and day planning on top of mail, there's a broader setup in [routines across mail and calendar](/tipy/claude-rutiny-posta-kalendar).
 
@@ -400,12 +410,15 @@ Point 3 is there deliberately. Rules tend to just keep piling up, until a one-pa
 
 ### Weekly routine retrospective
 
-Once a week, ideally on a Friday, ask the routine about its own work. It sounds strange, but it works: the model has access to both what it wrote and what you actually sent, and the gap between the two is exactly the feedback you need.
+Once a week, ideally on a Friday, ask the routine about its own work. Gmail deletes a draft once you send it, and your edits overwrite it, so the original wording survives only in the morning summaries. Attach the whole week's summaries and have the model compare them with your sent mail. The gap between the two is exactly the feedback you need.
 
 ```text
 Run a retrospective on our morning email routine for this
-week. You have access to both my drafts and my sent mail,
-so compare what you prepared with what I actually sent.
+week. I'm attaching the morning summaries with the original
+wording of the drafts. Compare them with my sent mail: what
+you prepared versus what I actually sent.
+
+[insert the whole week's summaries]
 
 Return:
 1. NUMBERS: how many drafts you prepared this week, how many
@@ -439,13 +452,13 @@ This last phase isn't about what the routine can do, but about what you never le
 
 ### Never sending
 
-**AI proposes, the human approves.** For mail that means exactly one thing: the automation never gets permission to send a message. Not because the drafts are bad — they're often better than what you'd write at six in the morning. But a sent email can't be taken back, and the difference between a draft and a sent message is the difference between an assistant and a liability.
+**AI proposes, the human approves.** For mail that means exactly one thing: the automation must not send a message, and the sending tools stay blocked. Not because the drafts are bad — they're often better than what you'd write at six in the morning. But a sent email can't be taken back, and the difference between a draft and a sent message is the difference between an assistant and a liability.
 
 When someone at the company suggests "those routine replies could just go out on their own," the answer is: they could, and once every hundred emails it will cause damage that outweighs the savings on the other ninety-nine. The same goes for deleting and archiving — the routine may read, write drafts, and optionally apply labels. Nothing more.
 
 ### Sensitive matters stay out
 
-Exclude folders with HR, legal, and health matters from the routine entirely — not with a "be careful" rule, but by explicitly excluding the folder in the instructions. If such messages land in your main inbox and can't be separated out, narrow the routine down to a single safe category, like just messages from customers at one address.
+Exclude folders with HR, legal, and health matters explicitly in the instructions, not with a "be careful" rule. Keep in mind that this is only an instruction: the connector sees your whole mailbox. Whatever AI must never see has to stay out of the connected mailbox. Handle those matters at a different address, and if you can't, don't connect your mail through a connector.
 
 The whole operation belongs on a **work account with contractual data protection**, not a personal chat. Anonymize personal data in any material you feed the routine by hand (like those twenty emails for the tone analysis) — replace names, companies, and contract numbers with placeholders.
 
@@ -481,14 +494,14 @@ Point 5 is deliberate: the model can't see your company policy or your contracts
 - **Giving the routine permission to send.** The time saved is minimal, the risk is enormous. A draft you read is the entire point of this setup.
 - **Not tuning it after the first week.** A routine you never revisit freezes at about seventy percent accuracy. Ten minutes a week with the corrections log gets it to where you almost never have to step in.
 - **Not checking the numbers and dates in a draft.** A model can fill in a deadline, a price, or an order number in a perfectly plausible way even when it has nowhere to pull it from. That's why the `[FILL IN]` marker belongs in the instructions, and why checking for brackets before sending matters.
-- **Letting the rules bloat and forgetting sensitive folders.** A five-page manual is worse than one good page — the model starts cherry-picking from it. And folders with sensitive matters have to be excluded explicitly; relying on the routine to figure out on its own what counts as sensitive isn't a setup, it's a hope.
+- **Letting the rules bloat and forgetting sensitive folders.** A five-page manual is worse than one good page — the model starts cherry-picking from it. And folders with sensitive matters have to be excluded explicitly; relying on the routine to figure out on its own what counts as sensitive isn't a setup, it's a hope. Whatever AI must not see stays outside the connected mailbox.
 
 ## The best tools
 
-- **Claude with a mail and calendar connector** — you describe the routine in plain sentences, it runs on a schedule as a scheduled task, and it saves drafts straight into your mailbox; the rules live in a Project, so you edit them in one place.
+- **Claude with a mail and calendar connector** — you describe the routine in plain sentences, it runs on a schedule as a scheduled task, and it saves drafts straight into your mailbox; the rules live in a Project, so you edit them in one place. Scheduled tasks come only with paid plans.
 - **Projects (persistent context)** — a home for the rules card, reply templates, and the exceptions list; you don't have to resend them with every run.
-- **Built-in AI in mail (Gemini in Gmail, Copilot in Outlook)** — the fastest start with zero setup; but a draft only appears once you open the message, so it doesn't deliver the morning-time savings.
-- **Zapier, Make, and n8n** — for when you want to assemble the mail → model → draft chain step by step and connect it to other systems; n8n also runs on your own server, for when mail content can't leave the company. More in [automation with n8n and Zapier](/tipy/n8n-zapier-ai-automatizace).
+- **Built-in AI in mail (Gemini in Gmail, Copilot in Outlook)** — the fastest start with zero setup; you ask for a draft once you open the message. Automatic drafts on arrival can be built in Google Workspace Studio, depending on your plan and admin settings.
+- **Zapier, Make, and n8n** — for when you want to assemble the mail → model → draft chain step by step and connect it to other systems; n8n also runs on your own server. When mail content can't leave the company, the model has to run there too, for example via Ollama. More in [automation with n8n and Zapier](/tipy/n8n-zapier-ai-automatizace).
 - **Filters and labels in your mail** — irreplaceable as a first sieve: before the routine starts drafting, it should get a clean input, not notifications and mailing lists.
 
 ## What you get out of it
@@ -500,6 +513,6 @@ Point 5 is deliberate: the model can't see your company policy or your contracts
 
 ## Pro tip
 
-An advanced trick: have the routine write **two versions** of a draft for messages it flags as ambiguous — one short and businesslike, one longer and warmer. Just add the sentence "for messages where you're unsure of the tone I'd want, save two drafts and label them A and B in the subject line" to the instructions. Choosing between two finished versions takes ten seconds and is more accurate than rewriting one; after a week, you'll also see which variant you keep picking, and that's a rule ready to go straight into the card.
+An advanced trick: have the routine write **two versions** of a draft for messages it flags as ambiguous — one short and businesslike, one longer and warmer. Just add the sentence "for messages where you're unsure of the tone I'd want, save two drafts, label them A (shorter) and B (longer) in the summary, and keep the subject unchanged" to the instructions. A changed subject would break the reply out of its thread. Choosing between two finished versions takes ten seconds and is more accurate than rewriting one; after a week, you'll also see which variant you keep picking, and that's a rule ready to go straight into the card.
 
 And the final rule that overrides everything else: **the routine is an assistant, not a stand-in.** It may start a sentence for you, dig up context, and remind you of what you forgot. It may not send anything out on your behalf. The moment you move that boundary, you stop saving time and start buying risk.

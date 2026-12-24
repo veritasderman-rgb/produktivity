@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer", "novinar", "samosprava"]
 keys: []
 saves: "~hodiny rešerší a riziko neuhrazené faktury"
 date: "2026-08-16"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   Nejdražší informace o obchodním partnerovi je ta, kterou se dozvíte až po podpisu.
   Přitom velká část z nich je veřejná: insolvence, trestní záznamy firem, smlouvy se
@@ -64,14 +64,14 @@ faq:
       Co přes Hlídač státu nezjistím a musím jinam?
     a: >-
       Exekuce (centrální evidence exekucí je zpoplatněná), účetní závěrky a sbírku listin
-      (justice.cz), skutečné majitele (evidence skutečných majitelů), dluhy vůči správě
+      (justice.cz), skutečné majitele (evidence skutečných majitelů není veřejně přístupná), dluhy vůči správě
       sociálního zabezpečení a pojišťovnám (nejsou veřejné — chtějte potvrzení o
       bezdlužnosti), majetek v katastru a samozřejmě všechno soukromé: závazky mezi
       firmami, rozjednané spory, pověst v oboru. Návod má pro tyhle případy samostatnou
       sekci a srovnávací tabulku.
 ---
 
-Nejdražší věty v byznysu zní nevinně: „Je to prověřená firma, dělají toho hodně“ a „Velká společnost, ta snad zaplatí.“ Obě se obvykle říkají před podpisem — a obě se dají za necelou hodinu nahradit fakty, protože o českých firmách je veřejně dostupné překvapivé množství informací: kdo je vlastní, jestli na ně běží insolvence, jestli byly trestně stíhány, kolik berou od státu a komu sponzorují politickou stranu. Problém nikdy nebyl v dostupnosti dat. Problém je, že leží v šesti různých rejstřících, každý má jiné vyhledávání a nikdo se v pátek odpoledne, kdy se smlouva „musí podepsat“, nejde probírat soudními spisy.
+Nejdražší věty v byznysu zní nevinně: „Je to prověřená firma, dělají toho hodně“ a „Velká společnost, ta snad zaplatí.“ Obě se obvykle říkají před podpisem — a obě se dají za necelou hodinu nahradit fakty, protože o českých firmách je veřejně dostupné překvapivé množství informací: kdo je vlastní, jestli na ně běží insolvence, jestli byly pravomocně odsouzeny, kolik berou od státu a komu sponzorují politickou stranu. Problém nikdy nebyl v dostupnosti dat. Problém je, že leží v šesti různých rejstřících, každý má jiné vyhledávání a nikdo se v pátek odpoledne, kdy se smlouva „musí podepsat“, nejde probírat soudními spisy.
 
 Přesně tenhle problém řeší MCP server Hlídače státu: připojí data Hlídače přímo do Claude, takže se neproklikáváte rejstříky, ale vedete řízený rozhovor — jméno firmy, IČO, série kontrol, interpretace. Jenže samotné připojení je jen půlka příběhu. **Druhá půlka je, že výstupem prověrky nemá být odpověď v chatu, ale dokument: jednostránkový rizikový profil, verzovaný a aktualizovatelný jedním promptem před každou další zakázkou.** Odpověď v chatu za půl roku nenajdete; dokument v gitu nebo Notionu otevřete, necháte aktualizovat a uvidíte, co se změnilo. To je stejný myšlenkový postup, jakým jsme v návodu o [značce jako systému](/tipy/firma-brand-voice-brozura-web-crm) stavěli brand voice a brožuru: jedna modelová situace, inventura, jeden zdroj pravdy, odvozené výstupy, editovatelné aktivum — a bezpečnost s náklady poctivě na konci.
 
@@ -133,7 +133,7 @@ Konkrétní seznam nástrojů se může měnit, ale v době psaní pokrývá ser
 
 - **Identifikace subjektů:** vyhledání firmy či instituce podle názvu (`find_legal_entity_by_name`), základní obchodní informace o subjektu (`get_legal_entity_business_info`), dceřiné společnosti (`get_subsidiaries_of_legal_entity`), vyhledání osob a politiků podle jména (`find_persons_by_name`, `find_politicians_by_name`) a detail osoby s jejími angažmá ve firmách a funkcích (`get_person_detail`).
 - **Registr smluv:** fulltextové a strukturované vyhledávání smluv (`search_contracts`), detail konkrétní smlouvy včetně dodatků (`get_contract_detail`), kategorie smluv (`list_contract_categories`) a souhrn obchodů subjektu se státem (`get_business_with_government`).
-- **Existenční rizika:** insolvenční záznamy podle IČO (`find_insolvency_records_by_ico`), záznamy o trestních řízeních firem podle IČO (`find_criminal_records_by_ico`) a status nespolehlivého plátce DPH (`get_unreliable_vat_payer_status`).
+- **Existenční rizika:** insolvenční záznamy podle IČO (`find_insolvency_records_by_ico`), záznamy o odsouzení firem podle IČO (`find_criminal_records_by_ico`) a status nespolehlivého plátce DPH (`get_unreliable_vat_payer_status`).
 - **Peníze od státu:** vyhledávání dotací (`search_subsidies`) a detail konkrétní dotace (`get_subsidy_detail`).
 - **Politické vazby:** sponzoring stran konkrétní firmou (`find_party_sponsoring_by_company`), konkrétní osobou (`find_party_sponsoring_by_person`), dary přijaté stranou (`find_party_sponsors`) a obecné vyhledávání ve sponzorských záznamech (`find_party_sponsoring_records`).
 - **Kontext veřejného sektoru:** K-index instituce (`get_kindex_for_legal_entity`), platy politiků (`get_politician_salaries`), rozhodnutí ÚOHS (`search_uohs_decisions`, `get_uohs_decision_detail`), legislativa v přípravě (`search_veklep_legislation`, `get_veklep_legislation_detail`) a seznamy úřadů podle typu (`list_government_offices_by_type`).
@@ -155,7 +155,7 @@ Použijeme stejný myšlenkový oblouk jako návod o [značce jako systému](/ti
 3. **Jeden zdroj pravdy.** Výstupem je jeden dokument — rizikový profil — a všechna rozhodnutí se dějí nad ním. Ne pět chatů, tři screenshoty a poznámka v telefonu.
 4. **Odvozené výstupy.** Z profilu se odvozuje to, co skutečně potřebujete: rozhodnutí ano/ne/za podmínek, konkrétní úpravy smlouvy (zálohy, zádržné, splatnost), argumenty pro jednání. Profil není cíl, je to zdroj, ze kterého se cíle odvozují.
 5. **Editovatelné aktivum.** Profil je verzovaný soubor v gitu nebo stránka v Notionu. Před další zakázkou ho jedním promptem aktualizujete a — to je celá pointa — vidíte rozdíl proti minulému stavu. Že se něco nezměnilo, je taky informace.
-6. **Bezpečnost.** API token mimo prompty a repozitáře, profily jako interní dokumenty s vlastním režimem zacházení, citlivé úvahy jen v účtu se smluvní ochranou dat.
+6. **Bezpečnost.** API token mimo prompty a repozitáře, profily jako interní dokumenty s vlastním režimem zacházení, citlivé úvahy jen v účtu se smlouvou o zpracování údajů.
 7. **Náklady poctivě.** Co je zdarma, co stojí peníze a co stojí čas — kvalitativně a bez iluzí, na konci návodu.
 
 Jestli si z celého článku odnesete jednu věc, ať je to bod 5. Prověrka jako jednorázová akce má mizernou návratnost: uděláte ji jednou, se zápalem, u největšího partnera — a pak nikdy. Prověrka jako živý dokument má návratnost složenou: první vytvoření stojí hodinu, každá aktualizace minuty, a portfolio profilů se časem stane firemní pamětí, kterou nejde koupit. K té složené návratnosti se vrátíme v sekci o re-prověrce portfolia.
@@ -209,7 +209,7 @@ Datum prověrky: [2026-08-16] | Prověřil: [jméno] | Verze: [1]
 ## Nálezy z veřejných dat (Hlídač státu, [datum])
 | Kontrola | Výsledek | Poznámka |
 | --- | --- | --- |
-| Insolvence (dlužník) | [čistá / nález] | [detail, spisová značka] |
+| Insolvence (dlužník) | [čistá podle ISIR / nález / ověřit v ISIR] | [detail, spisová značka] |
 | Insolvence (věřitel) | [počet záznamů] | [co to vypovídá] |
 | Trestní záznamy firmy | [čistá / nález] | [detail] |
 | Nespolehlivý plátce DPH | [ne / ANO] | [od kdy] |
@@ -341,7 +341,7 @@ Tři kontroly v téhle fázi odpovídají na nejtvrdší otázku prověrky: mů�
 
 ### Insolvence: nejdřív role, pak čas, pak výsledek
 
-Insolvenční rejstřík je veřejný seznam řízení o úpadku. Hlídač z něj umí vytáhnout záznamy k IČO — jenže „firma má záznam v insolvenčním rejstříku“ je věta, která bez tří upřesnění neznamená nic:
+Insolvenční rejstřík je veřejný seznam řízení o úpadku. Hlídač z něj umí vytáhnout záznamy k IČO, ale pozor: bez role novinář nebo Admin vrací přes MCP jen [řízení sledovaných subjektů](https://mcp.api.hlidacstatu.cz/doc). Prázdný výsledek proto neznamená čistý rejstřík a insolvenci vždy ověřte podle IČO přímo v isir.justice.cz. A i u nálezu platí, že „firma má záznam v insolvenčním rejstříku“ je věta, která bez tří upřesnění neznamená nic:
 
 **Role.** V insolvenčním řízení vystupují dlužníci a věřitelé — a rejstřík eviduje oboje. Firma jako **dlužník** je ta špatná zpráva. Firma jako **věřitel** znamená, že přihlásila pohledávku za někým, kdo padl — což o ní samotné neříká nic špatného; říká to něco o jejích zákaznících. Janin klient měl v rejstříku právě tohle: dva záznamy věřitele. Pro Janu je to dokonce užitečný kontext — klientovi krachují odběratelé, takže jeho cash flow může být napjaté a šedesátidenní splatnost má možná právě tenhle důvod; o důvod víc chtít zálohu, o důvod míň se bát podvodu.
 
@@ -361,20 +361,22 @@ záznamy — a u každého nalezeného záznamu rozliš:
 Stejnou kontrolu udělej pro IČO firem z minulých angažmá jednatele:
 [IČO, IČO]. Výstup jako řádky do tabulky nálezů v profilu, zvlášť
 řádek „insolvence dlužník“ a „insolvence věřitel“. Pokud nenajdeš
-nic, napiš výslovně „bez záznamu ke dni [datum]“ — ne jen prázdno.
+nic, napiš „Hlídač nic nevrátil ke dni [datum], ověřit v ISIR“.
+Běžný účet dostane jen sledované subjekty, takže to není důkaz
+čistého rejstříku.
 ```
 
-Formulace „bez záznamu ke dni“ není puntičkářství. Insolvenční návrh může přijít zítra — proto profil datuje každou kontrolu a proto existuje re-prověrka. A ještě jedna past: nepřítomnost záznamu v odpovědi modelu není totéž co nepřítomnost záznamu v rejstříku. U kontroly, na které stojí rozhodnutí o zakázce za statisíce, si klíčový výsledek ověřte proklikem — buď na Hlídači, nebo přímo v isir.justice.cz podle spisové značky. AI navrhuje, člověk schvaluje; tady to platí doslova.
+Zápis s datem a poznámkou o ověření není puntičkářství. „Bez záznamu“ do profilu napište až po kontrole v isir.justice.cz. Insolvenční návrh může přijít zítra — proto profil datuje každou kontrolu a proto existuje re-prověrka. A ještě jedna past: nepřítomnost záznamu v odpovědi modelu není totéž co nepřítomnost záznamu v rejstříku. U kontroly, na které stojí rozhodnutí o zakázce za statisíce, si klíčový výsledek ověřte proklikem — buď na Hlídači, nebo přímo v isir.justice.cz podle spisové značky. AI navrhuje, člověk schvaluje; tady to platí doslova.
 
 ### Trestní záznamy firem
 
 Méně známý fakt: právnické osoby mají v Česku vlastní trestní odpovědnost (od roku 2012) a pravomocná odsouzení firem jsou veřejná — na rozdíl od rejstříku trestů fyzických osob, do kterého vám protistrana nahlédnout nedá. Hlídač tahle data indexuje po IČO. Typický repertoár firemní kriminality: krácení daně, dotační podvod, legalizace výnosů z trestné činnosti, sjednání výhody při zadání veřejné zakázky, poškození věřitele.
 
 ```text
-Dál v prověrce IČO [12345678]: zkontroluj trestní záznamy firmy.
+Dál v prověrce IČO [12345678]: zkontroluj trestní záznamy firmy. Rejstřík trestů ukazuje jen
+odsouzení, běžící stíhání z něj nezjistíš.
 Pokud existuje záznam, vypiš:
-1. O jaký trestný čin šlo a v jakém stavu věc je — pravomocné
-   odsouzení, nebo jen vedené řízení?
+1. O jaký trestný čin šlo a je odsouzení pravomocné?
 2. Kdy se skutek stal a kdy padlo rozhodnutí
 3. Jaký trest firma dostala (pokuta, zákaz plnění veřejných zakázek,
    zveřejnění rozsudku…)
@@ -386,11 +388,11 @@ adjektiva, hodnocení si udělám sám. Bez nálezu zapiš „bez záznamu
 ke dni [datum]“.
 ```
 
-Interpretace vyžaduje chladnou hlavu ve dvou směrech. Prvně: **vedené řízení není odsouzení.** Presumpce neviny platí pro firmy stejně jako pro lidi, a šikanózní trestní oznámení jsou v konkurenčním boji reálná věc. Záznam o běžícím řízení patří do profilu jako fakt s otazníkem, ne jako verdikt. Druhak: u pravomocného odsouzení čtěte skutek a čas. Firma odsouzená před osmi lety za krácení daně, s novým vedením a od té doby čistá, je jiný příběh než firma odsouzená loni za poškození věřitele — tedy přesně za to, čeho se jako věřitel bojíte. A pro dodavatele veřejných zakázek je kritický trest zákazu plnění veřejných zakázek: pokud vaše spolupráce stojí na tom, že partner smí dodávat státu, tenhle trest ji zabíjí přímo.
+Interpretace vyžaduje chladnou hlavu ve dvou směrech. Prvně: **rejstřík trestů ukazuje jen odsouzení.** Běžící trestní stíhání z něj nezjistíte, takže „bez záznamu“ znamená jen „bez zapsaného odsouzení“. A pokud o stíhání víte odjinud, pamatujte, že vedené řízení není odsouzení: presumpce neviny platí pro firmy stejně jako pro lidi. Do profilu patří jako fakt s otazníkem, ne jako verdikt. Druhak: u pravomocného odsouzení čtěte skutek a čas. Firma odsouzená před osmi lety za krácení daně, s novým vedením a od té doby čistá, je jiný příběh než firma odsouzená loni za poškození věřitele — tedy přesně za to, čeho se jako věřitel bojíte. A pro dodavatele veřejných zakázek je kritický trest zákazu plnění veřejných zakázek: pokud vaše spolupráce stojí na tom, že partner smí dodávat státu, tenhle trest ji zabíjí přímo.
 
 ### Nespolehlivý plátce DPH: nenápadná kontrola s přímým dopadem na vás
 
-Třetí kontrola je ze všech nejrychlejší a jako jediná se vás týká přímo finančně, i kdyby partner nikdy nezkrachoval. Finanční správa vede veřejný seznam nespolehlivých plátců DPH — firem, které závažně porušily povinnosti při správě daně. Pointa pro vás: **kdo obchoduje s nespolehlivým plátcem, ručí za DPH, kterou tento plátce neodvede.** To není abstraktní riziko — je to mechanismus, kterým se cizí daňový dluh může stát vaším.
+Třetí kontrola je ze všech nejrychlejší a jako jediná se vás týká přímo finančně, i kdyby partner nikdy nezkrachoval. Finanční správa vede veřejný seznam nespolehlivých plátců DPH — firem, které závažně porušily povinnosti při správě daně. Pointa pro vás: **kdo od nespolehlivého plátce přijme zdanitelné plnění, ručí za DPH, kterou z něj tento plátce neodvede.** To není abstraktní riziko — je to mechanismus, kterým se cizí daňový dluh může stát vaším. Výjimka stojí za pozornost: u stavebních a montážních prací mezi dvěma plátci platí přenesení daňové povinnosti (§ 92e zákona o DPH). Daň přiznává odběratel, takže u Romanových fasád by se ručení za neodvedenou daň z těchto prací prakticky neuplatnilo. Status nespolehlivého plátce je ale dál varovný signál. Režim ověřte s účetní.
 
 ```text
 Poslední existenční kontrola pro IČO [12345678]: je firma vedená
@@ -417,6 +419,8 @@ dvouměsíční kapacitu].
 
 Proveď: insolvence (rozliš dlužník/věřitel, běžící/ukončené),
 trestní záznamy firmy, status nespolehlivého plátce DPH.
+Prázdný výsledek insolvence z Hlídače neber jako čistý rejstřík,
+označ ho „ověřit v isir.justice.cz“.
 
 Výstup: tabulka kontrola / výsledek / datum, pod ní semafor
 s odůvodněním — červená jen při běžící insolvenci v roli dlužníka,
@@ -434,7 +438,7 @@ Existenční kontroly hledaly problémy. Čtvrtá fáze hledá něco jemnější
 
 ### Registr smluv: co všechno říká jedna tabulka smluv
 
-Připomeňme mechaniku: veřejné instituce musí od poloviny roku 2016 zveřejňovat smlouvy nad zákonný limit v registru smluv, jinak jsou neúčinné. Pro prověrku z toho plyne zlaté pravidlo i jeho mez. Zlaté pravidlo: **tvrzení o zakázkách pro stát je stoprocentně testovatelné.** Mez: registr obsahuje jen smlouvy s veřejnými institucemi nad limit — o byznysu partnera se soukromými firmami neříká nic, a menší plnění pod limitem v něm také nejsou. Nepřítomnost v registru tedy není nález sama o sobě; nález je nepřítomnost v registru v kombinaci s tvrzením „děláme pro kraj“.
+Připomeňme mechaniku: veřejné instituce musí od poloviny roku 2016 zveřejňovat smlouvy nad 50 000 Kč bez DPH v registru smluv (s výjimkami); u smluv uzavřených od 1. července 2017 jsou bez uveřejnění neúčinné. Pro prověrku z toho plyne zlaté pravidlo i jeho mez. Zlaté pravidlo: **tvrzení o zakázkách pro stát je stoprocentně testovatelné.** Mez: registr obsahuje jen smlouvy s veřejnými institucemi nad limit — o byznysu partnera se soukromými firmami neříká nic, a menší plnění pod limitem v něm také nejsou. Nepřítomnost v registru tedy není nález sama o sobě; nález je nepřítomnost v registru v kombinaci s tvrzením „děláme pro kraj“.
 
 ```text
 Prověrka IČO [12345678] pokračuje: registr smluv. Vyhledej všechny
@@ -476,6 +480,8 @@ neuvádí, napiš „důvod neuveden“, nedomýšlej ho.
 ```
 
 ### Dotace: peníze, závislost a citlivá historie
+
+Jedno upozornění předem. Dotace jsou na Hlídači od 12. prosince 2026 [placená databáze](https://mcp.api.hlidacstatu.cz/doc). Bez předplatného máte jen omezený zkušební počet dotazů, pak se dotaz odmítne. Odmítnutý dotaz nezapisujte jako „bez dotací“. Aktuální podmínky jsou v [ceníku Hlídače](https://www.hlidacstatu.cz/cenik).
 
 Evidence dotací říká, kolik firma čerpá od státu a z evropských fondů. Pro prověrku má tři čtení. První je prosté: dotace jsou příjem — firma stojící na dotačních projektech je zranitelná vůči změně programů, což je informace o stabilitě. Druhé čtení je křížové: dotační historie se potkává s trestní kontrolou z fáze 3 — dotační podvod je jeden z nejčastějších firemních trestných činů, takže velké čerpání + trestní záznam v této oblasti je kombinace, kterou nechcete přehlédnout. Třetí čtení je pozitivní: úspěšně ukončené dotační projekty znamenají, že firma prošla přísnými kontrolami poskytovatele — administrativní disciplínu, kterou dotace vynucují, poznáte i na běžné fakturaci.
 
@@ -631,7 +637,8 @@ klient chce splatnost faktur 60 dní.
 
 1. Ověř, že IČO odpovídá firmě [název z e-mailu] — pokud ne, stop
 2. Existenční triage: insolvence (dlužník vs. věřitel!), trestní
-   záznamy, nespolehlivý plátce DPH
+   záznamy, nespolehlivý plátce DPH. Prázdný výsledek insolvence
+   z Hlídače není čistý rejstřík, ověřím ho sám v isir.justice.cz
 3. Smlouvy se státem jako nepřímá reference: dodává firma veřejným
    institucím opakovaně a dlouhodobě?
 4. Výstup: půlstránkový profil — tabulka kontrol s daty, semafor
@@ -658,13 +665,13 @@ Skutečný poklad je ale **sbírka listin**: účetní závěrky, výroční zpr
 
 ARES ministerstva financí agreguje základní údaje ze všech rejstříků (obchodní, živnostenský, DPH…) pod jedním IČO. Zdarma, s otevřeným API. Pro prověrku slouží jako druhý zdroj k potvrzení identifikace — a jako rychlá kontrola živnostenských oprávnění: má partner vůbec oprávnění k činnosti, kterou vám nabízí? U řemesel a vázaných živností to není formalita.
 
-### Centrální evidence exekucí: jediná placená položka základní prověrky
+### Centrální evidence exekucí: placený dotaz mimo Hlídač
 
 Exekuce jsou slepé místo celé dosavadní prověrky — nejsou v insolvenčním rejstříku ani na Hlídači. Centrální evidenci exekucí vede Exekutorská komora a nahlédnutí je zpoplatněné (za jednotlivý dotaz; konkrétní sazby najdete na webu evidence). Jestli si placený dotaz zaslouží každá prověrka, je na vás; prakticky se osvědčuje pravidlo úměrnosti — u zakázky, kde protistraně svěřujete zálohu nebo dva měsíce práce, je to levná pojistka, u drobné objednávky ne. Běžící exekuce u firmy, která od vás chce peníze předem, je nález kategorie červená.
 
 ### Evidence skutečných majitelů
 
-Kdo firmu doopravdy vlastní? U jednoduchých s.r.o. to řekne obchodní rejstřík, ale u vícepatrových struktur je odpovědí evidence skutečných majitelů (esm.justice.cz) — částečný výpis je veřejně dostupný zdarma. Zajímá vás hlavně: je skutečný majitel dohledatelná osoba, nebo řetěz končí v neprůhledné zahraniční struktuře? Neprůhlednost není zločin, ale u partnera, po kterém byste jednou mohli něco vymáhat, je dobré vědět, že vymáhat bude kde.
+Kdo firmu doopravdy vlastní? U jednoduchých s.r.o. to řekne obchodní rejstřík, ale u vícepatrových struktur bývala odpovědí evidence skutečných majitelů (esm.justice.cz). Od 17. prosince 2025 ale [není veřejně přístupná](https://esm.justice.cz/). Vlastníky proto hledejte v obchodním rejstříku a u složitějších struktur si o údaj o skutečném majiteli řekněte protistraně. Zajímá vás hlavně: je skutečný majitel dohledatelná osoba, nebo řetěz končí v neprůhledné zahraniční struktuře? Neprůhlednost není zločin, ale u partnera, po kterém byste jednou mohli něco vymáhat, je dobré vědět, že vymáhat bude kde.
 
 ### Registr plátců DPH a zveřejněné účty
 
@@ -696,15 +703,15 @@ odškrtávat postupně.
 | Co zjišťujete | Hlídač státu přes MCP | Kde jinde a jak |
 | --- | --- | --- |
 | Identifikace firmy, IČO, vazby osob | Ano — vyhledání subjektů, detail osob, dceřiné firmy | Křížově ověřit: justice.cz (úplný výpis vč. historie), ARES (zdarma) |
-| Insolvence | Ano — záznamy po IČO, role, stav | Detail spisu: isir.justice.cz (zdarma) |
-| Trestní záznamy firem | Ano — po IČO | Primární zdroj: veřejný rejstřík trestů právnických osob (zdarma) |
+| Insolvence | Jen částečně — běžný účet dostane jen sledované subjekty | Vždy ověřit podle IČO v isir.justice.cz (zdarma) |
+| Trestní záznamy firem | Ano — po IČO, jen odsouzení | Primární zdroj: výpis z rejstříku trestů právnických osob (zpoplatněný) |
 | Nespolehlivý plátce DPH | Ano — status | Před platbou: registr plátců DPH vč. zveřejněných účtů (zdarma) |
 | Smlouvy se státem, dodatky | Ano — silná stránka: fulltext, detaily, souhrny | Primární zdroj: registr smluv (zdarma), ale hůř se v něm hledá |
-| Dotace | Ano — vyhledávání i detaily | Zdroje poskytovatelů — roztříštěné, Hlídač je agreguje |
-| Sponzoring stran, K-index, ÚOHS, platy, VeKLEP | Ano — unikátní agregace, jinde dohromady nejsou | Prakticky bez náhrady v jednom místě |
+| Dotace | Ano — placená databáze, zdarma jen zkušební dotazy | Zdroje poskytovatelů — roztříštěné, Hlídač je agreguje |
+| Sponzoring stran, K-index, ÚOHS, platy (placené), VeKLEP | Ano — unikátní agregace, jinde dohromady nejsou | Prakticky bez náhrady v jednom místě |
 | Exekuce | Ne | Centrální evidence exekucí — zpoplatněný dotaz |
 | Účetní závěrky, finanční zdraví | Ne | Sbírka listin na justice.cz (zdarma); analýzu PDF zvládne Claude |
-| Skuteční majitelé | Ne | esm.justice.cz — částečný výpis zdarma |
+| Skuteční majitelé | Ne | Evidence není veřejná; zeptat se protistrany, obchodní rejstřík |
 | Živnostenská oprávnění | Jen okrajově | ARES / živnostenský rejstřík (zdarma) |
 | Dluhy na sociálním a zdravotním pojištění | Ne — nejsou veřejné | Potvrzení o bezdlužnosti od protistrany |
 | Majetek, nemovitosti | Ne | Katastr nemovitostí (nahlížení zdarma, výstupy zpoplatněné) |
@@ -748,7 +755,8 @@ Jakmile máte profilů víc — u menší firmy klidně deset dodavatelů a pět
 s IČO a semafory [vložit / odkázat portfolio.md].
 
 Pro každé IČO proveď zkrácenou kontrolu: insolvence (jen role
-dlužník), trestní záznamy, nespolehlivý plátce DPH, a u partnerů
+dlužník; prázdný výsledek z Hlídače označ „ověřit v ISIR“),
+trestní záznamy, nespolehlivý plátce DPH, a u partnerů
 označených jako [závislí na veřejných zakázkách] i výrazné změny
 v registru smluv za poslední kvartál.
 
@@ -801,7 +809,7 @@ Tenhle „etický lektorát“ se vyplatí spouštět nad každým profilem, kte
 Bezpečnostní poznámky byly rozeseté po textu; tady jsou pohromadě, protože dohromady tvoří systém — krátký, ale bez výjimek.
 
 - **API token Hlídače je klíč k vašemu účtu.** Patří do konfigurace MCP klienta nebo správce hesel. Nikdy do promptu, do sdíleného dokumentu, do repozitáře s profily — git historie nezapomíná a token, který v ní kdy byl, je prozrazený token. Při podezření token v profilu na api.hlidacstatu.cz obměňte.
-- **Prověrky dělejte v účtu se smluvní ochranou dat.** Data z rejstříků jsou veřejná, ale vaše prověrková konverzace veřejná není: obsahuje, koho prověřujete, proč, jaké podmínky chystáte a čeho se bojíte — tedy obchodní strategii. To do anonymního free chatu nepatří.
+- **Prověrky dělejte ideálně ve firemním účtu (Team nebo Enterprise).** Tam platí [komerční podmínky se smlouvou o zpracování údajů](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa); u osobního Pro nebo Max si aspoň v Settings → Privacy vypněte používání chatů ke zlepšování modelů. Data z rejstříků jsou veřejná, ale vaše prověrková konverzace veřejná není: obsahuje, koho prověřujete, proč, jaké podmínky chystáte a čeho se bojíte — tedy obchodní strategii. To do anonymního free chatu nepatří.
 - **Profily jsou citlivé dokumenty.** Soukromý repozitář nebo omezená sekce v Notionu, přístup pro ty, kdo rozhodují o smlouvách, a pravidlo z etické sekce: profil neopouští firmu. Pokud používáte git, zvažte oddělení profilů od repozitářů, ke kterým mají přístup externisté.
 - **Agent čte, člověk mění.** Plánovaná re-prověrka smí číst rejstříky a psát návrhy; zápis do profilů, změny semaforů a jakákoli komunikace s protistranou jde přes člověka. U prověrek to platí dvojnásob, protože chyba se tu neměří v překlepech, ale v poškozené pověsti.
 - **Nezaměňte prověrku za záminku sbírat data o lidech.** Bezpečnostní opatření chrání i protistranu: datovaná historie verzí profilu je mimochodem i váš doklad, že jste s daty zacházeli přiměřeně a v obchodním kontextu.
@@ -810,9 +818,9 @@ Bezpečnostní poznámky byly rozeseté po textu; tady jsou pohromadě, protože
 
 Žádná čísla — ta se mění a najdete je u zdrojů; ale strukturu nákladů si zaslouží znát každý, kdo o zavedení prověrek rozhoduje.
 
-**Co je zdarma.** Drtivá většina datové vrstvy: účet na Hlídači státu v základní podobě, veřejné rejstříky (justice.cz, ARES, isir, registr smluv, registr plátců DPH, částečný výpis skutečných majitelů, nahlížení do katastru). Česká transparentnostní infrastruktura je v evropském srovnání nadstandardní a tenhle návod z ní žije.
+**Co je zdarma.** Velká část datové vrstvy: účet na Hlídači státu v základní podobě, veřejné rejstříky (justice.cz, ARES, isir, registr smluv, registr plátců DPH, nahlížení do katastru). Česká transparentnostní infrastruktura je v evropském srovnání nadstandardní a tenhle návod z ní žije.
 
-**Co stojí peníze.** Firemní účet AI asistenta se smluvní ochranou dat — ten už firma nejspíš má kvůli jiným úlohám, prověrky jsou přírůstková hodnota. Dotazy do centrální evidence exekucí. Případné vyšší úrovně přístupu k API Hlídače pro intenzivní použití — podmínky říká jejich dokumentace. A u velkých kontraktů placené komerční reporty nebo právní due diligence — tenhle návod je nenahrazuje, ale zajišťuje, že si je objednáte informovaně a jen tam, kde se vyplatí.
+**Co stojí peníze.** Firemní účet AI asistenta se smlouvou o zpracování údajů — ten už firma nejspíš má kvůli jiným úlohám, prověrky jsou přírůstková hodnota. Dotazy do centrální evidence exekucí. Na Hlídači databáze dotací a platů nad zkušební limit. Výpis z rejstříku trestů právnických osob. Případné vyšší úrovně přístupu k API Hlídače pro intenzivní použití — podmínky říká jejich dokumentace. A u velkých kontraktů placené komerční reporty nebo právní due diligence — tenhle návod je nenahrazuje, ale zajišťuje, že si je objednáte informovaně a jen tam, kde se vyplatí.
 
 **Co stojí čas — a jak se vyvíjí.** První prověrka s učením postupu: večer. Druhá: hodina. Rutinní prověrka podle šablony: do půl hodiny plus ruční kontroly úměrné sázce. Čtvrtletní re-prověrka portfolia: minuty vašeho času nad výstupem rutiny. Proti tomu stojí náklad alternativy, který se nevyplácí zamlčet: neprověřený partner se pozná vždycky, jen někdy až fakturou po splatnosti, zálohou v konkursní podstatě nebo ručením za cizí DPH. Roman z naší vzorové situace má tenhle účet spočítaný přesně — a jeho tři sta tisíc je částka, proti které je celý zdejší aparát zadarmo i v nejdražší konfiguraci.
 
@@ -834,7 +842,7 @@ Bezpečnostní poznámky byly rozeseté po textu; tady jsou pohromadě, protože
 - **Notion s konektorem** — pro netechnické týmy: databáze partnerů, profily jako stránky, historie verzí; Claude do nich čte i píše přes konektor, schvalování zůstává na vás.
 - **justice.cz (rejstřík + sbírka listin) a isir.justice.cz** — primární zdroje pro ruční vrstvu: úplné výpisy, závěrky, insolvenční spisy. Zdarma a bez registrace; PDF závěrek pak analyzuje Claude.
 - **ARES a registr plátců DPH** — rychlé křížové kontroly identifikace, oprávnění a zveřejněných účtů před platbou.
-- **Centrální evidence exekucí** — jediná placená položka základní sady; u zakázek se zálohou nebo velkou expozicí se dotaz vyplatí.
+- **Centrální evidence exekucí** — placený dotaz mimo Hlídač; u zakázek se zálohou nebo velkou expozicí se dotaz vyplatí.
 
 ## Co vám to přinese
 

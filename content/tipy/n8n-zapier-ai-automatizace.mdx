@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~4 h týdně"
 date: "2026-08-11"
-updated: "2026-08-24"
+updated: "2026-12-24"
 tldr: >-
   Kompletní průvodce automatizací od úplného začátku: co je trigger, akce, větvení
   a běh, kde v tom je AI a proč je model jen jeden krok uprostřed, ne celý automat.
@@ -117,7 +117,7 @@ Než začnete cokoli stavět, zkuste svůj postup vyslovit nahlas jako jednu tak
 - **Čas (rozvrh)** — každý den v 7:00, každé pondělí, poslední den v měsíci. Nikdo nic neudělal, jen uplynul čas. Pozor: když je spouštěčem čas a data jsou dostupná přes konektor, možná nepotřebujete platformu vůbec a stačí naplánovaná [rutina v Claude](/tipy/claude-rutiny-posta-kalendar).
 - **Zavolání zvenčí (webhook)** — cizí systém sám zaklepe na adresu, kterou mu dáte. Je to nejrychlejší a nejlevnější varianta, protože scénář se probudí přesně tehdy, kdy se něco stalo, a ani o vteřinu dřív.
 
-U prvních dvou druhů se často schovává čtvrtý pojem: **dotazování (polling)**. Znamená, že se platforma každých pár minut sama ptá „přibylo něco nového?“. Vypadá to jako událost, ale ve skutečnosti je to časovač, který běží pořád dokola — a každý ten dotaz se vám může počítat, i když se nic nestalo. Proto se u služeb, které umí webhook, webhook vždycky vyplatí.
+U prvních dvou druhů se často schovává čtvrtý pojem: **dotazování (polling)**. Znamená, že se platforma každých pár minut sama ptá „přibylo něco nového?“. Vypadá to jako událost, ale ve skutečnosti je to časovač, který běží pořád dokola — a každý ten dotaz se vám může počítat, i když se nic nestalo. Webhook je rychlejší a neplýtvá dotazy naprázdno, takže když ho služba i vaše platforma umí, dejte mu přednost. Pozor, v Zapieru jsou webhooky až od placeného tarifu Professional.
 
 ### Akce: co scénář udělá
 
@@ -139,11 +139,11 @@ K tomu patří dva pomocné kroky, které nic nedělají, ale bez nich se scén�
 
 Tady se láme nejvíc rozpočtů, takže pozorně. **Běh je jedno probuzení scénáře od spouštěče po poslední krok.** Přišla poptávka, scénář se rozjel, doběhl — jeden běh.
 
-Jenže platformy neúčtují stejně. Některé počítají **běhy** (jedno probuzení = jedna jednotka, jedno je, kolik má scénář kroků). Jiné počítají **operace nebo úlohy** (každý provedený krok = jedna jednotka, takže scénář o osmi krocích spotřebuje osm). Ten rozdíl je desetinásobný a poznáte ho, až vám dojde měsíční příděl třetí týden.
+Jenže platformy neúčtují stejně. Některé počítají **běhy** (jedno probuzení = jedna jednotka, jedno je, kolik má scénář kroků). Jiné počítají **operace, kredity nebo úlohy**, tedy zhruba kroky, takže dlouhý scénář spotřebuje několikanásobek. Pravidla se ale liší: Zapier nepočítá spouštěč, filtry, cesty ani dotazování, Make účtuje kredity za moduly (AI modul jich může stát víc). Ten rozdíl poznáte, až vám dojde měsíční příděl třetí týden.
 
 Z toho plynou tři praktická pravidla, která platí všude:
 
-1. **Filtrujte hned za spouštěčem.** Krok, který se nespustí, nic nestojí. Scénář, který teprve v pátém kroku zjistí, že tuhle položku neměl zpracovávat, zaplatil čtyři kroky za nic.
+1. **Filtrujte hned za spouštěčem.** Krok, který se nespustí, nic nestojí. Scénář, který teprve po několika placených akcích zjistí, že tuhle položku neměl zpracovávat, je zaplatil za nic.
 2. **Nepoužívejte dotazování tam, kde stačí webhook.** Kontrola schránky každou minutu je čtyřicet tři tisíc probuzení měsíčně, z nichž drtivá většina nenajde nic.
 3. **Neposílejte modelu víc textu, než potřebuje.** AI krok se účtuje podle množství textu na vstupu i výstupu, a rozdíl mezi „pošli celý mail i s patičkou a citovanou historií“ a „pošli jen tělo zprávy“ bývá pětinásobný.
 
@@ -225,7 +225,7 @@ Nejdražší chyba začátečníků je postavit scénář na sedm kroků tam, kd
 - Zadání se **často mění** a je vágní. Rutinu upravíte přepsáním jedné věty, scénář v platformě znamená přemapovat pole.
 - Výstupem je **text pro člověka**: koncept, přehled, seznam ke schválení.
 
-Typický zástupce je sada rutin nad poštou a kalendářem, celý postup je v tipu [rutiny v Claude](/tipy/claude-rutiny-posta-kalendar). Když vaše zadání sedí do všech čtyř bodů, postavte to jako rutinu a ušetřete si jednu službu navíc.
+Rutiny, v Claude označované i jako naplánované úlohy, jsou jen v placených tarifech. Typický zástupce je sada rutin nad poštou a kalendářem, celý postup je v tipu [rutiny v Claude](/tipy/claude-rutiny-posta-kalendar). Když vaše zadání sedí do všech čtyř bodů, postavte to jako rutinu a ušetřete si jednu službu navíc.
 
 ### Platformu potřebujete, když…
 
@@ -286,9 +286,9 @@ U každé platformy sledujte čtyři věci a nic jiného:
 
 Zapier je nejstarší a nejrozšířenější a jeho hlavní devízou je počet propojení: pravděpodobnost, že tam vaši aplikaci najdete, je nejvyšší ze všech. Editor je jednoduchý seznam kroků pod sebou, provede vás mapováním polí za ruku a první scénář vám poběží do dvaceti minut.
 
-**Kde to skřípe:** bezplatná úroveň je v době psaní opravdu jen na vyzkoušení — omezený počet úloh měsíčně a scénáře pouze o dvou krocích, tedy jeden spouštěč a jedna akce. To vylučuje skoro všechno, co v tomhle návodu stavíme, protože už samotné „spouštěč, filtr, AI krok, zápis“ jsou čtyři kroky. Zapier také účtuje po úlohách, takže vícekrokové scénáře spotřebovávají příděl rychleji, než čekáte. A složitější logika — větvení, smyčky, práce se seznamy — je tu méně přehledná než u konkurence.
+**Kde to skřípe:** bezplatná úroveň je v době psaní opravdu jen na vyzkoušení — omezený počet úloh měsíčně a scénáře pouze o dvou krocích, tedy jeden spouštěč a jedna akce. To vylučuje skoro všechno, co v tomhle návodu stavíme, protože už samotné „spouštěč, filtr, AI krok, zápis“ jsou čtyři kroky. Webhooky v bezplatném tarifu nejsou, pro první spuštění proto použijte spouštěč přímo z formuláře nebo nový řádek v tabulce. Zapier také účtuje po úlohách, takže vícekrokové scénáře spotřebovávají příděl rychleji, než čekáte. A složitější logika — větvení, smyčky, práce se seznamy — je tu méně přehledná než u konkurence.
 
-**AI a MCP:** Zapier má vlastní AI kroky i asistenty a provozuje MCP server, kterým se jeho akce dají zpřístupnit AI asistentovi jako nástroje. Pozor na jednu věc, která překvapí: spotřeba přes MCP se v době psaní počítá do stejného přídělu jako běžné scénáře, takže si AI asistent umí příděl vyčerpat sám.
+**AI a MCP:** Zapier má vlastní AI kroky i asistenty a provozuje MCP server, kterým se jeho akce dají zpřístupnit AI asistentovi jako nástroje. Pozor na jednu věc, která překvapí: od 5. ledna 2027 (poledne východoamerického času) stojí každé úspěšné volání nástroje přes MCP jednu úlohu ze stejného přídělu jako scénáře, takže si AI asistent umí příděl vyčerpat sám. Do té doby se volání neúčtují.
 
 **Berte ho, když:** chcete první výsledek dnes, máte netypickou aplikaci, kterou jinde nenajdete, a scénáře budou jednoduché.
 
@@ -296,15 +296,15 @@ Zapier je nejstarší a nejrozšířenější a jeho hlavní devízou je počet 
 
 Make staví scénář na plátno jako řetěz kolečkových modulů propojených čarami. Zní to jako kosmetický rozdíl, ale není: u větvení, filtrů a smyček je Make podstatně čitelnější a po spuštění vidíte přímo na plátně, kolik položek kterou větví prošlo a co v nich bylo. Pro člověka, který se učí, je tohle nejrychlejší způsob, jak pochopit, co se ve scénáři vlastně děje.
 
-**Kde to skřípe:** účtuje se po operacích, tedy zhruba po krocích, takže bohatý scénář spotřebovává rychle. Bezplatná úroveň v době psaní dovolí řádově tisíc operací měsíčně, malý počet současně aktivních scénářů a nejkratší interval spouštění v řádu čtvrthodiny — na naučení bohatě stačí, na provoz ne. A práce se strukturami dat (kolekce, pole, agregátory) je mocná, ale má vlastní křivku učení.
+**Kde to skřípe:** účtuje se v kreditech, tedy zhruba po krocích, takže bohatý scénář spotřebovává rychle. Bezplatná úroveň v době psaní dává 1 000 kreditů měsíčně (běžný krok stojí jeden, AI moduly mohou stát víc), dva aktivní scénáře a nejkratší interval spouštění 15 minut — na naučení bohatě stačí, na provoz ne. A práce se strukturami dat (kolekce, pole, agregátory) je mocná, ale má vlastní křivku učení.
 
 **AI a MCP:** Make má hotové kroky pro velké jazykové modely, vlastní agenty a napojení na MCP. Pro naše účely stačí obyčejný krok „zeptej se modelu“, do kterého vložíte prompt a dostanete text nebo JSON.
 
-**Berte ho, když:** scénáře budou mít větvení a podmínky, chcete vidět, kudy data tečou, a nevadí vám počítat operace.
+**Berte ho, když:** scénáře budou mít větvení a podmínky, chcete vidět, kudy data tečou, a nevadí vám počítat kredity.
 
-### n8n — otevřená platforma, kterou můžete provozovat u sebe
+### n8n — platforma, kterou můžete provozovat u sebe
 
-n8n je jiná kategorie. Je to otevřený software, který si můžete pustit na vlastním serveru, a v téhle variantě je zdarma bez omezení počtu běhů — platíte jen server, na kterém to běží. Editor je uzlový jako Make, ale s jedním zásadním navíc: kdykoli můžete vložit krok s vlastním kódem a udělat věc, na kterou v hotových blocích není tlačítko. Existuje i placená cloudová varianta pro ty, kdo nechtějí spravovat server, a ta se účtuje po celých bězích, ne po krocích — u dlouhých scénářů je to velký rozdíl v její prospěch.
+n8n je jiná kategorie. Je to software s veřejným zdrojovým kódem pod licencí fair-code (ne čistý open source), který si můžete pro vlastní potřebu pustit na svém serveru. V téhle variantě je zdarma bez omezení počtu běhů a platíte jen server, na kterém to běží. Editor je uzlový jako Make, ale s jedním zásadním navíc: kdykoli můžete vložit krok s vlastním kódem a udělat věc, na kterou v hotových blocích není tlačítko. Existuje i placená cloudová varianta pro ty, kdo nechtějí spravovat server, a ta se účtuje po celých bězích, ne po krocích — u dlouhých scénářů je to velký rozdíl v její prospěch.
 
 **Kde to skřípe:** samohostovaná varianta znamená, že správcem jste vy. Aktualizace, zálohy, obnovení po pádu, certifikát, dostupnost — to všechno je najednou vaše práce. Když server spadne v pátek večer, scénáře stojí do pondělí. Hotových propojení má n8n méně než Zapier, i když u běžných aplikací to nepoznáte, a chybějící se dají dohnat obecným krokem přes API.
 
@@ -316,9 +316,9 @@ n8n je jiná kategorie. Je to otevřený software, který si můžete pustit na 
 
 Power Automate je automatizační platforma zabudovaná do Microsoft 365 a její největší výhoda je, že ji nejspíš už máte. Když firma běží na Outlooku, SharePointu, Teamsech a Excelu v cloudu, máte propojení na dosah ruky, přihlašování řeší firemní účet a správce IT vidí, co kdo postavil.
 
-**Kde to skřípe:** rozdělení na standardní a prémiové konektory je past, do které se šlápne vždycky až v půlce stavby. Se základní licencí postavíte scénáře nad Microsoft službami, ale v okamžiku, kdy sáhnete na databázi nebo na cizí obchodní systém, jste v jiné cenové kategorii. Bezplatný příděl běhů, který přichází s Microsoft 365, je v době psaní v řádu stovek měsíčně — na osobní scénáře dost, na firemní provoz ne. Editor je rozvláčnější než u konkurence a chybové hlášky umí být záhadné.
+**Kde to skřípe:** rozdělení na standardní a prémiové konektory je past, do které se šlápne vždycky až v půlce stavby. Se základní licencí postavíte scénáře nad Microsoft službami, ale v okamžiku, kdy sáhnete na databázi nebo na cizí obchodní systém, jste v jiné cenové kategorii. S Microsoft 365 máte standardní konektory a limit v době psaní 6 000 akcí na uživatele za 24 hodin (počítá se každý spouštěč a krok, ne celý běh). Na běžné scénáře to stačí, hranice je spíš v prémiových konektorech. Editor je rozvláčnější než u konkurence a chybové hlášky umí být záhadné.
 
-**AI a MCP:** vestavěné AI schopnosti (AI Builder, asistenti) jsou z větší části za placenou hranicí a způsob jejich účtování se v době psaní přepracovává. Nic vám ale nebrání použít v toku obyčejné volání jazykového modelu přes API a mít AI krok tímhle způsobem.
+**AI a MCP:** vestavěné AI schopnosti (AI Builder) jsou placené. Od listopadu 2026 se přechází z kreditů AI Builderu na Copilot Credits, které se kupují zvlášť (dříve přidělené kredity doběhnou se smlouvou). Ani obyčejné volání modelu přes API licenci z Microsoft 365 neobejde: akce HTTP je prémiová, potřebujete Power Automate Premium nebo licenci Process.
 
 **Berte ho, když:** firma je celá v Microsoftu, IT chce mít nad automatizacemi dohled a scénáře nepotřebují sáhnout ven.
 
@@ -326,7 +326,7 @@ Power Automate je automatizační platforma zabudovaná do Microsoft 365 a její
 
 Zkratky jsou jediná položka v tomhle srovnání, která neběží v cloudu, ale na vašem zařízení. Spouštěčem může být čas, poloha, připojení k nabíječce, otevření aplikace, příchozí zpráva, režim soustředění nebo prosté klepnutí na tlačítko na ploše. To je něco, co žádná cloudová platforma neumí — a naopak.
 
-**AI krok tady existuje taky:** v novějších verzích systému je k dispozici akce, která pošle text jazykovému modelu a vrátí výsledek jako proměnnou pro další krok, s volbou mezi modelem přímo v zařízení, výpočtem v Apple cloudu, nebo napojením na externího asistenta. Prakticky to znamená, že si můžete udělat zkratku „vezmi text ze schránky, přepiš ho do zdvořilé odpovědi a ulož do poznámek“ bez jediné externí služby.
+**AI krok tady existuje taky:** akce Use Model pošle text jazykovému modelu a vrátí výsledek jako proměnnou pro další krok, s volbou mezi modelem přímo v zařízení, výpočtem v Apple cloudu, nebo napojením na externího asistenta. Potřebujete ale iOS 26 nebo novější (případně odpovídající macOS a iPadOS) a zařízení s Apple Intelligence, například iPhone 15 Pro nebo iPhone 16 a novější. Čeština mezi podporovanými jazyky Apple Intelligence zatím není. Prakticky to znamená, že si můžete udělat zkratku „vezmi text ze schránky, přepiš ho do zdvořilé odpovědi a ulož do poznámek“ bez jediné externí služby.
 
 **Kde to skřípe:** je to osobní nástroj, ne firemní. Neexistuje sdílení scénářů týmem, historie běhů je chudá, ladění je otravné a když je telefon vypnutý, nic neběží. Serverové věci typu „hlídej formulář na webu“ tímhle nepostavíte. Podrobněji se zkratkám věnuje tip [zkratky a automatizace na iPhonu](/tipy/ios-zkratky-automatizace).
 
@@ -337,8 +337,8 @@ Zkratky jsou jediná položka v tomhle srovnání, která neběží v cloudu, al
 Než přidáte další službu, projděte, co umí nástroje, které platíte dnes. Překvapivě často to stačí:
 
 - **Pravidla v poště** roztřídí, archivují, přeposílají a označují — a nic navíc nestojí; postup je v tipu [pravidla v Outlooku](/tipy/outlook-pravidla).
-- **Automatizace v Notionu** umí při změně stavu založit úkol, přiřadit člověka nebo poslat upozornění.
-- **Rutiny v Claude s konektory** zvládnou celý blok „vezmi data z pošty a kalendáře, napiš mi z toho přehled“ bez jediného scénáře.
+- **Automatizace v Notionu** (vlastní jen v placených tarifech) umí při změně stavu založit úkol, přiřadit člověka nebo poslat upozornění.
+- **Rutiny v Claude s konektory** (v placených tarifech) zvládnou celý blok „vezmi data z pošty a kalendáře, napiš mi z toho přehled“ bez jediného scénáře.
 - **Tabulkové skripty** dokážou přepočítat a rozeslat report podle rozvrhu.
 
 Pravidlo zní: **další služba v řetězu znamená další účet, další heslo, další místo, kde se něco rozbije.** Když se rozhodujete mezi „přidat platformu“ a „doladit, co už mám“, začněte tím druhým.
@@ -1523,7 +1523,7 @@ Tahle kapitola je v návodu o automatizaci nejdůležitější, protože jde pro
 - **Jde o vztah, ne o přenos dat.** Odpověď na stížnost, poděkování, kondolence, vyjednávání ceny. Automatizovaná zdvořilost je horší než žádná — příjemce ji pozná.
 - **Výjimek je víc než pravidel.** Když u tří z deseti případů musíte zasáhnout, scénář nešetří čas, jen přidal krok kontroly.
 - **Scénář by musel dostat práva, která byste nedali ani stážistovi.** Odesílat vaším jménem, mazat záznamy, potvrzovat objednávky. Když se rozsah nedá zúžit, nestavte to.
-- **Zabere to míň než pět minut měsíčně.** Klasická past: úkol je otravný, takže vypadá draze. Spočítejte si ho ale poctivě — pět minut měsíčně je hodina za rok a stavba se strávenou hodinou nezaplatí ani za deset let. Otravnost není totéž co náklad.
+- **Zabere to míň než pět minut měsíčně.** Klasická past: úkol je otravný, takže vypadá draze. Spočítejte si ho ale poctivě — pět minut měsíčně je hodina za rok. Když stavba a údržba zaberou přes deset hodin, nezaplatí se ani za deset let. Otravnost není totéž co náklad.
 - **Vstupy nejsou stabilní.** Když dodavatel posílá faktury pokaždé v jiném formátu, když formulář nemá povinná pole, když se podklady vyskytují jednou v textu a jednou ve fotce, scénář bude selhávat na půlce případů a vy budete opravovat víc, než byste přepisovali. Nejdřív ustálit vstup, pak automatizovat.
 - **Nikdo to nechce.** Proces, o kterém jeho vlastník tvrdí, že žádný problém nemá, se automatizovat nedá — ne technicky, ale lidsky. Bez člověka, který výstupy kontroluje a chce, aby to fungovalo, scénář do měsíce zamrzne.
 
@@ -1547,11 +1547,11 @@ Když se rozhodujete v hraničním případě, položte si tři otázky a odpov�
 
 - **Zapier** — nejrychlejší cesta k prvnímu funkčnímu scénáři a největší počet propojení; volba, když je scénář jednoduchý.
 - **Make** — vizuální editor, ve kterém je vidět tok dat; přehlednější u podmínek, větvení a smyček.
-- **n8n** — otevřená platforma provozovatelná na vlastním serveru; volba tam, kde data nesmějí do cizího cloudu nebo kde potřebujete vlastní krok s kódem.
+- **n8n** — platforma s veřejným kódem provozovatelná na vlastním serveru; volba tam, kde data nesmějí do cizího cloudu nebo kde potřebujete vlastní krok s kódem.
 - **Power Automate** — když firma běží na Microsoft 365 a scénáře se drží uvnitř Outlooku, SharePointu, Teamsů a tabulek; hlídejte hranici mezi standardními a prémiovými konektory.
-- **Apple Zkratky** — osobní automatizace přímo v telefonu nebo na Macu, se spouštěči, které cloud neumí (poloha, režim soustředění, nabíječka) a s AI krokem přímo v zařízení; viz [zkratky a automatizace na iPhonu](/tipy/ios-zkratky-automatizace).
+- **Apple Zkratky** — osobní automatizace přímo v telefonu nebo na Macu, se spouštěči, které cloud neumí (poloha, režim soustředění, nabíječka) a s AI krokem přímo v zařízení (jen s Apple Intelligence); viz [zkratky a automatizace na iPhonu](/tipy/ios-zkratky-automatizace).
 - **Vestavěné automatizace v nástrojích, které už máte** — pravidla v poště, automatizace v Notionu, filtry ve schránce. Když stačí, nepřidávejte další službu.
-- **Rutiny v Claude s konektory** — když je spouštěčem čas a výstupem text pro člověka; postup v tipu [rutiny v Claude](/tipy/claude-rutiny-posta-kalendar).
+- **Rutiny v Claude s konektory** (v placených tarifech) — když je spouštěčem čas a výstupem text pro člověka; postup v tipu [rutiny v Claude](/tipy/claude-rutiny-posta-kalendar).
 - **Claude Code nebo vlastní skript** — když scénář potřebuje sáhnout na soubory nebo přepočítat data; viz [skripty pro nevývojáře](/tipy/ai-skripty-pro-nevyvojare).
 
 ## Co vám to přinese

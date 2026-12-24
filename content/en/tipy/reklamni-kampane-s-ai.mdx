@@ -7,7 +7,7 @@ audience: ["marketer", "freelancer"]
 keys: []
 saves: "~cheaper conversions"
 date: "2026-08-12"
-updated: "2026-08-12"
+updated: "2026-12-24"
 tldr: >-
   A campaign isn't an ad, it's a chain of decisions: goal, audience, message,
   format — and the format gets picked last. AI helps exactly where people waste the
@@ -45,8 +45,8 @@ faq:
   - q: "May AI change budgets or launch campaigns on its own?"
     a: >-
       Never. The model may suggest a change and calculate its impact, but a human
-      makes it, by hand, aware of the amount. Connect connectors to the ad
-      account read-only — automation that can spend without confirmation will
+      makes it, by hand, aware of the amount. Let connectors to the ad
+      account only read, and if you can't block writing, use a CSV export — automation that can spend without confirmation will
       eventually spend wrong.
   - q: "Can I use AI-written copy exactly as it comes out?"
     a: >-
@@ -268,6 +268,7 @@ Three rules, without which a test is just a random number generator:
 - **Change one thing.** Different copy and a different image and a different audience at once means you have no idea what worked.
 - **Let it collect enough data.** Killing a variant after two days and fifty clicks is fortune-telling; a two-versus-three-percent difference shows up on small numbers just from chance.
 - **Test high-impact things before details.** The message angle changes the outcome by orders of magnitude; the button color changes it by a percentage point.
+- **Budget per ad.** You can't guarantee equal spend across variants at the level of individual ads; budget is set on the campaign or ad set. For a comparable test, use the platform's A/B testing tool.
 
 ### Checking claims before it goes live
 
@@ -328,7 +329,7 @@ Point 1 is usually the most valuable: it forces you to decide whether the image 
 
 Generated visuals have their place in advertising — backgrounds, illustrative scenes, quick-test variants. But they have three weak spots: **text inside the image** often comes out garbled (typeset headlines in an editor over the image instead), **hands, fingers, and small objects** tend to come out wrong, and **anything meant to look like a photo of your actual product** ends up looking like a product that doesn't exist.
 
-The legal side matters just as much: don't generate likenesses of real people, other companies' logos, or protected characters, and don't pass off a generated scene as a photo from your own business. Some platforms also require disclosure of AI-generated content — rules keep changing, so check the current policy of wherever you're advertising.
+The legal side matters just as much: don't generate likenesses of real people, other companies' logos, or protected characters, and don't pass off a generated scene as a photo from your own business. Since August 2026, EU law (Article 50 of the AI Act) requires you to disclose that AI generated or altered a realistic deepfake image, audio, or video. Platforms have their own labeling rules too, and those keep changing, so check the current policy of wherever you're advertising.
 
 ```text
 Write 3 prompt variants for an image generator, for an ad visual.
@@ -356,7 +357,7 @@ Ad platform dashboards can show a hundred columns, which is exactly as useless a
 
 ### Export or connector
 
-You have two paths. A **CSV export** from the campaign dashboard is boring, reliable, and works everywhere. A **connector or MCP server** can pull data straight into the conversation, so there's no clicking around — how connectors work and what to grant them is covered in a [separate tip](/tipy/mcp-konektory-usb-c-pro-ai). One hard rule applies to connectors: **connect them read-only.** Write access means the model could change budgets and launch campaigns — exactly what it should never do on its own.
+You have two paths. A **CSV export** from the campaign dashboard is boring, reliable, and works everywhere. A **connector or MCP server** can pull data straight into the conversation, so there's no clicking around — how connectors work and what to grant them is covered in a [separate tip](/tipy/mcp-konektory-usb-c-pro-ai). One hard rule applies to connectors: **the model may only read from the account.** Write access means the model could change budgets and launch campaigns — exactly what it should never do on its own. Meta's official connector, for example, can also create and edit campaigns. Before connecting it, make sure you can block writing (through permissions or rules for AI agents). If you can't, stick with the CSV export.
 
 ### What each metric actually means
 
@@ -406,7 +407,7 @@ angle-proof-C         29,510      410   1.39%  6.05 Kč       4    620.10 Kč
 angle-curiosity-D     51,220    1,184   2.31%  3.80 Kč       2  2,249.00 Kč
 angle-humor-E         22,700      188   0.83%  7.40 Kč       0          —
 
-Total: 12,490 Kč, 35 conversions, average 356.90 Kč
+Total: 12,108 Kč, 24 conversions, average 504.50 Kč
 ```
 
 The “curiosity-D” row is a textbook trap: the best CTR in the whole campaign and the most expensive conversion. The ad promised something the landing page didn't deliver.
@@ -416,7 +417,8 @@ The “curiosity-D” row is a textbook trap: the best CTR in the whole campaign
 ```text
 My campaign results, calculated by the script: [paste table]
 Context: goal [goal], cost-per-conversion limit [amount], campaign
-has been running [number] days, every ad had the same daily budget.
+has been running [number] days, spend was split between the ads like this:
+[spend for each; say whether it was an A/B test].
 
 Answer in four blocks, no marketing language:
 1. What the data clearly shows — only what the numbers actually
@@ -468,9 +470,9 @@ After every campaign, save three things: what you tested, what won, and **why yo
 
 ## Phase 7: budget discipline
 
-Advertising is the one area of productivity where a mistake turns into spent money instantly. Hence a few boring rules. **A daily cap instead of a total one**, because it caps the damage from a bad setup to a single day. Set an **account-wide spending limit** even if you plan to spend less — it's the last line of defense against a typo. And **check billing, not just the dashboard**: once a month, compare what the campaign reports against what actually left the account.
+Advertising is the one area of productivity where a mistake turns into spent money instantly. Hence a few boring rules. **A daily budget isn't a hard daily cap.** On a single day Google may spend up to twice as much, Meta up to 75% more, and they even it out over a longer period. Plan for that, check spend during the first days, and always give the campaign an end date. Set an **account-wide spending limit** if the platform and your payment method allow it (in Google Ads, account budgets are available only with monthly invoicing) — even if you plan to spend less, it's a safeguard against a typo. And **check billing, not just the dashboard**: once a month, compare what the campaign reports against what actually left the account.
 
-**AI never manages the budget on its own.** The hardest rule in the whole guide. The model may suggest how much to raise a budget and calculate what that will do — but the change is made by a human, by hand, aware of the amount. The same goes for launching and pausing a campaign. Automation that can spend without confirmation will eventually spend wrong. This ties into access: don't give any tool the password to your ad account, connect connectors read-only, and remove a collaborator's access once the work ends.
+**AI never manages the budget on its own.** The hardest rule in the whole guide. The model may suggest how much to raise a budget and calculate what that will do — but the change is made by a human, by hand, aware of the amount. The same goes for launching and pausing a campaign. Automation that can spend without confirmation will eventually spend wrong. This ties into access: don't give any tool the password to your ad account, let connectors only read, and remove a collaborator's access once the work ends.
 
 ```text
 Build me a weekly check-in routine for paid advertising.
@@ -509,14 +511,14 @@ You'll get back a checklist you can pin next to your monitor or run as a schedul
 - **Claude (claude.ai)** — writing copy variants, mining customer language from reviews, the creative brief; Projects hold the campaign context between sessions.
 - **Claude Cowork** — working across a folder of source material: exports, call transcripts, notes, and copy in one place, with nothing to copy-paste into chat.
 - **A Python script over the export** — evaluation that gives the same numbers every time and can be rerun after the next campaign.
-- **Connectors or an MCP server to the ad account** — pulling data without clicking, strictly read-only.
+- **Connectors or an MCP server to the ad account** — pulling data without clicking; only if you can block writing.
 - **Scheduled tasks** — a recurring reminder for the weekly check, so the campaign doesn't gather dust.
 
 ## What you get out of it
 
 - **Time:** campaign prep goes from “an entire weekend” to a single afternoon — personas, seven angles, and a brief come together in a few hours.
 - **Money:** the biggest savings come from killing what doesn't work — and you can only do that once you can actually see it. Shifting budget to the two variants that work out of seven is usually the single biggest saving in a campaign.
-- **Peace of mind:** daily caps, a checklist, and the “a human makes the change” rule mean you don't have to check the campaign five times a day.
+- **Peace of mind:** an end date, a checklist, and the “a human makes the change” rule mean you don't have to check the campaign five times a day.
 - **Quality:** copy written in customers' own words and visuals built from a brief look like they came from someone who knows the field — because they're built on what people actually said.
 
 ## Pro tip

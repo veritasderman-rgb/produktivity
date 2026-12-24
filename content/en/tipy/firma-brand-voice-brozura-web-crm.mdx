@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer", "marketer"]
 keys: []
 saves: "~weeks of designer and agency work"
 date: "2026-08-16"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   The difference between a company that uses AI for one-off images and a company that builds a system with it comes down to one word: editability. An image generated in a chat window is a dead end — a pricing error means generating it again, and differently. A source file (an .af brochure, brand voice in git, website code, a CRM schema) is a living asset you open and fix six months later. This guide walks one model company through five phases: a Brand Voice document built from company materials, a print-ready brochure in Affinity via Claude Cowork, a brand versioned on GitHub, a website on Vercel, and an internal CRM on Supabase — with security built in from day one and the rule “AI drafts, a human approves.” This version is written for complete beginners: every account gets set up by clicking through step by step, a glossary at the start explains every term you'll meet, and a sentence before each prompt says what happens and what you'll see. And because “it isn't free,” the guide unusually also has a chapter on real costs — monthly running costs in dollars, set against the price of hiring the same work out.
 faq:
@@ -26,11 +26,11 @@ faq:
   - q: >-
       Can I upload a brand manual, price list, and internal materials to an AI?
     a: >-
-      Into an account with contractual data protection, yes — that's exactly what it's for. Internal materials don't belong in an anonymous free chat. And regardless of the account: API keys and passwords never belong in a prompt, and never in a git repository either.
+      A brand manual and a price list without personal data can go into a paid account with model improvement turned off (Settings → Privacy). Pro and Max have no data processing addendum (DPA), though, so personal data belongs only in a commercial plan (Team, Enterprise, or the API). Internal materials don't belong in an anonymous free chat. And regardless of the account: API keys and passwords never belong in a prompt, and never in a git repository either.
   - q: >-
       How do you protect customer data in an internal CRM?
     a: >-
-      Create the Supabase project in the EU region (personal data), turn on Row Level Security from the very first migration — not “we'll add it later” — handle login through Supabase Auth instead of rolling your own cryptography, and keep the service key on the server only; only the anon key, covered by RLS policies, belongs in the browser.
+      Create the Supabase project in the EU region (personal data), turn on Row Level Security from the very first migration — not “we'll add it later” — handle login through Supabase Auth instead of rolling your own cryptography, and keep the secret key (formerly service_role) on the server only; only the publishable key (formerly anon), covered by RLS policies, belongs in the browser.
   - q: >-
       Is an AI agent allowed to write to the CRM on its own?
     a: >-
@@ -90,9 +90,9 @@ Two practical notes before we start. First, the computer: an ordinary business l
 
 ### The Claude account: why paid, and how to set it up
 
-Claude is an AI assistant from Anthropic, and all five phases run on it. You create an account at claude.ai: click sign in, enter your email (or use a Google account), and confirm the code that arrives in your inbox. That gets you a free account — and you'll immediately run into its two limits. The first is practical: a free account has a limited number of messages, and longer work (the whole of phase 2 is one long working session) won't fit into it. The second is more fundamental and about data: **company materials — a brand manual, price lists, internal copy — belong only in an account with contractual data protection.** A free chat is not a place for internal documents; this rule comes back throughout the guide, and we mean it.
+Claude is an AI assistant from Anthropic, and all five phases run on it. You create an account at claude.ai: click sign in, enter your email (or use a Google account), and confirm the code that arrives in your inbox. That gets you a free account — and you'll immediately run into its two limits. The first is practical: a free account has a limited number of messages, and longer work (the whole of phase 2 is one long working session) won't fit into it. The second is more fundamental and about data: **company materials — a brand manual, price lists, internal copy — don't just go into a free chat.** On consumer plans (Free, Pro, Max) it's up to you to check whether your chats may be used to improve models, and you don't get a data processing addendum (DPA). Only the [commercial plans](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa) (Team, Enterprise, API) include one; this rule comes back throughout the guide, and we mean it.
 
-In practice that means: before you upload your first company file, get a paid plan. In account settings (your name icon at the bottom left → subscription settings), pick Pro; for long sessions with Cowork and Claude Code, the higher Max tier may come in handy later, but starting with Pro is fine, and upgrading takes two clicks. You'll find specific prices in the costs chapter at the end of the guide.
+In practice that means: before you upload your first company file, get a paid plan. In account settings (your name icon at the bottom left → subscription settings), pick Pro, then turn off the use of chats for model improvement in Settings → Privacy. If you'll be uploading personal data to Claude, choose the Team plan (from two seats) instead of Pro, because it comes with a data processing addendum; for long sessions with Cowork and Claude Code, the higher Max tier may come in handy later, but starting with Pro is fine, and upgrading takes two clicks. You'll find specific prices in the costs chapter at the end of the guide.
 
 ### The desktop app and Cowork
 
@@ -100,7 +100,7 @@ Claude in a browser is enough for phase 1. From phase 2 on, though, you need the
 
 The first launch looks like this: you'll see a window very similar to the web chat — conversation history on the left, a message box in the middle. The difference is that the app can do more than chat: in the conversation you decide **which folder on your drive Claude may access.** You give it access to a folder (say, `Documents/brochure-2026`) and from that moment, Claude in that conversation sees the files in it — and only in it. This is important to understand right away: Cowork doesn't see your whole computer, it sees the folder you show it. When you want it to work on a different folder, you start a new conversation and show it a different one.
 
-The second thing you'll see for the first time with Cowork: **permission requests.** When Claude wants to create a file, run an action in a connected app, or delete something, a dialog appears describing the action, with allow/deny buttons. Don't get into the habit of clicking through them without reading — this dialog is exactly where the rule “AI drafts, a human approves” gets applied. Reading two sentences before clicking is your entire security job in this phase.
+The second thing you'll see for the first time with Cowork: **permission requests.** In the message box, switch the permission mode to Manual; in Auto mode Claude doesn't wait for your approval of each step. In Manual mode, when Claude wants to create a file, run an action in a connected app, or delete something, a dialog appears describing the action, with allow/deny buttons. Don't get into the habit of clicking through them without reading — this dialog is exactly where the rule “AI drafts, a human approves” gets applied. Reading two sentences before clicking is your entire security job in this phase.
 
 ### Affinity: account, download, installation
 
@@ -111,7 +111,7 @@ Affinity is the app the brochure gets built in. It used to be a trio of paid pro
 3. Run the downloaded installer with a double-click and go through the wizard (mostly clicking next). On a Mac, you drag the app icon into the Applications folder, as shown in the image that appears when you open the downloaded file.
 4. On first launch, sign in with your Canva account. You'll see a welcome screen with a choice of studio — vector, pixel, layout. You don't need to pick anything or learn to use the app yourself; in our workflow, Cowork will operate it, and you'll just review and approve the results. It just needs to be installed and signed in.
 
-The last step is connecting it to Claude: in the desktop app's settings you'll find a connectors section (depending on the version, it may be called connectors or extensions), and in it, the Affinity connection. This is an MCP connector — the standard through which Claude controls other apps; the [overview of MCP tools](/tipy/mcp-konektory-nastroje) explains it in more depth. At the time of writing this connection is labeled beta, so its exact location in settings may change — if you can't find it, the fastest route is to just ask Claude in chat: “how do I connect the Affinity connector in the current version of the app?”
+The last step is connecting it to Claude. You need the April 2026 version of Affinity or newer, with its MCP server enabled in Affinity's settings (the [Affinity help page](https://www.affinity.studio/help/ai-connector-setup/) covers it). Affinity and the Claude desktop app must both be running while you work. Then, in the desktop app's settings you'll find a connectors section (depending on the version, it may be called connectors or extensions), and in it, the Affinity connection. This is an MCP connector — the standard through which Claude controls other apps; the [overview of MCP tools](/tipy/mcp-konektory-nastroje) explains it in more depth. At the time of writing this connection is labeled beta, so its exact location in settings may change — if you can't find it, the fastest route is to just ask Claude in chat: “how do I connect the Affinity connector in the current version of the app?”
 
 ### What a terminal is and when not to fear it
 
@@ -119,7 +119,7 @@ From phase 3 on, a terminal shows up in the guide — a window where you type te
 
 You open a terminal like this: on Windows, press the Windows key, type “terminal,” and confirm; on a Mac, press Cmd+space, type “terminal,” and confirm. A window appears with a blinking cursor — nothing more. You type commands into it and confirm with Enter; a command is a sentence for the computer, like “list the files in this folder.” That's it. Nothing runs on its own, nothing gets deleted by opening the window, and when you don't know what a command does, you simply don't run it.
 
-The reason you don't need to fear the terminal is even stronger in this guide: **you'll barely type anything into it yourself.** You'll install Claude Code into it — the version of Claude that runs in the terminal and writes commands for you. You write in plain language (“set up a repository and put this file in it”), Claude Code proposes commands, and — this is the important part — it asks before running anything significant. Your relationship to the terminal will be the same as to Cowork's dialogs: read, understand at least on the level of “what's about to happen,” approve. We'll walk through installing Claude Code in phase 3, where we first need it; it comes down to copying one install command from the official documentation (found at docs.anthropic.com) into the terminal and signing in with your account.
+The reason you don't need to fear the terminal is even stronger in this guide: **you'll barely type anything into it yourself.** You'll install Claude Code into it — the version of Claude that runs in the terminal and writes commands for you. You write in plain language (“set up a repository and put this file in it”), Claude Code proposes commands, and — this is the important part — in Manual mode it asks before running them (we'll show how to switch it on in phase 3). Your relationship to the terminal will be the same as to Cowork's dialogs: read, understand at least on the level of “what's about to happen,” approve. We'll walk through installing Claude Code in phase 3, where we first need it; it comes down to copying one install command from the official documentation (found at code.claude.com/docs) into the terminal and signing in with your account.
 
 If this still sounds foreign, here's one trick to calm your nerves: you can have the whole first encounter with a terminal explained to you in advance. Send the following prompt to a plain Claude chat — it installs nothing, runs nothing, it just walks you through it. After sending it, you'll get an overview of what you'll see on screen, what to pay attention to, and what to ignore.
 
@@ -163,7 +163,7 @@ So you know what's ahead, here's the entire kit in one place. Right now: a Claud
 
 A brand manual from a studio usually says what a brand looks like: logo, colors, fonts. It almost never says how the brand talks — and that's exactly what you need when more than one person, and increasingly an AI, is writing your copy. A Brand Voice document is a text file that describes tone specifically enough to write from: tone traits with examples, a vocabulary, forbidden phrases, “not like this / like this” pairs. The general method for building such a document from your own copy is covered in the tip on [brand and tone of voice](/tipy/znacka-ton-hlasu-ai); here we'll walk through it on Marta's roastery, with an eye on the fact that this document will also be read by the brochure layout and the website build.
 
-One rule right at the start: a brand manual, internal copy, and a price list are company materials — upload them **to an account with contractual data protection**, not to an anonymous free chat. This holds for the whole guide.
+One rule right at the start: a brand manual, internal copy, and a price list are company materials — upload them **only to a paid account with model improvement turned off** (anything with personal data only to a commercial plan), not to an anonymous free chat. This holds for the whole guide.
 
 ### Where you'll work: a Project on claude.ai
 
@@ -248,11 +248,11 @@ Marta's result after one evening: a two-page document that, for the first time, 
 
 Now for the main event: a ten-page print brochure for sales meetings with cafés. The goal isn't “a nice-looking image,” but two files: a print PDF for the printer and, alongside it, a **native .af source file that stays fully editable** — you send it to a colleague, open it again in six months, change the price list, and print it again. That's the difference between an output and an asset, and we'll keep coming back to it.
 
-A quick word on the tools, so you know what you're working with. Affinity — originally a trio of apps, Designer, Photo, and Publisher, from Serif — is today, after being acquired by Canva, one app with three studios (vector, pixel, and layout), and the basic version is free; its native format is .af. At the time of writing, there's a connection to Claude: Claude Cowork (the desktop app's work over a folder of files) can drive Affinity through an MCP connector — creating documents, laying out text and images, exporting. The connection is new and labeled beta, so check the current Affinity documentation for exact capabilities; the working principle described here — you brief and approve, Cowork clicks — doesn't depend on that and only the details might shift. What MCP is and how connectors get set up is covered in the [overview of MCP tools](/tipy/mcp-konektory-nastroje).
+A quick word on the tools, so you know what you're working with. Affinity — originally a trio of apps, Designer, Photo, and Publisher, from Serif — is today, after being acquired by Canva, one app with three studios (vector, pixel, and layout), and the basic version is free; its native format is .af. At the time of writing, there's a connection to Claude: Claude Cowork (the desktop app's work over a folder of files) can drive Affinity through an MCP connector — creating documents, laying out text and images, exporting. The connection is new and labeled beta, and according to Affinity's help it is still weak at designing from scratch; it does better editing an existing document. So prepare a template in Affinity (format, margins, text styles, master pages) and let Claude fill it. Also, check the current Affinity documentation for exact capabilities; the working principle described here — you brief and approve, Cowork clicks — doesn't depend on that and only the details might shift. What MCP is and how connectors get set up is covered in the [overview of MCP tools](/tipy/mcp-konektory-nastroje).
 
 ### A folder as the brief
 
-Cowork works over a folder, so the brief is a folder. Set one up the ordinary way, like any other: in File Explorer (Windows) or Finder (Mac), open Documents, right-click → new folder, name it `brochure-2026`. Inside it, the same way, create a subfolder `photos` — and here you can happily dump **a curated “everything I like the look of” selection**; picking the one right shot for a page is exactly the work the next step delegates. Next, copy your current `pricelist.xlsx` into the folder, and create a subfolder `copy` with your materials (raw is fine: coffee descriptions from the online shop, the about-us text from the website — just copied into text files). And of course `brand-voice.md` from phase 1.
+Cowork works over a folder, so the brief is a folder. Set one up the ordinary way, like any other: in File Explorer (Windows) or Finder (Mac), open Documents, right-click → new folder, name it `brochure-2026`. Inside it, the same way, create a subfolder `photos` — and here you can happily dump **a curated “everything I like the look of” selection**; picking the one right shot for a page is exactly the work the next step delegates. Next, copy your current `pricelist.xlsx` into the folder, and create a subfolder `copy` with your materials (raw is fine: coffee descriptions from the online shop, the about-us text from the website — just copied into text files). And of course `brand-voice.md` from phase 1. Save an empty brochure template from Affinity here too (A5 portrait, 10 pages, 3 mm bleed, 12 mm margins, text styles).
 
 Give files names without spaces (`pricelist.xlsx`, not `Price list FINAL (2).xlsx`) — it's not a technical requirement, but it saves confusion when you reference files in prompts. And upload photos at full resolution, as they came from the photographer; print needs more pixels than a website does, and Cowork can shrink them on its own, but it can't enlarge them.
 
@@ -282,12 +282,12 @@ You'll get back a page-by-page structure. Check two things: that the proposal co
 
 ### Building the document
 
-Now Affinity launches for the first time. What happens after you send it: Cowork asks for permission to control Affinity (a dialog with an allow button — read it and allow it here), the app opens, and pages start appearing on their own. It's a strange thing to watch: the cursor moves, text pops in, and you're not touching anything. At each spread, Cowork stops, describes in the conversation what it laid out, and waits for your approval — you reply “go ahead” or write out changes. The whole build, with breaks for approval, takes an hour or two.
+Now Affinity launches for the first time. What happens after you send it: Cowork asks for permission to control Affinity (a dialog with an allow button — read it and allow it here), and the pages of the open template start filling in on their own. It's a strange thing to watch: the cursor moves, text pops in, and you're not touching anything. At each spread, Cowork stops, describes in the conversation what it laid out, and waits for your approval — you reply “go ahead” or write out changes. The whole build, with breaks for approval, takes an hour or two.
 
 ```text
 I approve the structure proposal with these changes: [notes]. Build
-the brochure in Affinity as a new document: A5 portrait, 10 pages,
-3 mm bleed, 12 mm margins. Take colors and fonts from brand-voice.md;
+the brochure in Affinity in the prepared template (A5 portrait, 10 pages,
+3 mm bleed, 12 mm margins), which I have open. Take colors and fonts from brand-voice.md;
 if a font from the manual isn't installed on the system, tell me and
 propose a replacement — don't pick one yourself.
 
@@ -320,7 +320,7 @@ Notice what just happened: you changed a price in a finished document and nothin
 
 ### Export to the printer — and saving the source file
 
-The last step of the phase. First, a quick note on the terms from the printer's email, so you know what you're approving: bleed is 3 millimeters of extra image beyond the page edge that gets trimmed off after printing (without it, you risk white slivers at the edges); CMYK is the color mode printers use (screens glow in RGB, printing happens in CMYK, and the conversion happens on export); 300 DPI is the dot density below which print looks blurry; PDF/X is a stricter PDF variant printers require because it must have fonts embedded. You don't need to understand this deeply — just forward the printer's requirements verbatim. What happens after you send it: Cowork saves the source file, exports both PDFs into the project folder, and prints a checklist; you'll then find three new files in the folder.
+The last step of the phase. First, a quick note on the terms from the printer's email, so you know what you're approving: bleed is 3 millimeters of extra image beyond the page edge that gets trimmed off after printing (without it, you risk white slivers at the edges); CMYK is the color mode printers use (screens glow in RGB, printing happens in CMYK, and the conversion happens on export); 300 DPI is the dot density below which print looks blurry; PDF/X is a stricter PDF variant printers require because it must have fonts embedded. You don't need to understand this deeply — just forward the printer's requirements verbatim. What happens after you send it: Cowork saves the source file, exports both PDFs into the project folder, and prints a checklist; you'll then find three new files in the folder. Check the print PDF both in the checklist and with your own eyes; if the connector can't export it exactly to the printer's spec, export it from Affinity yourself.
 
 ```text
 The brochure is approved. First, save the native file
@@ -384,9 +384,9 @@ In theory, you could handle all of phase 3 this way, by hand. But we want Claude
 
 ### Installing Claude Code
 
-Claude Code is the version of Claude that runs in a terminal (remember the “What a terminal is” section from earlier — the mini-manual comes in handy now). Installation has three steps: open a terminal, copy the install command from the official documentation at docs.anthropic.com into it (the command changes from time to time, so we won't reproduce it here — look for the Claude Code page, installation section), and confirm with Enter. Installation output will run; once it stops, type `claude`, confirm, and go through sign-in — a browser opens where you sign in with your Claude account and confirm the connection. From that moment, the `claude` command in the terminal starts a conversation that looks almost like the web chat — it just also works with files and runs commands.
+Claude Code is the version of Claude that runs in a terminal (remember the “What a terminal is” section from earlier — the mini-manual comes in handy now). First install Git, though, because the Claude Code install doesn't include it: on Windows get Git for Windows from git-scm.com; on a Mac type `git --version` in the terminal and the system will offer to install it if needed. Installation has three steps: open a terminal, copy the install command from the official documentation at code.claude.com/docs into it (the command changes from time to time, so we won't reproduce it here — look for the Claude Code page, installation section), and confirm with Enter. Installation output will run; once it stops, type `claude`, confirm, and go through sign-in — a browser opens where you sign in with your Claude account and confirm the connection. From that moment, the `claude` command in the terminal starts a conversation that looks almost like the web chat — it just also works with files and runs commands.
 
-Two things worth knowing for your first encounter with Claude Code. First, it matters **which folder you launch it in** — just like Cowork, it works wherever it's standing. For our work, create a `company-brand` folder in Documents, `cd` into it in the terminal (type `cd Documents/company-brand` — “cd” stands for change directory), and only then run `claude`. Second, **Claude Code asks before important actions**: you'll see a proposed command and a question about whether it may run it. The same rule as with Cowork applies — read, understand at the level of “what's about to happen,” then approve.
+Two things worth knowing for your first encounter with Claude Code. First, it matters **which folder you launch it in** — just like Cowork, it works wherever it's standing. For our work, create a `company-brand` folder in Documents, `cd` into it in the terminal (type `cd Documents/company-brand` — “cd” stands for change directory), and only then run `claude`. Second, **Claude Code now usually starts in auto mode and doesn't ask about most commands.** Press Shift+Tab until you see “manual mode on” under the input box. Then you'll see a proposed command and a question about whether it may run it. The same rule as with Cowork applies — read, understand at the level of “what's about to happen,” then approve.
 
 For your very first session, it's worth asking for a walkthrough. What happens after you send it: Claude Code answers in plain language, matches its pace to yours, and from then on explains every proposed command as it goes.
 
@@ -467,7 +467,7 @@ domain.
 
 That last sentence isn't decoration: the most common accident when repointing a domain is accidentally deleting the mail record (MX) — and you only notice emails have stopped arriving a few days later.
 
-One last term for this phase: **environment variables.** Once we connect the website to a database in phase 5, the code will need API keys — and those, as we already know, must never go into the repository. Vercel has a secure box for them: in the project, open Settings → Environment Variables, and you'll see a form with two fields, name and value. That's where you paste a key (say, name `SUPABASE_SERVICE_KEY`, value copied from Supabase), save it, and Vercel hands it to the code on every deploy — without it ever sitting in git. Remember this spot, we'll come back to it in phase 5.
+One last term for this phase: **environment variables.** Once we connect the website to a database in phase 5, the code will need API keys — and those, as we already know, must never go into the repository. Vercel has a secure box for them: in the project, open Settings → Environment Variables, and you'll see a form with two fields, name and value. That's where you paste a key (say, name `SUPABASE_SECRET_KEY`, value copied from Supabase), save it, and Vercel hands it to the code on every deploy — without it ever sitting in git. Remember this spot, we'll come back to it in phase 5.
 
 ### Connecting the website to brand voice
 
@@ -501,7 +501,7 @@ actually went through.
 
 That last sentence is insurance against the most common way review prompts fail: the model checks three files out of thirty and happily calls it done. Ask for the number.
 
-Two security notes on Vercel that fit more naturally into a website guide than they do here. First, **environment variables come in two categories**: keys (say, to Supabase in the next phase) belong in Settings → Environment Variables, as shown above — but watch the difference between variables that stay on the server and ones the framework ships to the browser. With Next.js, a simple rule applies: anything with the prefix NEXT_PUBLIC in its name ends up publicly readable in every visitor's browser. A service key must never be named with that prefix — and if you're not sure, just ask Claude Code: “which of my environment variables end up in the browser?” Second, **preview deploys**: Vercel creates a preview version of the site at a public address for every change, which is great for showing work-in-progress to colleagues — but it means even unfinished versions have a public address. Turn on deployment protection: in the project, Settings → Deployment Protection, the option requiring sign-in. Only the signed-in team then sees work-in-progress versions — including, say, a not-yet-public price list.
+Two security notes on Vercel that fit more naturally into a website guide than they do here. First, **environment variables come in two categories**: keys (say, to Supabase in the next phase) belong in Settings → Environment Variables, as shown above — but watch the difference between variables that stay on the server and ones the framework ships to the browser. With Next.js, a simple rule applies: anything with the prefix NEXT_PUBLIC in its name ends up publicly readable in every visitor's browser. A secret key must never be named with that prefix — and if you're not sure, just ask Claude Code: “which of my environment variables end up in the browser?” Second, **preview deploys**: Vercel creates a preview version of the site at its own address for every change, which is great for showing work-in-progress to colleagues. New projects have previews protected by default (Vercel Authentication). Check it in the project under Settings → Deployment Protection. Work-in-progress versions — including, say, a not-yet-public price list — are then visible only to people with access; send anyone else a Shareable Link.
 
 One more thing every website guide owes beginners: **Vercel's free Hobby tier is licensed for non-commercial use only.** A roastery's company website is commercial use, so it belongs on the Pro tier. The website will run fine on Hobby too — nothing stops you from deploying — but you'd be violating the terms of service, and an honest guide has to flag that. You'll find the numbers in the costs chapter; Hobby is fine for trying things out and building, switch to Pro for a company website's production run (in team settings, one click and a payment card).
 
@@ -528,12 +528,14 @@ Supabase fits here for three reasons. It's a managed PostgreSQL database with bu
 
 ### API keys: where they live, and where they belong
 
-Before we let Claude Code into the project, a quick tour that'll take the fear out of keys. In the project menu, open Settings → API. You'll see the project address and two keys — long strings of characters with a copy button:
+Before we let Claude Code into the project, a quick tour that'll take the fear out of keys. In the project menu, open Settings → API Keys. You'll see the keys there — strings of characters with a copy button. The project URL is in the Connect dialog. You'll need two keys:
 
-- **Anon key (public).** This one lives in the website's code and reaches the browser — that's expected. On its own it doesn't allow anything; what it can actually do is determined by RLS policies. Think of it as the key to a building's front door, in a building where every apartment is locked.
-- **Service key (service_role).** This one bypasses every lock — RLS policies don't restrict it. It belongs exclusively in server-side environments: in Vercel, in Settings → Environment Variables (without the NEXT_PUBLIC prefix!), never in the repository, never in a prompt, never in code that runs in the browser. Think of it as the master key to every apartment — and it gets treated accordingly.
+- **Publishable key (public, starts with `sb_publishable_`).** This one lives in the website's code and reaches the browser — that's expected. On its own it doesn't allow anything; what it can actually do is determined by RLS policies. Think of it as the key to a building's front door, in a building where every apartment is locked.
+- **Secret key (private, starts with `sb_secret_`).** This one bypasses every lock — RLS policies don't restrict it. It belongs exclusively in server-side environments: in Vercel, in Settings → Environment Variables (without the NEXT_PUBLIC prefix!), never in the repository, never in a prompt, never in code that runs in the browser. Think of it as the master key to every apartment — and it gets treated accordingly.
 
-If the service key ever does leak (accidentally committed, pasted into a chat), a fix exists, and it's unpleasant enough that you won't want to repeat it: on that same page you can regenerate the key (rotation) — the old one stops working, and you set the new one everywhere it was configured.
+Older guides talk about the `anon` and `service_role` keys; Supabase is replacing them with these two and removes the old ones in early 2027.
+
+If the secret key ever does leak (accidentally committed, pasted into a chat), a fix exists, and it's unpleasant enough that you won't want to repeat it: on that same page you create a new secret key, set it everywhere the old one was configured, and delete the old one.
 
 ### Schema and locks in one step
 
@@ -550,8 +552,9 @@ added later:
 - a signed-in team member can read everything; only the admin role
   can delete
 - a signed-out user sees nothing
-- the service key is used exclusively in server-side code; only the
-  anon key, restricted by RLS policies, goes to the browser
+- the secret key (sb_secret_…) is used exclusively in server-side
+  code; only the publishable key (sb_publishable_…), restricted by
+  RLS policies, goes to the browser
 Generate SQL migrations, and add a comment to every policy stating
 exactly what it allows and for whom. Before you run anything, explain
 the migrations to me as someone who doesn't read SQL daily — I'll
@@ -565,7 +568,7 @@ You'll get back migrations with commented policies. Even if you can't read SQL, 
 Policies nobody has tried to break are a hypothesis. Test them — on a test project, not on live data. (A test project is a second Supabase project with the same schema and made-up data; the free plan handles two projects, so it costs you nothing.) What happens after you send it: Claude Code prints a list of attacks with verdicts — none of them run yet; the tests it proposes, you approve one by one.
 
 ```text
-Play the attacker: you have our Supabase project's anon key (by its
+Play the attacker: you have our Supabase project's publishable key (by its
 nature, it's public in the website's code) and you know the database
 schema. List every query you'd try to reach customer data without
 signing in, or, with an ordinary account, to reach data you're not
@@ -575,9 +578,9 @@ why. Where you're not sure, propose a specific test — we'll run it
 against the test project with made-up data, not against live data.
 ```
 
-A typical finding: a table where RLS never got turned on (readable in full through the anon key), or a policy written only for reads while writes stayed wide open. Both take five minutes to fix — once you've caught them now.
+A typical finding: a table where RLS never got turned on (readable in full through the publishable key), or a policy written only for reads while writes stayed wide open. Both take five minutes to fix — once you've caught them now.
 
-On sign-in, practically speaking: you don't set up accounts for the roastery's six people by hand in the database — Supabase Auth has invitations and user management in its admin panel, and a role (who's an admin with delete rights) is handled as a user attribute that RLS policies reference. An employee leaving then means one click: deactivate the account, and the policies cut them off from everything at once. Compare that to a spreadsheet on a shared drive that who-knows-who has a link to — that's the difference between a record and a system, and it's exactly why phase 5 pays off even for a small company.
+On sign-in, practically speaking: you don't set up accounts for the roastery's six people by hand in the database — Supabase Auth has invitations and user management in its admin panel, and a role (who's an admin with delete rights) is handled as a user attribute that RLS policies reference. When an employee leaves, ban or delete their account. An access token already issued can stay valid until it expires (one hour by default). If you need an immediate cutoff, have the RLS policies also check a table of active team members. Compare that to a spreadsheet on a shared drive that who-knows-who has a link to — that's the difference between a record and a system, and it's exactly why phase 5 pays off even for a small company.
 
 ### What a finished CRM looks like in production
 
@@ -585,7 +588,7 @@ So a beginner knows what they're working toward: a finished CRM is an ordinary w
 
 ### The agent reads, the human writes
 
-Once the CRM is alive, connecting it to AI is tempting: regular summaries, follow-up suggestions. The rule from the whole guide applies double here — **the agent may read and suggest; a human approves every write to live data and every message that goes out.** In practice that means giving the agent read-only access and phrasing tasks as producing drafts. The following brief is worth saving as a scheduled task (Claude can run tasks on a schedule); here's what then happens every Monday: a finished table of drafts will be waiting for you in the conversation — no email sent, no record changed, until you decide.
+Once the CRM is alive, connecting it to AI is tempting: regular summaries, follow-up suggestions. The rule from the whole guide applies double here — **the agent may read and suggest; a human approves every write to live data and every message that goes out.** And because the CRM holds personal data, connect it only from an account with a data processing addendum (Team, Enterprise, or the API), not from a personal Pro account. In practice that means giving the agent read-only access and phrasing tasks as producing drafts. The following brief is worth saving as a scheduled task (Claude can run tasks on a schedule); here's what then happens every Monday: a finished table of drafts will be waiting for you in the conversation — no email sent, no record changed, until you decide.
 
 ```text
 Rules: you may read from the CRM, you never write to it, and you
@@ -630,11 +633,11 @@ This website doesn't generally publish service prices — they change faster tha
 
 ### Tool pricing, line by line
 
-- **Claude (subscription).** The Pro tier costs $20 a month (paid annually, $17 a month). Pro is what the whole guide needs — Cowork and longer working sessions don't fit into a free account, and company materials don't belong there either, as a matter of principle. The higher tiers, Max and Ultra, cost $100 and $200 a month respectively; Max gives five times the Pro limits, Ultra ten times the weekly limit. Reach for those only once you're working with Claude Code and Cowork genuinely every day and Pro's limits start slowing you down. Start with Pro — upgrading is a click away at any time.
+- **Claude (subscription).** The Pro tier costs $20 a month (paid annually, $17 a month). Pro is what the whole guide needs (though budget for Team if you connect AI to a CRM holding personal data) — Cowork and longer working sessions don't fit into a free account, and company materials don't belong there either, as a matter of principle. The higher tiers, Max and Ultra, cost $100 and $200 a month respectively; Max gives five times the Pro limits, Ultra ten times the weekly limit. Reach for those only once you're working with Claude Code and Cowork genuinely every day and Pro's limits start slowing you down. Start with Pro — upgrading is a click away at any time.
 - **Affinity.** After the Canva acquisition, the base app — the full layout, vector, and photo tooling, i.e. everything phase 2 needs — is **free**. Only the AI features (background removal, image generation) cost money, tied to a paid Canva subscription; our process doesn't need them. A zero-cost line item that, a few years ago, would have meant thousands in licenses.
 - **Canva Pro (an alternative to Affinity).** If you went the Canva route from the alternatives chapter instead of Affinity: the Pro tier costs $18 a month, or $144 a year ($12 a month) billed annually. Basic Canva is free, but the branded templates and export features you'd actually want for a company sit in Pro.
 - **Vercel.** The Hobby tier is free — but licensed for **non-commercial use only**. A company website belongs on the Pro tier: $20 per user a month (one user — the account the sites run under — is enough). For the building-and-testing phase, Hobby is fine.
-- **Supabase.** The free tier handles a surprising amount: databases up to 500 MB, two projects, tens of thousands of signed-in users a month — plenty of performance headroom for a six-person CRM. But it has two catches: the project goes to sleep after a week of inactivity (you wake it up by hand in the admin panel), and there are no backups. For live company data, budget for the Pro tier: $25 a month per project — you get backups, and the project stops sleeping.
+- **Supabase.** The free tier handles a surprising amount: databases up to 500 MB, two projects, tens of thousands of signed-in users a month — plenty of performance headroom for a six-person CRM. But it has two catches: the project goes to sleep after a week of inactivity (you wake it up by hand in the admin panel), and there are no backups. For live company data, budget for the Pro tier: from $25 a month per organization, with one project included (each additional one from $10 a month) — you get backups, and the project stops sleeping.
 - **Domain.** A country-code domain (Marta's is a `.cz` domain, priced by Czech registrars) typically runs about **$10–20 a year** through a local registrar — watch out for “first year for a few cents” promotions; what matters is the renewal price from year two on. That works out to roughly $1–2 a month.
 - **Brevo (newsletter sending).** The free plan allows 300 emails a day — enough for a roastery starting out. The paid Starter tier begins at $9 a month (for 5,000 emails); you pay by volume sent, not by number of contacts.
 - **GitHub.** Free, unlimited private repositories included — no asterisks for our purposes. Paid tiers (from $4 per user) cover team features a small company won't need for a long time.
@@ -754,9 +757,9 @@ Rule of thumb: the closer the output sits to the printer, and the longer it need
 
 Security notes were scattered across the phases; here they are together, because as a whole they form a system. A broader framework — what AI may and may not do, and why — sits in the [chapter on AI ethics and safety](/prirucka/ai-eticky-a-bezpecne).
 
-- **Sensitive materials only in an account with contractual data protection.** A brand manual, price lists, internal copy — never into an anonymous free chat. For customer data specifically: only what a task actually needs.
+- **No sensitive materials in an anonymous free chat.** A brand manual, price lists, and internal copy belong in a paid account with model improvement turned off. Customer data goes only into a commercial plan with a data processing addendum (Team, Enterprise, API), and only as much as the task needs.
 - **What may go into the repository:** brand voice and logos, yes; an internal price list only with caution (and in a private repo); **API keys and passwords, never** — those belong in .env files covered by .gitignore, and in Vercel's environment variable settings. Git remembers its history: a key that was ever in the repo is a leaked key, even after you delete it — the only fix left is rotating it.
-- **CRM:** customer personal data goes into a Supabase project in the EU region; RLS from the first migration, not added later; the service key stays server-side only, only the anon key covered by policies reaches the browser; sign-in through Supabase Auth, never your own cryptography.
+- **CRM:** customer personal data goes into a Supabase project in the EU region; RLS from the first migration, not added later; the secret key stays server-side only, only the publishable key covered by policies reaches the browser; sign-in through Supabase Auth, never your own cryptography.
 - **Website:** distinguish server-side from public environment variables; keep preview deploys behind protection, so work-in-progress isn't visible to the whole internet.
 - **AI drafts, a human approves.** Especially for the CRM: the agent reads and suggests, a human approves every write to live data and every email that goes out.
 - **Have a plan B for a service ending or getting more expensive.** This is security too. The setup in this guide is inherently resilient to service outages: your repositories exist locally on disk as well (git is a copy, not just a pointer), the .af file is on disk, SQL migrations describe the whole database, and Supabase data can be exported any time (PostgreSQL is an open standard — you can move it to another provider). All it takes is actually making a backup once in a while: once a quarter, download a database export and confirm you have local copies of your repositories. Ten minutes that turn “we're hoping Vercel lasts forever” into “if anything happens, we can move in a week.”
@@ -770,7 +773,7 @@ public:
    crm) and look for anything that looks like a key, password, or
    token — including in old commits
 2. Confirm .env files are in .gitignore, and that the Supabase
-   service key never makes it into code that runs in the browser
+   secret key never makes it into code that runs in the browser
 3. List the environment variables set in Vercel and flag which of
    them are public (reach the browser)
 4. Confirm preview deploys of the website have protection turned on
@@ -782,18 +785,18 @@ Don't fix anything without my approval.
 
 For the moment you go through this guide a second time, hands on the keyboard — a summary of every step, in order, each tagged with the phase where you'll find the details.
 
-1. Set up a claude.ai account, get the paid Pro tier, download the desktop app (setup).
-2. Set up a Canva account, download and install Affinity, connect the Affinity connector in the Claude app (setup).
+1. Set up a claude.ai account, get the paid Pro tier (Team for personal data), turn off the use of chats for model improvement in Settings → Privacy, download the desktop app (setup).
+2. Set up a Canva account, download and install Affinity, enable its MCP server, and connect the Affinity connector in the Claude app (setup).
 3. Set up a password manager; key accounts on a company email address (setup).
 4. Gather materials, set up a Project on claude.ai, upload them (phase 1).
 5. Distill the Brand Voice document, let yourself be interviewed, run the stress test, save `brand-voice.md` (phase 1).
-6. Prepare the `brochure-2026` folder (photos, price list, copy, brand voice), open Cowork over it (phase 2).
+6. Prepare the `brochure-2026` folder (photos, price list, copy, brand voice, Affinity template), open Cowork over it (phase 2).
 7. Have a structure proposed, approve it, build spread by spread, proofread from paper, export: .af + print PDF + light PDF (phase 2).
 8. Set up a GitHub account, turn on two-factor authentication, watch a repository get set up by clicking (phase 3).
-9. Install Claude Code, run it in the brand folder with a “teaching contract,” set up the `company-brand` repository, check the file list before the commit (phase 3).
+9. Install Git and Claude Code, run it in the brand folder in Manual mode with a “teaching contract,” set up the `company-brand` repository, check the file list before the commit (phase 3).
 10. Build the website following the [website guide](/tipy/web-claude-code-vercel); set up Vercel through GitHub, import the repository, first deploy (phase 4).
 11. Connect the website to brand voice from the repository, go through the copy, buy and connect the domain, turn on preview-deploy protection, switch to the Pro tier (phase 4).
-12. Set up a Supabase project in the EU region, save the database password, look over the keys in Settings → API (phase 5).
+12. Set up a Supabase project in the EU region, save the database password, look over the keys in Settings → API Keys (phase 5).
 13. Have a CRM schema proposed with RLS in the first migration, approve migrations one at a time, run a red team against the test project (phase 5).
 14. Invite the team through Supabase Auth, deploy a minimal application, migrate data from the spreadsheet (phase 5).
 15. Set up a Monday agent summary (read-only!), a quarterly security review, and a quarterly subscription check (phase 5 and beyond).
@@ -808,7 +811,7 @@ Fifteen lines, six to eight weeks of evenings. Losing the thread halfway through
 - **Turning on RLS “later.”** A database locked down after the fact always has a window where it's open. RLS belongs in the first migration, with a red-team pass right after.
 - **Committing a key “just for a moment.”** Git doesn't forget; a key in the history is a leaked key. Prevention is cheap (.gitignore, a pre-commit check), the fix is expensive (rotating every key).
 - **Letting the agent write to the CRM because “it saves time.”** One incorrectly logged order, or one automatically sent email in the wrong tone, costs more than approval ever saves.
-- **Clicking through permission dialogs without reading them.** Cowork's dialogs and Claude Code's prompts are the one place where “a human approves” actually happens. Anyone who gets into the habit of hitting allow reflexively has canceled the whole security architecture and kept only the feeling of it.
+- **Clicking through permission dialogs without reading them.** The dialogs and prompts you get in Manual mode are the one place where “a human approves” actually happens. Anyone who gets into the habit of hitting allow reflexively has canceled the whole security architecture and kept only the feeling of it.
 - **Setting up key accounts on one person's private email.** In a year that person leaves, and the company is stuck queuing for password resets on its own website. A company email, a password manager, two-factor on GitHub — boring, cheap, essential.
 - **Giving up at the first error message.** Red text isn't a verdict; paste it into a conversation and have it explained. The difference between someone “who just isn't cut out for this” and someone who's good at it is usually just that the second person reads the error instead of panicking.
 

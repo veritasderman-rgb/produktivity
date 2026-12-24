@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~měsíce vývoje na zakázku"
 date: "2026-08-16"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   Vlastní interní CRM není projekt pro softwarovou firmu — je to pět tabulek
   v PostgreSQL, pár bezpečnostních politik a jednoduchá webová aplikace, kterou
@@ -50,7 +50,7 @@ faq:
   - q: >-
       Jaký je rozdíl mezi anon klíčem a service role klíčem?
     a: >-
-      Anon klíč je veřejný — je v kódu, který běží v prohlížeči — a všechno,
+      Anon klíč (v nových projektech publishable key) je veřejný — je v kódu, který běží v prohlížeči — a všechno,
       co přes něj jde, filtrují RLS politiky podle přihlášeného uživatele.
       Service role klíč politiky obchází úplně, proto patří výhradně na server
       (proměnné prostředí ve Vercelu) a nikdy do prohlížeče ani do gitu.
@@ -97,7 +97,7 @@ V [návodu o značce jako systému](/tipy/firma-brand-voice-brozura-web-crm) pro
 
 Klíčová myšlenka: **malá firma nepotřebuje CRM se sto funkcemi — potřebuje pět tabulek odpovídajících jejímu provozu a databázi, která sama vymáhá, kdo smí co.** Všechno ostatní je nadstavba. Právě proto je stavba vlastního CRM realistická i pro firmu bez vývojáře: SQL, politiky i aplikaci navrhne Claude Code, vy rozhodujete a schvalujete.
 
-Čtěte po fázích — jdou v pořadí, ve kterém se staví: data, zámky, napojení, rozvaha nákladů, stavba. Každá fáze má prompty k okopírování; hranaté závorky nahraďte vlastními údaji. A zásada z předchozího dílu platí od prvního řádku: firemní a osobní údaje patří jen do účtu se smluvní ochranou dat, ne do anonymního free chatu.
+Čtěte po fázích — jdou v pořadí, ve kterém se staví: data, zámky, napojení, rozvaha nákladů, stavba. Každá fáze má prompty k okopírování; hranaté závorky nahraďte vlastními údaji. A zásada z předchozího dílu platí od prvního řádku: firemní a osobní údaje patří jen do účtu se smluvní ochranou dat, ne do anonymního free chatu. Smlouvu o zpracování osobních údajů (DPA) má u Claude komerční nabídka (Team, Enterprise, API). Osobní předplatné Pro ji nemá, ani když ho platíte. Na účtu Pro proto stavte nad smyšlenými daty a skutečná data zákazníků dávejte Claude až v komerčním tarifu.
 
 Ještě jedna věc, než začneme: tenhle návod je psaný pro člověka, který nikdy neviděl SQL, nikdy nezakládal databázi a slovo „migrace“ mu evokuje leda stěhovavé ptáky. Před každým blokem kódu a před každým promptem stojí věta „co se teď stane a co uvidíte“ — abyste nikdy nespouštěli nic naslepo. Pokročilí čtenáři můžou vysvětlující pasáže přeskakovat; kód a prompty fungují stejně pro obě skupiny. Kdo si potřebuje nejdřív osahat samotnou práci s Claude, začne u [průvodce pro začátečníky](/tipy/ai-zacatecnik-instalace-a-rozdily) a vrátí se sem.
 
@@ -172,7 +172,7 @@ Skoro žádná firma nezačíná od nuly. Typické zdroje, které stojí za expo
 - **Faktury.** Fakturační nástroj umí export — a faktury jsou nejspolehlivější zdroj IČO, fakturačních adres a skutečných částek. Kde se Excel a faktury rozcházejí, věřte fakturám.
 - **Historie komunikace.** E-mailová vlákna nepřenášejte celá; vytáhněte z nich jen fakta o vztahu — kdy proběhla poslední schůzka, co bylo dohodnuto. Zbytek nechte v poště, CRM není archiv e-mailů.
 
-Kam ty exporty nahrát? Nejpohodlnější je Claude Cowork — práce nad složkou souborů v desktopové aplikaci: založte složku „crm-podklady“, nasypte do ní všechny exporty a Cowork je uvidí najednou. Alternativně jde soubory nahrávat po jednom do konverzace na claude.ai. V obou případech platí zásada z úvodu: osobní údaje zákazníků jen v placeném účtu.
+Kam ty exporty nahrát? Nejpohodlnější je Claude Cowork — práce nad složkou souborů v desktopové aplikaci: založte složku „crm-podklady“, nasypte do ní všechny exporty a Cowork je uvidí najednou. Alternativně jde soubory nahrávat po jednom do konverzace na claude.ai. V obou případech platí zásada z úvodu: skutečné osobní údaje zákazníků jen v komerčním tarifu se smlouvou o zpracování údajů (Team, Enterprise nebo API), ne v osobním předplatném.
 
 Co se teď stane a co uvidíte: první prompt nic nečistí — jen mapuje. Vrátí vám přehledovou tabulku (soubor, počet záznamů, sloupce, problémy) a seznam nálezů; žádný váš soubor se nezmění. U práce s daty se vyplatí stejný rytmus jako u brožury v předchozím dílu: návrh, schválení, teprve pak výroba.
 
@@ -320,15 +320,17 @@ Nejdřív ale samotné Row Level Security lidsky, protože na něm stojí celá 
 
 Aby vrátný mohl koukat do občanek, musí občanky někdo vydávat — to je přihlašování. Supabase Auth ho řeší celé: e-mail a heslo, nebo magic link — odkaz poslaný na e-mail, po jehož rozkliknutí je člověk přihlášen bez hesla; pro netechnický tým často příjemnější. Pravidlo z minula platí beze změny: vlastní ukládání hesel nikdy; to je přesně ta část, kterou si kupujete hotovou.
 
-Jak to vypadá v administraci Supabase, až budete mít v páté fázi založený projekt: v levém menu je položka **Authentication**. Pod ní najdete **Sign In / Providers** — seznam způsobů přihlášení, kde je **Email** jako jediný zapnutý už od založení projektu; zkontrolujte, že u něj svítí „Enabled“, a nic dalšího nezapínejte (přihlašování přes Google nebo Apple interní CRM nepotřebuje a každý vypnutý provider je jedna starost míň). Na stejné stránce je i volba „Confirm email“ — nechte zapnutou, ať se nikdo nemůže zaregistrovat s cizí adresou.
+Jak to vypadá v administraci Supabase, až budete mít v páté fázi založený projekt: v levém menu je položka **Authentication**. Pod ní najdete **Sign In / Providers** — seznam způsobů přihlášení, kde je **Email** jako jediný zapnutý už od založení projektu; zkontrolujte, že u něj svítí „Enabled“, a nic dalšího nezapínejte (přihlašování přes Google nebo Apple interní CRM nepotřebuje a každý vypnutý provider je jedna starost míň). V nastavení e-mailového přihlašování nechte zapnuté „Confirm email“, které ověřuje, že adresa patří tomu, kdo ji zadal. Samotné registraci ale nebrání. Proto v nastavení Authentication vypněte „Allow new users to sign up“: účty pak vznikají jen vaší pozvánkou. Bez toho by si účet mohl založit kdokoli s veřejným klíčem a číst všechno, co politiky dovolují přihlášeným.
 
-Prvního uživatele pozvete také klikáním: **Authentication → Users**, vpravo nahoře tlačítko **Invite user**. Zadáte e-mail, Supabase pošle pozvánkový odkaz, člověk si po rozkliknutí nastaví heslo — a v seznamu Users mu naskočí řádek s identifikátorem účtu. Přesně takhle pozvete všech šest lidí z pražírny; žádné zakládání účtů ručně, žádné rozesílání hesel po Slacku. A odchod zaměstnance? Tři tečky u jeho řádku → Delete user — politiky ho odříznou od všeho najednou, protože bez platného přihlášení vrátný nevydá nic.
+Než někoho pozvete, nastavte si vlastní odesílání e-mailů (SMTP, poslouží třeba Brevo). Vestavěné odesílání Supabase doručí jen na adresy členů vašeho týmu v Supabase, a to nejvýš dvě zprávy za hodinu. Kolegům by tak pozvánka ani magic link nepřišly. A pozvánky posílejte, až bude aplikace nasazená a v **Authentication → URL Configuration** bude její adresa.
+
+Prvního uživatele pozvete také klikáním: **Authentication → Users**, vpravo nahoře tlačítko **Invite user**. Zadáte e-mail, Supabase pošle pozvánkový odkaz, člověk ho rozklikne a v aplikaci si nastaví heslo (tu stránku musí aplikace mít, je v zadání ve fázi 5) — a v seznamu Users mu naskočí řádek s identifikátorem účtu. Přesně takhle pozvete všech šest lidí z pražírny; žádné zakládání účtů ručně, žádné rozesílání hesel po Slacku. A odchod zaměstnance? Tři tečky u jeho řádku → Delete user. Znovu se pak nepřihlásí ani si neprodlouží relaci, ale už vydaný přístupový token platí do svého vypršení. Nechte proto platnost tokenu (JWT) krátkou. Při odchodu ve zlém mu napřed smažte řádek v `profiles` a do politik pro čtení dejte místo `using (true)` podmínku `public.moje_role() is not null`; pak nepřečte nic hned.
 
 Heslo, nebo magic link? Praktická rada pro malý tým: nabídněte v aplikaci obojí a nechte lidi vybrat. Heslo vyhovuje těm, kdo mají správce hesel; magic link těm, kdo by si heslo stejně nechali uložit v prohlížeči nebo — hůř — napsali na lísteček. Magic link má jeden háček, který je fér znát: bezpečnost účtu se rovná bezpečnosti e-mailové schránky, protože kdo čte poštu, přihlásí se. Pro tým to znamená jediné pravidlo navíc: firemní e-mail s dvoufaktorovým ověřením, žádné sdílené schránky pro přihlašování do CRM.
 
 ### Tabulka profiles: kde bydlí role
 
-Supabase Auth vede uživatele ve vlastní systémové tabulce, do které se nezasahuje. Role proto bydlí ve vaší tabulce `profiles`, spojené s uživatelem přes jeho `id`. Co se teď stane a co uvidíte: následující migrace založí tabulku profiles, zapne na ní RLS a přidá pomocnou funkci; v SQL editoru po ní uvidíte obvyklé „Success. No rows returned“ a v seznamu tabulek přibude profiles. Je to první blok, kde potkáte příkazy `alter table`, `create policy` a `create function` — všechny tři rozebereme pod ním.
+Supabase Auth vede uživatele ve vlastní systémové tabulce, do které se nezasahuje. Role proto bydlí ve vaší tabulce `profiles`, spojené s uživatelem přes jeho `id`. Co se teď stane a co uvidíte: následující migrace založí tabulku profiles, zapne na ní RLS a přidá pomocnou funkci a spouštěč, který každému novému účtu založí profil; v SQL editoru po ní uvidíte obvyklé „Success. No rows returned“ a v seznamu tabulek přibude profiles. Je to první blok, kde potkáte příkazy `alter table`, `create policy` a `create function` — všechny tři rozebereme pod ním, spolu s příkazy `grant` a spouštěčem.
 
 ```sql
 create table profiles (
@@ -345,6 +347,9 @@ create policy "profily ctou vsichni prihlaseni"
   to authenticated
   using (true);
 
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.profiles to service_role;
+
 create function public.moje_role()
 returns text
 language sql
@@ -354,11 +359,34 @@ set search_path = ''
 as $$
   select role from public.profiles where id = auth.uid()
 $$;
+
+create function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id) values (new.id);
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
 ```
 
 Větu po větě, včetně tří nových příkazů. `create table profiles` už znáte; uvnitř je `id ... references auth.users` — cizí klíč do systémové tabulky účtů, takže profil existuje jen k reálnému účtu, a `on delete cascade` — smaže-li se účet, zmizí i profil (u profilu je to správně: bez účtu nemá co dělat; srovnejte s kontakty, kde jsme smazáním firmy záznamy schválně nechávali žít). Nový profil má `default 'ctenar'`: **každý nově pozvaný člověk začíná s nejnižším oprávněním** a roli mu zvedá admin; opačný default je bezpečnostní díra. `check` hlídá, že role je jen jedna ze tří povolených hodnot.
 
 Nový příkaz první: `alter table profiles enable row level security` — tímhle se u zásuvky staví vrátný; do té chvíle na ní žádný nebyl. Nový příkaz druhý: `create policy` zapisuje vrátnému jedno pravidlo — má jméno v uvozovkách (česky bez diakritiky, ať se dobře čte v přehledech), tabulku, operaci (`for select` = čtení) a podmínku. Tahle konkrétní politika povoluje přihlášeným pouze čtení — a protože žádná politika pro zápis neexistuje, je zápis přes běžné API prostě zakázaný: nikdo si nemůže sám povýšit roli, mění ji jen admin v administraci Supabase. Nový příkaz třetí: `create function` vyrábí pojmenovanou zkratku — funkce `moje_role()` vrací roli právě přihlášeného uživatele (`auth.uid()` je jeho identita ověřená z tokenu) a budou ji volat všechny politiky, ať se stejný dotaz neopisuje pětadvacetkrát; `security definer` a prázdná `search_path` jsou pojistky, aby funkce četla vždy správnou tabulku a nezacyklila se s RLS.
+
+Dva dodatky na konec. `grant` říká, kdo smí na tabulku přes API vůbec sáhnout; politiky pak rozhodují, na které řádky. Supabase nové tabulky samo nezpřístupňuje, takže bez `grant` dostane aplikace chybu „permission denied“. Role `service_role` je ta, pod kterou běží serverové skripty se secret klíčem; nepřihlášeným (`anon`) nedávejte nic. A `handle_new_user` se spouštěčem `on_auth_user_created` založí při každé pozvánce řádek v `profiles` s rolí čtenář. Migraci proto spusťte dřív, než někoho pozvete. Sami sebe pak v SQL editoru povyšte na admina (dosaďte svůj e-mail):
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = '[váš e-mail]');
+```
 
 ### RLS politiky pro tři role, větu po větě
 
@@ -366,6 +394,9 @@ Teď zámky na datech — pravidla, podle kterých vrátný rozhoduje. Co se te�
 
 ```sql
 alter table contacts enable row level security;
+
+grant select, insert, update, delete on public.contacts
+  to authenticated, service_role;
 
 create policy "cteni pro vsechny prihlasene"
   on contacts for select
@@ -398,6 +429,9 @@ Migrace pro zbylé tabulky si nechte vygenerovat a hlavně vysvětlit. Co se te�
 ```text
 Vygeneruj SQL migrace pro CRM: tabulky companies, contacts, orders,
 interactions, notes a profiles podle schématu, které jsme navrhli.
+Ke každé tabulce přidej grant: select, insert, update, delete pro
+authenticated a service_role (u profiles pro authenticated jen select),
+pro anon nic.
 Pro každou tabulku zapni RLS a napiš politiky podle matice:
 - select: všichni přihlášení
 - insert a update: role obchod a admin
@@ -517,7 +551,7 @@ Nastav zpětný tok odhlášení z Brevo do CRM:
 Ukaž mi kód a vysvětli ho po blocích, než ho nasadíme.
 ```
 
-K bodu 3: webhook nemá přihlášeného uživatele — nepřichází od Marty ani od Petra, přichází od stroje v Brevo — takže vrátný v databázi nemá do čeho koukat a RLS by zápis zakázalo. Proto serverový kód a service role klíč: je to přesně ten typ úlohy, pro který generální klíč existuje, a zároveň ukázka, proč nesmí nikam ven — kdo ho má, píše do databáze bez vrátného. A bod 4 není paranoia: nechráněný webhook je veřejná adresa, na kterou může kdokoli poslat falešné odhlášení a tiše vám vyprazdňovat seznam odběratelů. Ověření (Brevo umí požadavky podepisovat, případně se do adresy vloží tajný token) zajistí, že CRM poslouchá jen skutečné Brevo — jak přesně, vám Claude Code vysvětlí u kódu; vaše práce je zkontrolovat, že tam to ověření je.
+K bodu 3: webhook nemá přihlášeného uživatele — nepřichází od Marty ani od Petra, přichází od stroje v Brevo — takže vrátný v databázi nemá do čeho koukat a RLS by zápis zakázalo. Proto serverový kód a service role klíč: je to přesně ten typ úlohy, pro který generální klíč existuje, a zároveň ukázka, proč nesmí nikam ven — kdo ho má, píše do databáze bez vrátného. A bod 4 není paranoia: nechráněný webhook je veřejná adresa, na kterou může kdokoli poslat falešné odhlášení a tiše vám vyprazdňovat seznam odběratelů. Ověření (Brevo umí s požadavkem poslat tajný token v hlavičce nebo přihlašovací údaje, a přijímat lze jen z IP adres Brevo) zajistí, že CRM poslouchá jen skutečné Brevo — jak přesně, vám Claude Code vysvětlí u kódu; vaše práce je zkontrolovat, že tam to ověření je.
 
 ### Právo na výmaz: proces, ne tlačítko
 
@@ -559,19 +593,19 @@ Tři zdi, na které rostoucí firma najede, v srpnu 2026 vypadají takhle:
 
 Sestava pro ostrý provoz pražírny — šest uživatelů, jeden projekt, newsletter jednou měsíčně:
 
-- **Supabase Pro: 25 USD měsíčně** (asi 525 Kč) za projekt. Přidává denní zálohy, žádné pozastavování, 8 GB databázi a e-mailovou podporu. Tohle je jediná položka, kterou pro ostrý firemní provoz považujeme za nepodkročitelnou — kvůli zálohám.
+- **Supabase Pro: od 25 USD měsíčně** (asi 525 Kč) za organizaci včetně jednoho projektu. Testovací projekt ve stejné organizaci stojí od 10 USD měsíčně navíc, nechte ho proto v oddělené bezplatné organizaci. Pro přidává denní zálohy, žádné pozastavování, 8 GB databázi a e-mailovou podporu. Tohle je jediná položka, kterou pro ostrý firemní provoz považujeme za nepodkročitelnou — kvůli zálohám.
 - **Vercel Pro: 20 USD měsíčně** (asi 420 Kč) za uživatele. Uživatelem se tu myslí vývojář s přístupem k nasazování, ne uživatel CRM — pražírně stačí jeden účet, přes který se nasazuje, takže platí jedno sedadlo, ne šest.
-- **Brevo Starter: od 9 USD měsíčně** (asi 190 Kč) za 5 000 e-mailů měsíčně; vyšší objemy 18 USD za 20 000. Dokud vám stačí free limit, je tahle položka nula — u pražírny s měsíčním newsletterem na 80 adres klidně napořád, s výhledem na tisíce koncových zákazníků s ní ale počítejte.
-- **Claude Pro: 20 USD měsíčně** (asi 420 Kč). Na stavbu i běžnou údržbu — večerní „přidej sloupec a pohled“ — bohatě stačí; vyšší tarify (Max za 100 nebo 200 USD) mají smysl, až kdyby Claude Code používal někdo denně na víc projektů. Tohle předplatné navíc nejspíš neplatíte kvůli CRM — kdo došel až sem, používá ho na půlku ostatní práce taky, takže je fér ho do rozvahy počítat jen částečně.
+- **Brevo Starter: od 9 USD měsíčně** (asi 190 Kč) za 5 000 e-mailů měsíčně; vyšší objemy stojí víc podle ceníku. Dokud vám stačí free limit, je tahle položka nula — u pražírny s měsíčním newsletterem na 80 adres klidně napořád, s výhledem na tisíce koncových zákazníků s ní ale počítejte.
+- **Claude Pro: 20 USD měsíčně** (asi 420 Kč). Smlouvu o zpracování údajů tohle osobní předplatné nemá; pokud bude Claude číst skutečná data zákazníků, počítejte místo něj s komerčním tarifem (Team, Enterprise nebo API) podle aktuálního ceníku. Na stavbu i běžnou údržbu — večerní „přidej sloupec a pohled“ — bohatě stačí; vyšší tarify (Max za 100 nebo 200 USD) mají smysl, až kdyby Claude Code používal někdo denně na víc projektů. Tohle předplatné navíc nejspíš neplatíte kvůli CRM — kdo došel až sem, používá ho na půlku ostatní práce taky, takže je fér ho do rozvahy počítat jen částečně.
 - **Doména: zhruba 200 až 400 Kč ročně** za .cz doménu podle registrátora (velkoobchodní cena registru CZ.NIC je 160 Kč bez DPH), tedy do 35 Kč měsíčně. Není nutná — aplikace poběží i na adrese od Vercelu — ale „crm.vasefirma.cz“ se týmu pamatuje líp.
 
 Součet: **74 USD plus doména, tedy zhruba 1 600 Kč měsíčně — kolem 19 000 Kč ročně — za celou firmu**, ať máte uživatelů pět nebo patnáct. To je klíčová vlastnost celé skladby: náklad je fixní, neroste s každým přijatým člověkem. A minimalistická varianta pro první měsíce ostrého provozu (Brevo na free, Claude už platíte tak jako tak) je Supabase Pro plus Vercel Pro: 45 USD, tedy pod tisícovkou měsíčně.
 
 ### Proti tomu: hotová CRM a agenturní implementace
 
-Hotová CRM se platí za uživatele a měsíc. Orientační měsíční ceny u řešení, na která malá česká firma narazí nejdřív: česká Raynet CRM stojí podle [ceníku platného od 4. prosince 2026](https://raynet.cz/cenik/) 449 Kč (Start), 949 Kč (Professional) nebo 1 199 Kč (Ultimate) za uživatele měsíčně bez DPH; ostatní ceny jsou ze srpna 2026: eWay-CRM začíná na 300 Kč za uživatele měsíčně při roční platbě, Pipedrive vyjde na 14 až 79 USD za uživatele měsíčně při roční platbě (tedy zhruba 300 až 1 660 Kč) a HubSpot má sice startovní tarif levný, ale funkce, kvůli kterým se CRM kupuje, žijí v tarifu Professional za zhruba 90 USD za uživatele měsíčně s povinným placeným zaškolením v řádu vyšších desítek tisíc korun jednorázově.
+Hotová CRM se platí za uživatele a měsíc. Orientační měsíční ceny u řešení, na která malá česká firma narazí nejdřív: česká Raynet CRM stojí podle [ceníku platného od 4. prosince 2026](https://raynet.cz/cenik/) 449 Kč (Start), 949 Kč (Professional) nebo 1 199 Kč (Ultimate) za uživatele měsíčně bez DPH; ostatní ceny jsou ze srpna 2026: eWay-CRM má základní modul Lite za 270 Kč za uživatele měsíčně při roční platbě (300 Kč při měsíční), další moduly se připlácejí, Pipedrive vyjde na 14 až 79 USD za uživatele měsíčně při roční platbě (tedy zhruba 300 až 1 660 Kč) a HubSpot má sice startovní tarif levný, ale funkce, kvůli kterým se CRM kupuje, žijí v tarifu Professional za zhruba 90 USD za uživatele měsíčně s povinným jednorázovým zaškolením za 1 500 USD (zhruba 31 500 Kč).
 
-Pro tým pěti lidí to znamená: **zhruba 1 500 Kč měsíčně u nejlevnějších tarifů (eWay, Pipedrive Lite při roční platbě), 2 245 Kč u Raynet Start a přibližně 4 700 až 8 300 Kč měsíčně u středních a vyšších tarifů**, které teprve obsahují reporting a automatizace srovnatelné s tím, co si v návodu stavíte pohledy. K tomu připočtěte, co ceníky nepíšou tučně: příplatky za API, úložiště a pokročilé funkce, a hlavně růst — sedmý zaměstnanec znamená sedmou licenci.
+Pro tým pěti lidí to znamená: **zhruba 1 350 až 1 500 Kč měsíčně u nejlevnějších tarifů (eWay, Pipedrive Lite při roční platbě), 2 245 Kč u Raynet Start a přibližně 4 700 až 8 300 Kč měsíčně u středních a vyšších tarifů**, které teprve obsahují reporting a automatizace srovnatelné s tím, co si v návodu stavíte pohledy. K tomu připočtěte, co ceníky nepíšou tučně: příplatky za API, úložiště a pokročilé funkce, a hlavně růst — sedmý zaměstnanec znamená sedmou licenci.
 
 Druhá srovnávací cena je **implementace CRM agenturou či dodavatelem na míru**: pro malou firmu v Česku se jednorázové nasazení a přizpůsobení hotového CRM pohybuje orientačně mezi 20 000 a 80 000 Kč, u složitějších integrací klidně přes 100 000 Kč — a to je jen implementace, měsíční licence běží vedle toho. Vývoj CRM na míru od softwarové firmy je pak úplně jiná liga, řádově stovky tisíc. Proti tomu stojí vaše varianta: čtyři večery a víkend vlastního času plus předplatné Claude.
 
@@ -592,7 +626,7 @@ Srovnání pro tým pěti až šesti lidí, ceny k srpnu 2026, kurz 21 Kč za do
 | Kritérium | Vlastní CRM (tento návod) | Hotové CRM pro 5 lidí | Implementace agenturou |
 | --- | --- | --- | --- |
 | Jednorázově na start | 0 Kč + 4 večery a víkend práce | 0 Kč (u vyšších tarifů zaškolení i desítky tisíc) | orientačně 20 000–80 000 Kč |
-| Měsíčně | cca 1 600 Kč za celou firmu | cca 1 500–8 300 Kč podle tarifu | licence CRM + případná podpora |
+| Měsíčně | cca 1 600 Kč za celou firmu | cca 1 350–8 300 Kč podle tarifu | licence CRM + případná podpora |
 | Šestý a další uživatel | 0 Kč | plná další licence | plná další licence |
 | Nový sloupec či pohled | týž den, večer s Claude | podle možností tarifu | změnový požadavek: tisíce Kč, týdny |
 | Data a jurisdikce | vlastní databáze v EU | u dodavatele, dle smlouvy | u dodavatele, dle smlouvy |
@@ -657,11 +691,12 @@ Ještě jedna věc k SQL editoru: je to nejostřejší nůž v domě. Spouští 
 
 ### Když něco nejde: chybové hlášky jsou přítel
 
-Začátečníka chybová hláška vyděsí; ve skutečnosti je to databáze, jak dělá přesně svou práci — odmítá porušit pravidla, která jste jí dali. Čtyři hlášky, které potkáte skoro jistě, a co doopravdy říkají:
+Začátečníka chybová hláška vyděsí; ve skutečnosti je to databáze, jak dělá přesně svou práci — odmítá porušit pravidla, která jste jí dali. Pět hlášek, které potkáte skoro jistě, a co doopravdy říkají:
 
 - **„violates foreign key constraint“** — porušení cizího klíče: zkusili jste založit objednávku pro firmu, která v companies není (nebo smazat firmu, na kterou se ještě odkazují objednávky). Databáze chrání provázanost dat; řešení je založit rodiče dřív než dítě, u importu spravit párování.
-- **„duplicate key value violates unique constraint“** — druhá firma se stejným IČO nebo druhý kontakt se stejným e-mailem tam, kde platí `unique`. To není porucha, to je vaše pojistka proti duplicitám v akci; rozhodněte, který záznam je ten pravý.
+- **„duplicate key value violates unique constraint“** — druhá firma se stejným IČO, protože sloupec `ico` má `unique`. To není porucha, to je vaše pojistka proti duplicitám v akci; rozhodněte, který záznam je ten pravý.
 - **„new row violates row-level security policy“** — vrátný v akci: přihlášený uživatel zkusil zápis, na který jeho role nemá politiku. Když se to stane čtenáři, systém funguje. Když se to stane vám u operace, která projít měla, máte díru v politice — a přesně tohle odhalí matice testů z fáze 2.
+- **„permission denied for table“** — roli chybí `grant` na tabulku nebo pohled. Doplňte ho do migrace podle vzoru z fáze 2; politiky RLS se bez něj vůbec nedostanou ke slovu.
 - **„column … does not exist“** — překlep ve jméně sloupce, nebo se dotaz spouští proti databázi, kde ještě neběžela příslušná migrace (klasicky: v testovacím projektu ano, v ostrém ne).
 
 Univerzální postup pro všechno ostatní: hlášku zkopírujte celou (i s částí, která vypadá jako šum) a vložte Claude Code s otázkou „co přesně tahle chyba znamená u naší databáze a co s ní“. Chybové hlášky PostgreSQL jsou přesné a Claude Code z nich skoro vždycky určí příčinu na první pokus — hádání z paměti „co by to tak mohlo být“ nechte minulosti.
@@ -682,6 +717,7 @@ a před každým čekej na schválení:
 3. Ulož migrace jako soubory do gitu, ať má schéma historii
 4. Na závěr spusť kontrolu: vypiš každou tabulku bez zapnutého RLS
    a každou tabulku bez politik — obě čísla musí být nula
+Migrace musí obsahovat i granty pro authenticated a service_role.
 Anon klíč a URL projektu mi vypiš, service role klíč nikam nevypisuj
 — nastavíme ho rovnou jako proměnnou prostředí.
 ```
@@ -697,7 +733,10 @@ Co se teď stane a co uvidíte: prompt níže spustí největší kus stavby. Cl
 ```text
 Postav jednoduchou interní aplikaci nad naším Supabase CRM (Next.js):
 1. Přihlášení přes Supabase Auth (e-mail + heslo i magic link);
-   bez přihlášení se nezobrazuje vůbec nic, ani seznam firem
+   bez přihlášení se nezobrazuje vůbec nic, ani seznam firem;
+   u magic linku nastav shouldCreateUser: false a přidej stránku pro
+   přijetí pozvánky a nastavení hesla (její adresu mi napiš, přidám ji
+   mezi Redirect URLs)
 2. Stránka Firmy: tabulka s vyhledáváním podle názvu a filtrem podle
    kategorie; klik vede na detail firmy
 3. Detail firmy: kontakty, objednávky seřazené od nejnovější, poznámky
@@ -756,7 +795,7 @@ K bodu 3 pro netechniky: preview nasazení je vlastnost Vercelu, kdy každá roz
 
 Přichází chvíle, na kterou čekají CSV soubory z fáze 1 — naplnění ostré databáze. Pro netechnika je důležité rozumět, jak import probíhá, protože je to jediný krok návodu, kde se do ostrých dat zapisuje hromadně. Skript (napíše ho Claude Code) čte CSV řádek po řádku a pro každý zkusí založit záznam; nejdřív firmy, pak kontakty a objednávky, které se na firmy odkazují — pořadí je dané cizími klíči, dítě nemůže vzniknout před rodičem.
 
-A zase dry-run: první spuštění je nasucho. Skript projde všechny soubory, všechno zkontroluje, ale nezapíše nic — místo toho vypíše zprávu ve stylu „vložil bych 78 firem, 214 kontaktů, 1 892 objednávek; odmítl bych 11 objednávek (neexistující firma) a 2 kontakty (duplicitní e-mail)“. Tuhle zprávu čtete jako člověk, ne jako technik: sedí počty s tím, co jste viděli ve fázi 1? Je odmítnutých pár, nebo čtvrtina? Odmítnuté řádky si nechte vypsat a rozhodněte o nich — a teprve když zpráva sedí, řeknete „spusť naostro“. Co se teď stane a co uvidíte: po ostrém běhu vypíše skript finální počty, v Table Editoru uvidíte tabulky plné dat — a přijde nejdůležitější kontrola, bod 4 promptu:
+A zase dry-run: první spuštění je nasucho. Skript projde všechny soubory, všechno zkontroluje, ale nezapíše nic — místo toho vypíše zprávu ve stylu „vložil bych 78 firem, 214 kontaktů, 1 892 objednávek; odmítl bych 11 objednávek (neexistující firma) a 2 kontakty (chybí jméno)“. Tuhle zprávu čtete jako člověk, ne jako technik: sedí počty s tím, co jste viděli ve fázi 1? Je odmítnutých pár, nebo čtvrtina? Odmítnuté řádky si nechte vypsat a rozhodněte o nich — a teprve když zpráva sedí, řeknete „spusť naostro“. Co se teď stane a co uvidíte: po ostrém běhu vypíše skript finální počty, v Table Editoru uvidíte tabulky plné dat — a přijde nejdůležitější kontrola, bod 4 promptu:
 
 ```text
 Naimportuj vyčištěná data z fáze 1 (companies.csv, contacts.csv,
@@ -829,6 +868,9 @@ join orders o on o.company_id = c.id
 where o.datum > now()::date - 365
 group by c.id, c.nazev
 order by obrat_za_rok desc;
+
+grant select on public.spici_odberatele, public.nejvetsi_zakaznici
+  to authenticated, service_role;
 ```
 
 První pohled je odpověď na kavárnu U Mlýna: firmy, jejichž poslední objednávka je starší než šest týdnů (hranici si upravte podle rytmu svého oboru). Druhý je žebříček podle obratu za posledních 365 dní — na jeho vršku jsou vztahy, o které se pečuje osobně. Nenápadná, ale důležitá je klauzule `security_invoker = on`: pohled se vyhodnocuje s právy toho, kdo se ptá, takže RLS politiky platí i tady — bez ní by je pohled mohl nechtěně obejít. Přesně na tenhle detail se zeptejte, až vám bude Claude Code pohledy zakládat:
@@ -871,7 +913,7 @@ A na konci týdne krátká retrospektiva, patnáct minut: co bylo otravné? Kde 
 ## Nejlepší nástroje
 
 - **Supabase** — spravovaná PostgreSQL s vestavěným přihlašováním a Row Level Security; srdce stavby, v EU regionu kvůli osobním údajům. Free tier na stavbu a testovací projekt, Pro (25 USD měsíčně v srpnu 2026) na ostrý provoz kvůli zálohám.
-- **Claude Code** — staví celé CRM: navrhuje migrace a politiky, píše aplikaci i importní a zálohovací skripty a vysvětluje každý krok lidsky; vy schvalujete. S předplatným Claude Pro pokryje stavbu i běžnou údržbu.
+- **Claude Code** — staví celé CRM: navrhuje migrace a politiky, píše aplikaci i importní a zálohovací skripty a vysvětluje každý krok lidsky; vy schvalujete. S předplatným Claude Pro pokryje stavbu i běžnou údržbu nad smyšlenými daty; na skutečná data zákazníků patří komerční tarif se smlouvou o zpracování údajů.
 - **Claude Cowork** — příprava dat nad složkou souborů: vizitky, exporty kontaktů, staré Excely; výstupem jsou čistá CSV pro import.
 - **Brevo** — doručování newsletterů: listy, šablony, statistiky, webhooky pro odhlášení; přes API napojené na CRM jako na zdroj pravdy. Free do 300 e-mailů denně. Alternativy: MailerLite, Ecomail, Mailchimp.
 - **Vercel** — hosting aplikace se serverovými proměnnými pro klíče a ochranou preview nasazení; pro firemní provoz tarif Pro (20 USD za sedadlo měsíčně — pražírně stačí jedno).
@@ -880,7 +922,7 @@ A na konci týdne krátká retrospektiva, patnáct minut: co bylo otravné? Kde 
 ## Co vám to přinese
 
 - **Čas:** konec hledání „kde je aktuální tabulka“ a přepisování kontaktů mezi soubory — u týmu velikosti pražírny střízlivě 25 až 40 hodin měsíčně rozpuštěných v dohledávání. Přehled spících odběratelů je hotový za sekundy místo za hodinu probírání Excelu — a hlavně se skutečně dělá.
-- **Peníze:** fixní náklad kolem 1 600 Kč měsíčně za celou firmu (v cenách ze srpna 2026) místo licence za každého uživatele hotového CRM, která u pěti lidí dělá zhruba 1 500 až 8 300 Kč měsíčně podle tarifu — a zachycené odchody: jeden včas oslovený velkoobchodní odběratel ročně systém zaplatí. Střízlivě: úspora se dostaví až po zaběhnutí, první měsíc stojí večery.
+- **Peníze:** fixní náklad kolem 1 600 Kč měsíčně za celou firmu (v cenách ze srpna 2026) místo licence za každého uživatele hotového CRM, která u pěti lidí dělá zhruba 1 350 až 8 300 Kč měsíčně podle tarifu — a zachycené odchody: jeden včas oslovený velkoobchodní odběratel ročně systém zaplatí. Střízlivě: úspora se dostaví až po zaběhnutí, první měsíc stojí večery.
 - **Klid:** data v jedné databázi v EU, role vymáhané databází, souhlasy s datem a zdrojem, klíče mimo git. Když se zeptá zákazník nebo úřad, odpovídáte z evidence, ne z paměti.
 - **Kvalita:** vztahy se zákazníky přestávají záviset na tom, co má kdo v hlavě a v mobilu. Nemoc, dovolená ani odchod obchodníka neodnesou půlku firemní paměti.
 
