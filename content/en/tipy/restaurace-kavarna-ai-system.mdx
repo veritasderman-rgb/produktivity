@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~hours every Monday, and the end of price lists drifting out of sync"
 date: "2026-08-16"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   The weekly lunch menu is the best proof that even small businesses need
   their data in one place: it changes every week, and whoever retypes it
@@ -91,7 +91,7 @@ The line of thinking is the same as in the guide on [your brand as a system](/ti
 
 Jana runs the family bistro U Lípy: thirty seats, a daily lunch menu, and coffee and homemade cakes in the afternoon. In the kitchen there's her husband and one cook; on the floor, two servers. Every Sunday evening she and her husband agree on what's cooking next week; every Monday morning Jana sits down at the computer and spends an hour and a half retyping: dishes into a Word template, print it out, cut it into table stands; photograph it with her phone for Facebook; retype it into the website admin, which handles worse than a tractor; and finally chalk it onto the board. On Tuesday the side dish changes because the potatoes didn't show up — and the fix makes it onto the board and into the printout, but not onto the website. Every so often the prices drift: the website is showing a menu version that's three weeks old, a guest objects, Jana apologizes and charges the old price. She adds allergens to the printed menu by hand from memory, and once a week it makes her freeze mid-motion, wondering whether those dumplings really are supposed to have egg in them too.
 
-After switching to the system in this guide, Jana's Monday looks different. On Sunday evening she dictates the week's menu into her phone — a plain voice recording, no form. On Monday morning she opens Claude, has it convert the recording into a structured menu file, checks the prices and allergens (she has a checklist from the kitchen for that, not memory), and approves it. From that one file, everything else is derived: a printed menu from the template, an update to the QR menu on the website, drafts of three social posts for Monday, Wednesday, and Friday, and a one-page cheat sheet for the servers with allergens and dish descriptions. The whole thing takes under half an hour, most of which Jana spends checking and approving — not retyping. And when the beef sirloin runs out on Wednesday, she changes one line in the source and every digital output falls back into line; only the chalkboard by the door stays on chalk.
+After switching to the system in this guide, Jana's Monday looks different. On Sunday evening she dictates the week's menu into her phone — using dictation that turns speech straight into text, no form. On Monday morning she opens Claude, has it convert the text into a structured menu file, checks the prices and allergens (she has a checklist from the kitchen for that, not memory), and approves it. From that one file, everything else is derived: a printed menu from the template, an update to the QR menu on the website, drafts of three social posts for Monday, Wednesday, and Friday, and a one-page cheat sheet for the servers with allergens and dish descriptions. The whole thing takes under half an hour, most of which Jana spends checking and approving — not retyping. And when the beef sirloin runs out on Wednesday, she changes one line in the source and every digital output falls back into line; only the chalkboard by the door stays on chalk.
 
 The difference isn't just time. It's that the question "which version is correct?" has stopped existing — the one in the source is correct, always, and everything else is derived from it. The rest of this guide is the path from Jana's old Monday to her new one, step by step.
 
@@ -108,11 +108,11 @@ What to gather into a single folder (say, `business-ulipa`):
 - **Text the business has written** — Facebook and Instagram posts from the past year, the "about us" copy from the website, replies to reviews if there were any.
 - **Reviews** — an export, or at least screenshots, of reviews from Google and other platforms. Reviews are the most honest description of a business that exists: guests say in them what they see in it and how they describe it.
 
-One rule right from the start, and it holds for the whole guide: recipes, cost calculations, and internal figures are company materials — upload them **to an account with contractual data protection**, not into an anonymous free chat.
+One rule right from the start, and it holds for the whole guide: recipes, cost calculations, and internal figures are company materials — upload them only to an account with suitable terms, not into an anonymous free chat. On Claude Pro and Max, at least turn off the use of your data for training in the privacy settings. A data processing agreement, which you need for guests' names and phone numbers, comes with the commercial plans (Team, Enterprise, API).
 
 ### Taking inventory with Cowork over a folder
 
-Claude Cowork (working directly on a folder of files in the desktop app) is built for exactly this kind of inventory: you give it a folder and let it map out what's in there. The first prompt doesn't produce anything — it only describes and proposes.
+Claude Cowork (a mode for working on files, on paid plans; reaching a folder on your computer needs the desktop app running) is built for exactly this kind of inventory: you give it a folder and let it map out what's in there. The first prompt doesn't produce anything — it only describes and proposes.
 
 ```text
 Work on the folder business-ulipa. It has everything I've gathered
@@ -227,14 +227,14 @@ soup_of_the_week:
   name: Tomato soup with rice
   price: 3
   allergens: [9]
-  tags: [vegetarian, gluten-free]
+  tags: [vegetarian]
 
 monday:
   - name: Grilled chicken steak
     description: roasted potatoes, herb butter
     price: 8
     allergens: [7]
-    tags: [gluten-free]
+    tags: []
   - name: Sour lentils
     description: fried egg, pickle, bread
     price: 7
@@ -275,7 +275,7 @@ menu.
    dish with different prices across different weeks, different
    spellings of the same name, dishes with no allergens
 4. Propose a list of tags that make sense for our offering
-   (vegetarian, gluten-free, classic, seasonal…) — I'll approve it
+   (vegetarian, classic, seasonal…) — I'll approve it
    before you use it
 
 Copy prices over exactly, character for character; don't round
@@ -291,7 +291,7 @@ The file has to live somewhere — accessible to everyone who needs it, and safe
 - **A shared folder** (Google Drive, Dropbox, OneDrive). Simpler to start with: you already know the folder, Claude Cowork can work directly on it, your phone can reach it. Downside: change history is limited, and "who changed a price and why" is hard to trace after the fact. Fine for a business where one person changes the menu.
 - **A git repository** (private, say on GitHub). It sounds like a programmer's tool, but you don't need to know git — Claude Code drives it for you and you approve. There are three benefits, and they're felt sharply in food service: **history** (every price change has a date, an author, and a reason — six months from now you can look up when and why the Svíčková went up), **approval** (the cook proposes a change, the owner approves it — more on that in the security chapter), and **a free backup** (the repository is a copy off your own computer).
 
-In practice, a combination works well: the source in git, working files (photos before sorting, voice recordings) in a folder. Setting up the repository is one prompt:
+In practice, a combination works well: the source in git, working files (photos before sorting, dictation transcripts) in a folder. Setting up the repository is one prompt:
 
 ```text
 Set up a private git repository ulipa-menu with the structure:
@@ -338,11 +338,11 @@ It comes back with a check report. Points 5 and 6 are exactly the errors that co
 
 ### Sunday evening: dictation instead of typing
 
-What's left to solve is the input: how the new menu actually gets into the source. Nobody wants to write YAML on Sunday evening — and nobody has to. Jana dictates the menu into her phone however it comes out, and the conversion is a job for AI.
+What's left to solve is the input: how the new menu actually gets into the source. Nobody wants to write YAML on Sunday evening — and nobody has to. Jana dictates the menu however it comes out, using the dictation on her phone keyboard or in the Claude mobile app. That gives her text, and converting it is a job for AI.
 
 ```text
-Here's a transcript of a voice message with next week's menu
-[paste the transcript, or the recording itself]: "...Monday we'll
+Here's the transcript of my dictation with next week's menu
+[paste the text]: "...Monday we'll
 have a grilled chicken steak with roasted potatoes, and then sour
 lentils with egg, soup all week is the tomato one... Tuesday, the
 pork with dumpling and cabbage..."
@@ -373,21 +373,22 @@ The source is in place; now it's time to derive from it. Four outputs, four subs
 
 The first and most tangible output: the menu for table stands and the window display. The process has two steps that are worth strictly separating: **the template is built once, filling it in happens every week.**
 
-A quick word on tools, so you know what you're working with — with the caveat "as of this writing," because this space moves fast. Affinity (originally a trio of apps from Serif, now under Canva as a single app with studios for vector, pixel, and layout work) is free at the basic tier, and as of this writing has an AI connector for Claude: over MCP, Claude can read and edit documents open in the desktop app — create new ones, set text, export. The connector is labeled beta and requires a paid Claude account; check current documentation for exact capabilities. The second route is Canva: its official AI connector (also over MCP) can, as of this writing, create designs from Claude, fill branded templates with content, resize, and export PDFs or images — the output is an editable design in your own Canva account. What MCP is and how connectors get attached is explained in the [overview of MCP tools](/tipy/mcp-konektory-nastroje); the detailed process for laying out print materials through Cowork — including the "draft, approve, produce" rhythm and exporting for a print shop — is spelled out in the guide on [your brand as a system](/tipy/firma-brand-voice-brozura-web-crm) and applies here without modification.
+A quick word on tools, so you know what you're working with — with the caveat "as of this writing," because this space moves fast. Affinity (originally a trio of apps from Serif, now under Canva as a single app with studios for vector, pixel, and layout work) is free at the basic tier, and as of this writing has an AI connector for Claude: over MCP, Claude can read and edit documents open in the desktop app — create new ones, set text, export. The connector is labeled beta and needs Claude Desktop, and its use counts against the limits of your Claude plan. Check current documentation for exact capabilities. The second route is Canva: its official AI connector (also over MCP) can, as of this writing, create designs from Claude, fill branded templates with content (this needs a paid Canva plan), resize, and export PDFs or images — the output is an editable design in your own Canva account. What MCP is and how connectors get attached is explained in the [overview of MCP tools](/tipy/mcp-konektory-nastroje); the detailed process for laying out print materials through Cowork — including the "draft, approve, produce" rhythm and exporting for a print shop — is spelled out in the guide on [your brand as a system](/tipy/firma-brand-voice-brozura-web-crm) and applies here without modification.
 
-First, the template. You build it once, so take your time with it — every Monday from now on will only benefit from it:
+First, the template. Set up a rough frame in Affinity yourself (A4, logo, a block for each day) or start from a ready-made one. According to Affinity's help, the assistant works best on an existing document and usually does poorly designing from scratch. Claude then adjusts and fills the frame. You do this once, so take your time with it — every Monday from now on will only benefit from it:
 
 ```text
-Build a weekly lunch menu template in Affinity for our bistro:
-A4 portrait, cut after printing into two A5 table stands. Take the
+I have a rough frame of our bistro's weekly lunch menu open in
+Affinity. Turn it into a template: A4 portrait, cut after printing into two A5 table stands. Take the
 logo and colors from the folder business-ulipa/graphics, and the
 tone from voice.md.
 
 Layout: a header with the logo and the week's validity dates, a
 "soup of the week" block, then five days — day, two to three
 dishes, each with name, description, price, and allergen numbers in
-parentheses after the description. Footer: "Numbers indicate
-allergens — full list available from staff" and a QR code (I'll
+parentheses after the description. Footer: a legend spelling
+out every allergen number used (for example 1 – gluten, 3 – eggs,
+7 – milk) and a QR code (I'll
 have it generated later, leave space for it for now).
 
 Fill the text as a trial run with data from weekly/week-2026-34.yaml,
@@ -415,7 +416,7 @@ menu-week-35-web.pdf (lightweight, for email).
 
 The line "I'll shorten the description in the source" is the system's rule in action: even a typography problem gets solved by editing the source, not the output — because a shortened description should be shortened on the website and in the cheat sheet too. And the line "don't retype anything by hand" is the same safeguard as with the brochure in the brand guide: retyping numbers by hand is the most common way an old price slips into an otherwise correct document.
 
-Anyone who doesn't want Affinity can do the same thing in Canva — a template in your account, autofilled through the connector every week — or skip connectors entirely: have the menu generated as plain HTML with print styling and print it from a browser. That last route is the least polished and the most independent; the principle "template once, fill from the source" holds across all three.
+Anyone who doesn't want Affinity can do the same thing in Canva — a template in your account, autofilled through the connector every week (needs a paid Canva plan such as Pro, Business, or Enterprise) — or skip connectors entirely: have the menu generated as plain HTML with print styling and print it from a browser. That last route is the least polished and the most independent; the principle "template once, fill from the source" holds across all three.
 
 ### The QR menu on the website
 
@@ -429,16 +430,19 @@ Build a simple website with our bistro's menu. Requirements:
    and the newest file from weekly/, and renders them
 2. Order: the week's validity dates, soup, the days, then the
    standing menu; for each dish, name, description, price, allergen
-   numbers, tags as small icons (vegetarian, gluten-free)
+   numbers, tags as small icons (for example vegetarian)
 3. Mobile first: large type, no popup bars, fast loading; I'll view
    the page in a phone preview
 4. At the bottom, a legend spelling out allergens 1-14 in full, plus
    opening hours
 5. Deploy on Vercel; every change in the ulipa-menu repository
-   triggers an automatic regeneration of the page
+   triggers an automatic regeneration of the page (for a business
+   site, count on a paid plan, see Vercel's terms)
 First describe to me how you'll build it, and show a design
 proposal — colors and typeface from business-ulipa/graphics.
 ```
+
+Mind the plan. Under Vercel's terms the free Hobby plan is for personal or non-commercial use only, so a bistro's website needs the paid Pro plan, or another host whose free tier allows commercial use.
 
 Point 5 is the quiet miracle of the whole system: once the page is connected to the repository, **updating the website stops existing as a task.** Monday's commit of the new weekly menu triggers it on its own. The website can no longer lag three weeks behind, because there's nobody who could forget it — there's no manual step left.
 
@@ -470,16 +474,16 @@ These are drafts — don't publish anything, I'll review and edit.
 
 It comes back with three finished drafts to review. Check the tone against `voice.md` especially — and the photos: the "only real food" rule is deliberately hard-coded into the prompt; more on it in the chapter on photos.
 
-As of this writing, scheduling publication can be handled through Buffer: the social media management service released a public API and MCP server in May 2026; the connector is available even on the free plan and connects to Claude by signing in through OAuth, no API keys needed. Claude can then schedule drafts straight into the queue for connected channels. According to Buffer it can also upload images and video straight from the chat. It can publish immediately too, so ask for the queue or a draft in your prompt and keep approval with a person.
+As of this writing, scheduling publication can be handled through Buffer: the social media management service released a public API and MCP server in May 2026; the connector is available even on the free plan and connects to Claude by signing in through OAuth, no API keys needed. Claude can then save posts as drafts, add them to the queue, schedule them for an exact time, or publish them right away. A draft waits for your review, while anything queued or scheduled goes out on its own. According to Buffer it can also upload images and video straight from the chat. So ask for drafts in your prompt and keep publishing with a person.
 
 ```text
-Schedule the approved posts from the previous step through Buffer:
-the Monday one for today at 9:30 AM, the Wednesday one for
-Wednesday at 10:30 AM, the Friday one for Friday at 3:00 PM, on
-our bistro's Facebook and Instagram channels. Before scheduling,
-show me the final form of each: text, channel, time, photo.
-Schedule them as drafts in the queue — I'll confirm publication in
-Buffer myself. Don't change or delete anything else in the account.
+Save the approved posts from the previous step in Buffer as drafts
+for our bistro's Facebook and Instagram channels. Don't add anything
+to the queue or schedule it for publishing. List the suggested times
+(Monday post today at 9:30 AM, Wednesday post Wednesday 10:30 AM,
+Friday post Friday 3:00 PM) only in your summary; I'll schedule them
+in Buffer myself after checking. Before saving, show me the final
+form of each: text, channel, suggested time, photo. Don't change or delete anything else in the account.
 ```
 
 Anyone who doesn't use Buffer copies the approved text into Meta's scheduler by hand — a few more clicks, same principle: **text is derived from the source, publication is approved by a human.** Don't turn on automatic publishing without human review, not even "as a trial": one post with a sold-out dish or an old price, on a network the whole neighborhood watches, wipes out a month's worth of time saved.
@@ -496,7 +500,7 @@ this week:
   sentence explaining "what it is" for a guest who doesn't know the
   dish, and a note on substitutions (can it be made without cream?
   can the side be swapped?)
-- highlight what's vegetarian and what's gluten-free
+- highlight what's vegetarian
 - at the bottom, the three most common guest questions and answers
   (what's the tartar sauce made of, is the soup thickened with
   flour…)
@@ -529,7 +533,7 @@ Individual steps have been described; now let's assemble them into a routine tha
 
 ### Monday morning, step by step
 
-Jana's new Monday follows a fixed script. Sunday evening: a voice dictation of the menu into her phone, two minutes. Monday morning over coffee:
+Jana's new Monday follows a fixed script. Sunday evening: the menu dictated into her phone straight to text, two minutes. Monday morning over coffee:
 
 1. **Input:** the dictation is converted into `week-YYYY-WW.yaml` (the prompt from phase 2). Jana fills in the missing prices, the kitchen confirms allergens from the checklist.
 2. **Validation:** the check prompt runs through the source — field completeness, prices against past weeks, consistency with the standing menu.
@@ -540,8 +544,8 @@ Jana's new Monday follows a fixed script. Sunday evening: a voice dictation of t
 The whole script can be given as a single prompt — after a few weeks of getting a feel for the individual steps and trusting them. Don't start with it; start with the steps one at a time, so you know what happens in each and what a correct result looks like.
 
 ```text
-Monday routine for bistro U Lípy. There's a new menu dictation in
-the folder (recording-2026-35.m4a). Go through the steps in order
+Monday routine for bistro U Lípy. The folder has the text
+transcript of the new menu dictation (recording-2026-35.txt). Go through the steps in order
 and stop for approval after each one:
 1. Convert the dictation into weekly/week-2026-35.yaml following
    the template; leave allergens as TODO-ALLERGENS and give me a
@@ -620,7 +624,7 @@ In the meantime, a guest holding a phone gets handled with a simple rule that's 
 
 ## Allergens: a helper, not an alibi
 
-This chapter is more serious than the others, and deliberately so. Declaring allergens for non-prepackaged food — which includes restaurant dishes — is a **legal requirement** under EU food information regulations: the operator must inform guests about the presence of the fourteen named allergens (gluten, crustaceans, eggs, fish, peanuts, soybeans, milk, nuts, celery, mustard, sesame, sulphur dioxide/sulphites, lupin, molluscs), whether by numbers on the menu or through staff. And responsibility for accuracy sits with the operator. Not the template vendor, not the tool, not AI — the operator. Check the current specific requirements with your local food safety authority or the regulation in force; this guide addresses how to organize allergen work, not legal interpretation.
+This chapter is more serious than the others, and deliberately so. Declaring allergens for non-prepackaged food — which includes restaurant dishes — is a **legal requirement** under EU food information regulations: the operator must inform guests about the presence of the fourteen named allergens (gluten, crustaceans, eggs, fish, peanuts, soybeans, milk, nuts, celery, mustard, sesame, sulphur dioxide/sulphites, lupin, molluscs), either right on the menu (in words, or as numbers explained in the menu itself), or through a written notice telling guests to ask staff about specific allergens, after which staff really do pass the information on. And responsibility for accuracy sits with the operator. Not the template vendor, not the tool, not AI — the operator. Check the current specific requirements with the food safety authority (in Czechia the Agriculture and Food Inspection Authority, SZPI) or in the regulation in force; this guide addresses how to organize allergen work, not legal interpretation.
 
 This implies a division of roles that runs through the whole guide, and here it's uncompromising:
 
@@ -671,7 +675,7 @@ Point 4 is an example of AI being useful without overstepping its role: it doesn
 
 Three more operating rules that have proven themselves. First, **"no allergens" is also a value**: an empty list gets entered into the source, a field never gets left blank — a blank field means "nobody looked," and validation has to flag it as an error. Second, **a recipe change is a source change**: when the cook starts thickening a sauce differently, the allergen changes in the source, not only when a guest asks about it. Third, **a guest's allergy question is always handled by a person with the cheat sheet, never by a QR code**: the website is information, a conversation is certainty. A guest with a serious allergy asks — and staff with the signed-off cheat sheet can answer, or go ask the kitchen. The system isn't here to replace the conversation, it's here so staff never have to answer from memory.
 
-**Tags next to allergens** deserve special caution. The `gluten-free` tag in the source says "no gluten-containing ingredient in the recipe" — and that isn't the same as a dish being safe for someone with celiac disease, because in a kitchen that breads food and boils dumplings, cross-contamination exists. Decide once, and write it into the legend on both the website and the cheat sheet: either you mean the tag as a full guarantee and the kitchen has separate procedures for it, or you phrase it honestly and softly ("prepared without gluten-containing ingredients; we are not a gluten-free kitchen") and staff know how to say that. AI helps with consistency here too — the same wording everywhere — but the decision of what the business is willing to claim is operational, and it's yours.
+**Tags next to allergens** deserve special caution, above all anything about gluten. A recipe with no gluten-containing ingredient doesn't make a dish gluten-free, because in a kitchen that breads food and boils dumplings, cross-contamination can happen. Claims about gluten are also regulated in the EU by Regulation 828/2014, which allows only set wording, for example "gluten-free" for no more than 20 mg/kg in the food as served. Your own softer phrasing, such as "prepared without gluten-containing ingredients", isn't one of them. So don't use a `gluten-free` tag or anything like it unless you can guarantee that limit. List allergens according to the recipes and tell a guest with celiac disease openly that, because of cross-contamination, you can't guarantee a gluten-free dish.
 
 And one last honest sentence: if this system fails somewhere — a wrong number on the menu, a forgotten change — the business bears the consequences. AI dramatically cuts down your opportunities for error (no manual retyping, no drifting versions, checklists instead of memory), but residual responsibility doesn't transfer to anything else. Anyone looking for a tool to point a finger at won't find one here, or anywhere else.
 
@@ -840,7 +844,7 @@ Don't jump straight to an app. A sensible progression has three tiers, and most 
 2. **A spreadsheet plus AI over it.** Same spreadsheet, but Claude with access to it handles the routine work — logging a voicemail, a daily overview for the shift, watching for conflicts. The prompt below targets this tier.
 3. **A small database (Supabase).** Only once the spreadsheet stops being enough: more shifts, a need for guests to book a table themselves from the website, no-show history. At that point, the full process from the guide on [an internal CRM with Supabase](/tipy/interni-crm-supabase-detailni-navod) applies — including the chapters on locking down the database from day one, which we won't repeat here; the same mechanics (schema, access rules, an agent that only reads) are also sketched out in the guide on [your brand as a system](/tipy/firma-brand-voice-brozura-web-crm).
 
-Important: guest names and phone numbers are **personal data**. That means an account with contractual data protection (as with everything internal), sharing the spreadsheet only with people from the business — no public link "just in case" — and choosing an EU region plus access rules from the very first migration when moving to a database. And don't put anything into reservation prompts that doesn't need to be there: a first name, a time, and a party size are enough for a daily shift overview.
+Important: guest names and phone numbers are **personal data**. That means an account with a data processing agreement (with Claude, the commercial Team, Enterprise, or API plans), sharing the spreadsheet only with people from the business — no public link "just in case" — and choosing an EU region plus access rules from the very first migration when moving to a database. And don't put anything into reservation prompts that doesn't need to be there: a first name, a time, and a party size are enough for a daily shift overview.
 
 The daily routine over the spreadsheet looks like this:
 
@@ -868,10 +872,10 @@ When is it time for the third tier? Three reliable signals: staff are retyping r
 
 Security notes have been scattered across chapters; here they are together, plus what's specific to a business where family and part-timers take turns at the computer.
 
-- **Who's allowed to change prices.** In the notebook era, anyone with a pen could "fix" a price. In a source of truth, a price change is a file change — and that can be controlled. Coarsely in a shared folder (edit rights for the owner only, everyone else reads), finely in git: anyone from the business can propose a change, but only the owner can approve and merge it. That sounds strict for a five-person bistro, but it isn't about distrust — it's about every price change having one place, one date, and one author, for when a month from now someone's asking "since when did the Kulajda actually cost more."
+- **Who's allowed to change prices.** In the notebook era, anyone with a pen could "fix" a price. In a source of truth, a price change is a file change — and that can be controlled. Coarsely in a shared folder (edit rights for the owner only, everyone else reads), finely in git: anyone with access proposes changes and the owner approves them. For GitHub to actually enforce that on a private repository, you need a paid plan (Pro or Team) with a protected branch; otherwise it's just an agreement. That sounds strict for a five-person bistro, but it isn't about distrust — it's about every price change having one place, one date, and one author, for when a month from now someone's asking "since when did the Kulajda actually cost more."
 - **Backing up the source.** The source of truth is now the business's most valuable file — treat it that way. A git repository off your own computer is a backup in itself; for a shared folder, turn on version history and download a copy every so often. The backup test is simple: if the computer died today, could you print Monday's menu from somewhere else within the hour? If not, it's not a backup.
 - **Access to the business's accounts.** Facebook, the Google profile, the website, Buffer — each should have specific people with access under their own accounts, not one password like "bistro123" passed around between shifts. A part-timer leaving then means removing one access grant, not changing everyone's password. And connect AI connectors with the least privilege necessary: a connector for scheduling posts doesn't need permission to delete the page.
-- **A paid account for internal data.** Recipes, cost calculations, register figures, reservations with guest names — only into an account with contractual data protection. The menu itself is public information, so it doesn't matter there; keep the boundary simple: whatever hangs in the window is public, everything else is internal.
+- **The right account for internal data.** Recipes, cost calculations, register figures, reservations with guest names — only into an account with suitable terms (training turned off, and for personal data a processing agreement on a commercial plan). The menu itself is public information, so it doesn't matter there; keep the boundary simple: whatever hangs in the window is public, everything else is internal.
 - **Recipes and margins stay outside any connected repository.** The menu repository gets connected to the website — so it must never contain anything that couldn't survive an accidental leak. Cost calculations and recipes live separately. This rule was already in the prompt when the repository was set up, and it belongs here too, because it's the most common way things leak: "I'll just put it with the menu for now, to keep it all together."
 - **AI drafts, a human approves.** The last line of defense, one more time for good measure: publishing posts, replying to reviews, changing prices, anything facing guests — always goes through human eyes. The agent may read and prepare.
 
@@ -933,7 +937,7 @@ An honest guide should also say what this costs — not in numbers (those change
 
 **Time to roll out** is the main investment: on the order of evenings, not weeks — the inventory, the business's voice, converting the menu, the template, the website. Spread them out per the plan above. It's important to know the curve is front-loaded: for the first three weeks the system costs time, and only after that does it start giving time back. Anyone who doesn't know this quits in week two feeling like "it isn't working" — it was working, the payoff just hadn't arrived yet.
 
-**Tools**: a substantial part of this stack has a free tier as of this writing that's enough for a small business — basic Affinity, static-site hosting on Vercel, Buffer with MCP even on the free plan, a git repository. What's reasonable to pay for: a Claude account (for contractual data protection on internal materials — and the desktop integration with connectors requires a paid account), and your own domain. Specific pricing and free-tier limits change; check with providers before deciding.
+**Tools**: a substantial part of this stack has a free tier as of this writing that's enough for a small business — basic Affinity, Buffer with MCP even on the free plan, a git repository. What's reasonable to pay for: a Claude account (a commercial plan if it will hold guests' names and phone numbers), website hosting (Vercel's free Hobby plan is for non-commercial use only), and your own domain. Specific pricing and free-tier limits change; check with providers before deciding.
 
 **What stops being paid for**: a designer for weekly layout work (kept on for one-off things — a logo, a template design if AI can't handle it), an agency to manage the website (a static site connected to a repository maintains itself), and above all the invisible line item — the owner's hour and a half every Monday, plus all the costs of drifting prices: a discount for an angry guest, a spoiled review, arguments at the register.
 
@@ -963,12 +967,12 @@ And there's one more difference that's hard to put a number on and that decides 
 
 ## Best tools
 
-- **Claude Cowork** — work over a folder of files in the desktop app: the business inventory, converting dictation into a structured source, filling the print template through connectors. This is where the Monday routine happens.
+- **Claude Cowork** — a mode for working on files, on paid plans (a folder on your computer needs the desktop app): the business inventory, converting dictation into a structured source, filling the print template through connectors. This is where the Monday routine happens.
 - **Claude Code** — managing the git repository with the menu (commits, history, approvals) and building the QR page; it drives git for you, you approve. For a business with no programmer, it's a bridge to tools that used to belong only to developers.
 - **Affinity** — laying out the printed menu; as of this writing the basic version is free and the AI connector for Claude is in beta. The template's source file is an asset of the same value as the menu source.
 - **Canva** — an alternative for layout with an official AI connector (designs, filling templates, export); simpler and cloud-based, plenty for a table-stand menu.
-- **Vercel** — hosting for the QR page, connected to the repository: commit the menu, the page regenerates itself. That's what makes updating the website stop existing as a task.
-- **Buffer** — scheduling posts; as of this writing with an MCP server available even on the free plan, connected through OAuth. Claude drafts and queues, a human confirms publication.
+- **Vercel** — hosting for the QR page, connected to the repository: commit the menu, the page regenerates itself. That's what makes updating the website stop existing as a task. For a business site, count on the paid Pro plan.
+- **Buffer** — scheduling posts; as of this writing with an MCP server available even on the free plan, connected through OAuth. Claude writes and saves drafts, a human confirms publication.
 - **Supabase** — the third tier for reservations, once a spreadsheet stops being enough; the process, security included, has [its own guide](/tipy/interni-crm-supabase-detailni-navod).
 - **Google Sheets, or plain YAML in a repository** — don't underestimate these: for the menu source and for reservations, a "boring" spreadsheet or text file is exactly the right technology. A tool should be the simplest thing that can carry the job.
 

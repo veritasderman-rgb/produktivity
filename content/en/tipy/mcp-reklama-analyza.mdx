@@ -7,7 +7,7 @@ audience: ["marketer", "manazer", "freelancer"]
 keys: []
 saves: "~4 hrs a month"
 date: "2026-08-13"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   Two official connectors with no coding: Meta's MCP server (mcp.facebook.com/ads)
   connects AI to your ad account, and the local open-source server from the Google
@@ -27,7 +27,8 @@ faq:
     a: >-
       Yes, published directly by the Google Analytics team as open source under the
       Apache 2.0 license. Two things are worth knowing: in the usual setup it's local (it runs on your
-      machine, so no new party gets access to your data), and by default it only
+      machine, so no extra server sits between you and Google, though the AI tool
+      you ask through does receive the pulled data), and by default it only
       reads. Writing (annotations, custom dimensions, key events) is switched on
       separately with `--allow-write`.
   - q: "Why don't the numbers from the ad account and Analytics match?"
@@ -39,9 +40,9 @@ faq:
   - q: "Is writing a budget limit into the prompt enough?"
     a: >-
       No — an instruction in the prompt is a rule, a setting on the platform is a
-      lock. Real limits are set in the ad manager: an account spend cap, campaign
-      budget limits, and restricted rights for the user the connector is signed in
-      as. The model can make a mistake, and the only thing that prevents damage at
+      lock. Real limits are set in the ad manager: an account spend cap and
+      restricted rights for the user the connector is signed in as. A campaign
+      budget is no lock, since an agent with write access can change it. The model can make a mistake, and the only thing that prevents damage at
       that moment is a barrier outside of it.
   - q: "May the model change budgets or turn campaigns on by itself?"
     a: >-
@@ -88,7 +89,7 @@ A note for companies: if you manage other people's accounts through Business Man
 
 ### Five areas the connector covers
 
-The inventory is broad, on the order of thirty tools. For practical use, it's enough to understand these five areas:
+The inventory is broad, dozens of tools. For practical use, it's enough to understand these five areas:
 
 <Flow title="What the Meta connector can do, ordered by how often you'll use it" steps={[
   {title: "Reporting and insights", desc: "Campaign and ad performance over a period, comparisons, trends, benchmarks. This is where you'll spend ninety percent of your time."},
@@ -102,7 +103,7 @@ The inventory also includes tools for A/B tests, lift studies, and browsing the 
 
 ### When to use MCP and when to reach for the CLI
 
-Meta itself recommends a split that makes sense even without a technical explanation: **MCP for analysis and ad-hoc reporting, CLI for deterministic, bulk operations.**
+A sensible split that works even without a technical explanation: **MCP for analysis and ad-hoc reporting, CLI for deterministic, bulk operations.**
 
 **MCP is for questions.** You ask in plain language, and the model decides for itself what data to pull and how to assemble it. Great for “how are we doing” and “what changed” — for anything where you don't know in advance exactly what cut of the data you'll want. The downside is the flip side of the same coin: it can do it slightly differently each time, and if you ask the same question again a week later, the model might pull different columns or use a different period without you noticing.
 
@@ -339,9 +340,9 @@ With a remote connector (like Meta's), the server runs at the provider's end: yo
 
 **Installation is on you.** It's not a click in a settings panel: you have to enable the relevant APIs in a Google Cloud project, set up credentials, and add the server to your AI client's configuration. The repository walks through it step by step, and it's about half an hour of work — but work, not a checkbox. If you'd rather not do this yourself, bring in [Claude Code](/tipy/claude-code-osobni-automatizace); following a README to install something is exactly its specialty.
 
-**You're not granting anyone new access to your data.** That's why being local is actually an advantage for analytics. Site traffic is more sensitive than it looks — it contains sources, campaigns, customer behavior, and for e-shops, revenue. When the server runs on your own machine, there's no additional party you have to trust.
+**No extra server sits between you and Google.** That's why being local is actually an advantage for analytics. Site traffic is more sensitive than it looks — it contains sources, campaigns, customer behavior, and for e-shops, revenue. The numbers you pull do travel to the AI tool you're asking through, though (unless the model runs on your own machine), so its data processing terms apply to them.
 
-**You only pay for the model.** The server is open source and free; what costs money is the AI tool you're asking questions through, which you're probably already paying for. There's exactly one downside to running it locally: it only works while your computer is on.
+**You only pay for the model.** The server is open source and free; what costs money is the AI tool you're asking questions through, which you're probably already paying for. The downside of running it locally: it only works while your computer is on.
 
 After connecting, run the same kind of inventory as with the ad account: have the model list which properties it can see (name, ID, time zone, currency), how far back their data goes and whether there's a longer gap with no measurement, which key events are tracked, and which custom dimensions are set up. Two things from this matter most. A measurement gap — typically after a site rebuild or a consent-banner swap — invalidates any period comparison that crosses it. And time zone: when a property is on a different time zone than the ad account, “yesterday” means a slightly different day in each tool.
 
@@ -353,7 +354,7 @@ After connecting, run the same kind of inventory as with the ad account: have th
 Pull a traffic-source breakdown from property [name] for the
 period [July 1-31, 2026]. Table by channel (organic search,
 direct, paid search, social, referral, email): users | new
-sessions | engagement rate | key events | conversion rate
+users | sessions | engagement rate | key events | conversion rate
 
 Then break the three biggest channels down into specific
 sources and mediums. Finally:
@@ -506,7 +507,7 @@ This needs to be said plainly, because it's the most common source of pointless 
 
 **Different attribution.** The ad platform credits a result by its own rules — it counts conversions after someone merely sees the ad without clicking, and it measures across devices, because it knows who's who. Analytics works differently and typically splits a person who clicked on their phone and bought on their computer into two people. Neither is wrong, they're just counting different things.
 
-**Different time windows.** Ad accounts typically attribute a conversion to the day of the click, even if the purchase happened three days later; analytics logs it on the day of the purchase. Over a campaign running a whole month, that mostly evens out; over a campaign covering just the last week, it doesn't at all. On top of that, the account and the property can be set to different time zones.
+**Different time windows.** A Meta ad account can attribute a conversion to the day the person saw the ad, even if the purchase happened three days later; analytics logs it on the day of the purchase. Over a campaign running a whole month, that mostly evens out; over a campaign covering just the last week, it doesn't at all. On top of that, the account and the property can be set to different time zones.
 
 **Blocking and consent.** Some people don't consent to being measured, some run a blocker, some leave before the measurement code even loads. That loss mainly hits analytics, since the ad platform knows about the click regardless of what happens afterward. That's where most of the gap between clicks and sessions comes from.
 
@@ -579,7 +580,7 @@ The last line is a safeguard: if something shifts next month, you'll see it righ
 
 Watch two things: that credentials are read from environment variables and never end up in a file you send anywhere, and that the downloaded CSVs get kept — a year from now, that archive of exports is worth more than the report itself.
 
-**Stage three: a routine.** Once the script works, a scheduled task can run it: on the first of the month, data gets pulled, the model writes a comment on it, and you get a finished draft. How to build routines like this is covered in the chapter [routines and agents](/prirucka/rutiny-a-agenti). One thing to watch, stemming from the local GA server: the routine only runs while the computer is on. Anyone who needs it to run without exception has to build the report directly on the API — the setup from [a website built with Claude Code and deployed on Vercel](/tipy/web-claude-code-vercel) is a good fit for that.
+**Stage three: a routine.** Once the script works, a scheduled task can run it: on the first of the month, data gets pulled, the model writes a comment on it, and you get a finished draft. How to build routines like this is covered in the chapter [routines and agents](/prirucka/rutiny-a-agenti). One thing to watch, stemming from the local GA server: in the default local setup, the routine only runs while the computer is on. Anyone who needs it to run without exception has to deploy the server remotely or build the report directly on the API — the setup from [a website built with Claude Code and deployed on Vercel](/tipy/web-claude-code-vercel) is a good fit for that.
 
 ## What to watch for
 
@@ -589,7 +590,7 @@ An ad account is the one connector in a typical toolkit where a bad decision sho
 
 **A human always confirms budget changes, pausing, and launching campaigns.** Never turn on a mode where changes happen without asking. And take the confirmation seriously — after the twentieth dialog, people start clicking through on autopilot, which is exactly why bulk operations belong in a script where you can see the whole list at once.
 
-**Limits belong on the platform's side, not the agent's.** The single most important line in this section. Writing “never raise the daily budget above a thousand dollars” into a prompt isn't a restriction, it's a wish. The real limit gets set in the ad manager: an account spending cap, campaign budget limits, restricted permissions on the user account the connector is logged in as. The model can misread or misunderstand a request, and the only thing that prevents damage at that point is a barrier outside it. **An instruction in a prompt is a rule; a setting on the platform is a lock.**
+**Limits belong on the platform's side, not the agent's.** The single most important line in this section. Writing “never raise the daily budget above a thousand dollars” into a prompt isn't a restriction, it's a wish. The real limit gets set in the ad manager: an account spending cap and restricted permissions on the user account the connector is logged in as. A campaign budget by itself is no lock, since an agent with write access can change it. Meta is introducing [rules for the Ads MCP server](https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-rules-best-practices) that can deny budget increases, though they are in limited availability as of this writing. The model can misread or misunderstand a request, and the only thing that prevents damage at that point is a barrier outside it. **An instruction in a prompt is a rule; a setting on the platform is a lock.**
 
 **Grant rights based on what the tool actually needs to do.** If a connector is there for reporting, log it in with an account that has read-only access in Business Manager; don't hand out full admin rights just because it's more convenient.
 

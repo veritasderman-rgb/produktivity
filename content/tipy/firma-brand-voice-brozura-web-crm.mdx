@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer", "marketer"]
 keys: []
 saves: "~týdny práce grafika a agentury"
 date: "2026-08-16"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   Rozdíl mezi firmou, která AI používá na jednorázové obrázky, a firmou, která si s ní staví systém, je v jednom slově: editovatelnost. Obrázek vygenerovaný v chatu je konečná stanice — chyba v ceníku znamená generovat znovu a jinak. Zdrojový soubor (.af brožura, brand voice v gitu, kód webu, schéma CRM) je živé aktivum, které za půl roku otevřete a opravíte. Návod provede jednu modelovou firmu pěti fázemi: Brand Voice dokument z firemních podkladů, tisknutelná brožura v Affinity přes Claude Cowork, značka verzovaná na GitHubu, web na Vercelu a interní CRM se Supabase — s bezpečností od prvního dne a pravidlem „AI navrhuje, člověk schvaluje“. Tahle verze je psaná pro úplné začátečníky: každý účet se zakládá klikáním krok za krokem, pojmy vysvětluje slovníček na začátku a před každým promptem stojí věta o tom, co se stane a co uvidíte. A protože „zadarmo to není“, má návod výjimečně i kapitolu o nákladech s konkrétními čísly — měsíční provoz v korunách proti ceně externí zakázky.
 faq:
@@ -26,11 +26,11 @@ faq:
   - q: >-
       Můžu do AI nahrát brand manuál, ceník a interní podklady?
     a: >-
-      Do účtu se smluvní ochranou dat ano — přesně k tomu je. Do anonymního free chatu interní podklady nepatří. A bez ohledu na účet: API klíče a hesla nepatří do promptu nikdy a do git repozitáře také ne.
+      Brand manuál a ceník bez osobních údajů můžete nahrát do placeného účtu s vypnutým využitím chatů ke zlepšování modelu (Settings → Privacy). Smlouvu o zpracování údajů (DPA) ale tarify Pro a Max nemají, takže osobní údaje patří jen do komerčního tarifu (Team, Enterprise nebo API). Do anonymního free chatu interní podklady nepatří. A bez ohledu na účet: API klíče a hesla nepatří do promptu nikdy a do git repozitáře také ne.
   - q: >-
       Jak ochránit data zákazníků v interním CRM?
     a: >-
-      Projekt Supabase založit v EU regionu (osobní údaje), Row Level Security zapnout od první migrace — ne „doděláme později“ — přihlašování řešit přes Supabase Auth místo vlastní kryptografie a servisní klíč držet jen na serveru; do prohlížeče patří jen anon klíč krytý RLS politikami.
+      Projekt Supabase založit v EU regionu (osobní údaje), Row Level Security zapnout od první migrace — ne „doděláme později“ — přihlašování řešit přes Supabase Auth místo vlastní kryptografie a secret klíč (dříve service_role) držet jen na serveru; do prohlížeče patří jen publishable klíč (dříve anon) krytý RLS politikami.
   - q: >-
       Smí AI agent zapisovat do CRM sám?
     a: >-
@@ -90,9 +90,9 @@ Dvě praktické poznámky před startem. Za prvé, počítač: stačí běžný 
 
 ### Účet u Claude: proč placený a jak ho založit
 
-Claude je AI asistent od Anthropicu a poběží na něm všech pět fází. Účet založíte na adrese claude.ai: klikněte na přihlášení, zadejte e-mail (nebo použijte účet Google) a potvrďte kód, který vám přijde do schránky. Tím máte účet zdarma — a hned narazíte na jeho dva limity. První je praktický: free účet má omezený počet zpráv a delší práce (celá fáze 2 je jedna dlouhá pracovní seance) se do něj nevejde. Druhý je zásadnější a týká se dat: **firemní podklady — brand manuál, ceníky, interní texty — patří jen do účtu se smluvní ochranou dat.** Free chat není místo pro interní dokumenty; tohle pravidlo se v návodu vrací a myslíme ho vážně.
+Claude je AI asistent od Anthropicu a poběží na něm všech pět fází. Účet založíte na adrese claude.ai: klikněte na přihlášení, zadejte e-mail (nebo použijte účet Google) a potvrďte kód, který vám přijde do schránky. Tím máte účet zdarma — a hned narazíte na jeho dva limity. První je praktický: free účet má omezený počet zpráv a delší práce (celá fáze 2 je jedna dlouhá pracovní seance) se do něj nevejde. Druhý je zásadnější a týká se dat: **firemní podklady — brand manuál, ceníky, interní texty — nepatří do bezplatného chatu jen tak.** U osobních tarifů (Free, Pro, Max) si sami hlídáte nastavení, jestli se chaty smějí použít ke zlepšování modelu, a smlouvu o zpracování údajů (DPA) k nim nedostanete. Tu mají jen [komerční tarify](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa) (Team, Enterprise, API); tohle pravidlo se v návodu vrací a myslíme ho vážně.
 
-Prakticky to znamená: než nahrajete první firemní soubor, pořiďte si placený tarif. V nastavení účtu (ikona vašeho jména vlevo dole → nastavení předplatného) vyberte Pro; pro dlouhé seance s Coworkem a Claude Code se později může hodit vyšší tarif Max, ale začít s Pro je v pořádku a upgrade je otázka dvou kliknutí. Konkrétní ceny najdete v kapitole o nákladech na konci návodu.
+Prakticky to znamená: než nahrajete první firemní soubor, pořiďte si placený tarif. V nastavení účtu (ikona vašeho jména vlevo dole → nastavení předplatného) vyberte Pro a potom v Settings → Privacy vypněte použití chatů ke zlepšování modelu. Pokud budete do Claude nahrávat osobní údaje, zvolte místo Pro tarif Team (od dvou míst), který smlouvu o zpracování údajů má; pro dlouhé seance s Coworkem a Claude Code se později může hodit vyšší tarif Max, ale začít s Pro je v pořádku a upgrade je otázka dvou kliknutí. Konkrétní ceny najdete v kapitole o nákladech na konci návodu.
 
 ### Desktopová aplikace a Cowork
 
@@ -100,7 +100,7 @@ Claude v prohlížeči stačí na fázi 1. Od fáze 2 ale potřebujete desktopov
 
 První spuštění vypadá takhle: uvidíte okno velmi podobné webovému chatu — vlevo historie konverzací, uprostřed pole pro zprávu. Rozdíl je v tom, že aplikace umí víc než chat: v konverzaci Claudovi určíte, **ke které složce na disku smí přistupovat.** Zpřístupníte mu složku (třeba `Dokumenty/brozura-2026`) a od té chvíle Claude v téhle konverzaci vidí soubory v ní — a jen v ní. To je důležité pochopit hned na začátku: Cowork nevidí celý váš počítač, vidí složku, kterou mu ukážete. Když po něm chcete práci nad jinou složkou, založíte novou konverzaci a ukážete mu jinou.
 
-Druhá věc, kterou u Coworku uvidíte poprvé: **žádosti o povolení.** Když chce Claude vytvořit soubor, spustit akci v připojené aplikaci nebo něco smazat, zobrazí se dialog s popisem akce a tlačítky povolit/zamítnout. Nezvykejte si je odklikávat bez čtení — tenhle dialog je přesně to místo, kde se uplatňuje pravidlo „AI navrhuje, člověk schvaluje“. Číst dvě věty před kliknutím je celá vaše bezpečnostní práce v téhle fázi.
+Druhá věc, kterou u Coworku uvidíte poprvé: **žádosti o povolení.** V poli pro zprávu přepněte oprávnění na Manual; v režimu Auto Claude na jednotlivé kroky nečeká na váš souhlas. V režimu Manual, když chce Claude vytvořit soubor, spustit akci v připojené aplikaci nebo něco smazat, zobrazí se dialog s popisem akce a tlačítky povolit/zamítnout. Nezvykejte si je odklikávat bez čtení — tenhle dialog je přesně to místo, kde se uplatňuje pravidlo „AI navrhuje, člověk schvaluje“. Číst dvě věty před kliknutím je celá vaše bezpečnostní práce v téhle fázi.
 
 ### Affinity: účet, stažení, instalace
 
@@ -111,7 +111,7 @@ Affinity je aplikace, ve které vznikne brožura. Původně šlo o trojici place
 3. Stažený instalátor spusťte dvojklikem a projděte průvodce (vesměs klikání na další). Na Macu přetáhnete ikonu aplikace do složky Aplikace, jak ukazuje obrázek, který se po otevření staženého souboru objeví.
 4. Při prvním spuštění se přihlaste účtem Canvy. Uvidíte uvítací obrazovku s výběrem studia — vektor, pixel, sazba. Nemusíte nic vybírat ani se v aplikaci učit pracovat; v našem postupu ji bude ovládat Cowork a vy budete výsledky jen prohlížet a schvalovat. Stačí, že je nainstalovaná a přihlášená.
 
-Poslední krok je propojení s Claude: v nastavení desktopové aplikace Claude najdete sekci konektorů (podle verze bývá pojmenovaná konektory nebo rozšíření) a v ní napojení na Affinity. Jde o MCP konektor — standard, kterým Claude ovládá jiné aplikace; podrobněji ho vysvětluje [přehled MCP nástrojů](/tipy/mcp-konektory-nastroje). Napojení je v době psaní označované jako beta, takže přesné umístění v nastavení se může měnit — když ho nemůžete najít, nejrychlejší cesta je zeptat se přímo Claude v chatu: „jak v aktuální verzi aplikace připojím konektor Affinity?“
+Poslední krok je propojení s Claude. Affinity musíte mít ve verzi z dubna 2026 nebo novější a v jejím nastavení zapnutý MCP server (postup popisuje [nápověda Affinity](https://www.affinity.studio/help/ai-connector-setup/)). Při práci musí běžet Affinity i desktopová aplikace Claude zároveň. V nastavení desktopové aplikace Claude pak najdete sekci konektorů (podle verze bývá pojmenovaná konektory nebo rozšíření) a v ní napojení na Affinity. Jde o MCP konektor — standard, kterým Claude ovládá jiné aplikace; podrobněji ho vysvětluje [přehled MCP nástrojů](/tipy/mcp-konektory-nastroje). Napojení je v době psaní označované jako beta, takže přesné umístění v nastavení se může měnit — když ho nemůžete najít, nejrychlejší cesta je zeptat se přímo Claude v chatu: „jak v aktuální verzi aplikace připojím konektor Affinity?“
 
 ### Co je terminál a kdy se ho nebát
 
@@ -119,7 +119,7 @@ Od fáze 3 se v návodu objeví terminál — okno, do kterého se píší texto
 
 Terminál otevřete takhle: na Windows stiskněte klávesu Windows, napište „terminál“ a potvrďte; na Macu stiskněte Cmd+mezerník, napište „terminal“ a potvrďte. Objeví se okno s blikajícím kurzorem — nic víc. Do okna se píší příkazy a potvrzují Enterem; příkaz je věta pro počítač, třeba „vypiš soubory v téhle složce“. To je celé. Nic se nespustí samo, nic se nesmaže tím, že okno otevřete, a když nevíte, co příkaz dělá, prostě ho nespustíte.
 
-Důvod, proč se terminálu nemusíte bát, je v tomhle návodu ještě silnější: **skoro nic do něj nebudete psát sami.** Nainstalujete do něj Claude Code — verzi Claude, která v terminálu běží a příkazy píše za vás. Vy píšete česky („založ repozitář a dej do něj tenhle soubor“), Claude Code navrhne příkazy, a — to je podstatné — u zásadních akcí se před spuštěním zeptá. Váš vztah k terminálu bude stejný jako k dialogům Coworku: číst, rozumět aspoň na úrovni „co se teď stane“, schvalovat. Instalaci Claude Code projdeme ve fázi 3, kde ho poprvé potřebujeme; spočívá ve zkopírování jednoho instalačního příkazu z oficiální dokumentace (najdete ji na docs.anthropic.com) do terminálu a přihlášení vaším účtem.
+Důvod, proč se terminálu nemusíte bát, je v tomhle návodu ještě silnější: **skoro nic do něj nebudete psát sami.** Nainstalujete do něj Claude Code — verzi Claude, která v terminálu běží a příkazy píše za vás. Vy píšete česky („založ repozitář a dej do něj tenhle soubor“), Claude Code navrhne příkazy, a — to je podstatné — v režimu Manual se před jejich spuštěním zeptá (jak ho zapnout, ukážeme ve fázi 3). Váš vztah k terminálu bude stejný jako k dialogům Coworku: číst, rozumět aspoň na úrovni „co se teď stane“, schvalovat. Instalaci Claude Code projdeme ve fázi 3, kde ho poprvé potřebujeme; spočívá ve zkopírování jednoho instalačního příkazu z oficiální dokumentace (najdete ji na code.claude.com/docs) do terminálu a přihlášení vaším účtem.
 
 Jestli vám tohle pořád zní cize, jeden trik na uklidnění: celé první setkání s terminálem si můžete nechat vysvětlit předem. Následující prompt pošlete obyčejnému Claude v chatu — nic neinstaluje, nic nespouští, jen vás provede. Po odeslání dostanete přehled toho, co uvidíte na obrazovce, čeho si všímat a co ignorovat.
 
@@ -161,7 +161,7 @@ Ať víte, co vás čeká, tady je celá výbava návodu pohromadě. Hned teď: 
 
 Brand manuál od studia obvykle říká, jak značka vypadá: logo, barvy, písma. Skoro nikdy neříká, jak značka mluví — a právě to potřebujete, když má texty psát víc lidí a čím dál častěji AI. Brand Voice dokument je textový soubor, který tón popisuje tak konkrétně, že podle něj jde psát: vlastnosti tónu s ukázkami, slovník, zakázané fráze, páry „takhle ne / takhle ano“. Obecnou metodiku, jak takový dokument vzniká z vlastních textů, popisuje tip o [značce a tónu hlasu](/tipy/znacka-ton-hlasu-ai); tady ji projdeme na Martině pražírně a rovnou s výhledem, že dokument bude číst i sazba brožury a build webu.
 
-Jedna zásada hned na začátku: brand manuál, interní texty a ceník jsou firemní podklady — nahrávejte je **do účtu se smluvní ochranou dat**, ne do anonymního free chatu. Platí pro celý návod.
+Jedna zásada hned na začátku: brand manuál, interní texty a ceník jsou firemní podklady — nahrávejte je **jen do placeného účtu s vypnutým využitím chatů ke zlepšování modelu** (s osobními údaji jen do komerčního tarifu), ne do anonymního free chatu. Platí pro celý návod.
 
 ### Kde budete pracovat: Projekt na claude.ai
 
@@ -240,11 +240,11 @@ Martin výsledek po jednom večeru: dvoustránkový dokument, který poprvé če
 
 Teď to hlavní: desetistránková tisková brožura pro obchodní schůzky s kavárnami. Cíl není „hezký obrázek“, ale dva soubory: tiskové PDF pro tiskárnu a **nativní zdrojový soubor .af, který je zpětně editovatelný** — pošlete ho kolegovi, otevřete za půl roku, změníte ceník a vytisknete znovu. To je rozdíl mezi výstupem a aktivem a budeme se k němu vracet.
 
-Krátce k nástrojům, ať víte, s čím pracujete. Affinity — původně trojice aplikací Designer, Photo a Publisher od Serifu — je dnes, po převzetí Canvou, jedna aplikace se třemi studii (vektor, pixel a sazba) a základní verze je dostupná zdarma; nativním formátem je právě .af. V době psaní existuje napojení na Claude: Claude Cowork (práce nad složkou souborů v desktopové aplikaci) umí přes MCP konektor Affinity ovládat — zakládat dokumenty, sázet texty a obrázky, exportovat. Napojení je čerstvé a označované jako beta, takže konkrétní možnosti si ověřte v aktuální dokumentaci Affinity; princip práce, který tu popisujeme — vy zadáváte a schvalujete, Cowork kliká — na tom nestojí a padá jen v detailech. Co je MCP a jak se konektory připojují, vysvětluje [přehled MCP nástrojů](/tipy/mcp-konektory-nastroje).
+Krátce k nástrojům, ať víte, s čím pracujete. Affinity — původně trojice aplikací Designer, Photo a Publisher od Serifu — je dnes, po převzetí Canvou, jedna aplikace se třemi studii (vektor, pixel a sazba) a základní verze je dostupná zdarma; nativním formátem je právě .af. V době psaní existuje napojení na Claude: Claude Cowork (práce nad složkou souborů v desktopové aplikaci) umí přes MCP konektor Affinity ovládat — zakládat dokumenty, sázet texty a obrázky, exportovat. Napojení je čerstvé a označované jako beta a podle nápovědy Affinity zatím navrhování od nuly zvládá slabě; lépe mu jde upravovat hotový dokument. Připravte si proto v Affinity šablonu (formát, okraje, textové styly, vzorové strany) a Claude ji nechte plnit. Konkrétní možnosti si ověřte v aktuální dokumentaci Affinity; princip práce, který tu popisujeme — vy zadáváte a schvalujete, Cowork kliká — na tom nestojí a padá jen v detailech. Co je MCP a jak se konektory připojují, vysvětluje [přehled MCP nástrojů](/tipy/mcp-konektory-nastroje).
 
 ### Složka jako zadání
 
-Cowork pracuje nad složkou, takže zadáním je složka. Založte ji úplně obyčejně, jako každou jinou: v Průzkumníku souborů (Windows) nebo Finderu (Mac) otevřete Dokumenty, klikněte pravým tlačítkem → nová složka, pojmenujte ji `brozura-2026`. Uvnitř stejným způsobem vytvořte podsložku `fotky` — a sem klidně **kurátorský výběr ve stylu „všechny, co se mi líbí“**, výběr té jedné správné na stranu je přesně práce, kterou deleguje další krok. Dál do složky zkopírujte aktuální `cenik.xlsx` a vytvořte podsložku `texty` s podklady (klidně syrové: popisy káv z e-shopu, text o pražírně z webu — stačí zkopírované do textových souborů). A samozřejmě `brand-voice.md` z fáze 1.
+Cowork pracuje nad složkou, takže zadáním je složka. Založte ji úplně obyčejně, jako každou jinou: v Průzkumníku souborů (Windows) nebo Finderu (Mac) otevřete Dokumenty, klikněte pravým tlačítkem → nová složka, pojmenujte ji `brozura-2026`. Uvnitř stejným způsobem vytvořte podsložku `fotky` — a sem klidně **kurátorský výběr ve stylu „všechny, co se mi líbí“**, výběr té jedné správné na stranu je přesně práce, kterou deleguje další krok. Dál do složky zkopírujte aktuální `cenik.xlsx` a vytvořte podsložku `texty` s podklady (klidně syrové: popisy káv z e-shopu, text o pražírně z webu — stačí zkopírované do textových souborů). A samozřejmě `brand-voice.md` z fáze 1. Uložte sem i prázdnou šablonu brožury z Affinity (A5 na výšku, 10 stran, spadávka 3 mm, okraje 12 mm, textové styly).
 
 Názvy souborů dejte bez diakritiky a bez mezer (`cenik.xlsx`, ne `Ceník finální (2).xlsx`) — není to technická nutnost, ale ušetří to nedorozumění, když se na soubory budete v promptech odkazovat. A fotky nahrajte v plném rozlišení, jak přišly od fotografa; pro tisk je potřeba víc pixelů, než kolik stačí na web, a zmenšovat umí Cowork sám, zvětšovat ne.
 
@@ -273,12 +273,12 @@ Vrátí strukturu strana po straně. Dvě věci pohlídejte: aby návrh počíta
 
 ### Stavba dokumentu
 
-Teď se poprvé rozjede Affinity. Co se po odeslání stane: Cowork požádá o povolení ovládat Affinity (dialog s tlačítkem povolit — tady ho čtěte a povolte), aplikace se otevře a začnou v ní samy vznikat strany. Je to zvláštní pohled: kurzor se hýbe, texty naskakují, vy nesaháte na nic. U každé dvojstrany se Cowork zastaví, v konverzaci popíše, co položil, a čeká na vaše schválení — odpovíte „pokračuj“ nebo napíšete úpravy. Celá stavba zabere s přestávkami na schvalování hodinu až dvě.
+Teď se poprvé rozjede Affinity. Co se po odeslání stane: Cowork požádá o povolení ovládat Affinity (dialog s tlačítkem povolit — tady ho čtěte a povolte), a v otevřené šabloně se začnou samy plnit strany. Je to zvláštní pohled: kurzor se hýbe, texty naskakují, vy nesaháte na nic. U každé dvojstrany se Cowork zastaví, v konverzaci popíše, co položil, a čeká na vaše schválení — odpovíte „pokračuj“ nebo napíšete úpravy. Celá stavba zabere s přestávkami na schvalování hodinu až dvě.
 
 ```text
 Návrh struktury schvaluji s úpravami: [poznámky]. Postav brožuru
-v Affinity jako nový dokument: A5 na výšku, 10 stran, spadávka 3 mm,
-okraje 12 mm. Barvy a písma vezmi z brand-voice.md; pokud písmo
+v Affinity v připravené šabloně (A5 na výšku, 10 stran, spadávka 3 mm,
+okraje 12 mm), kterou mám otevřenou. Barvy a písma vezmi z brand-voice.md; pokud písmo
 z manuálu není v systému nainstalované, napiš mi to a navrhni náhradu
 — nevybírej ji sám.
 
@@ -310,7 +310,7 @@ Všimněte si, co se právě stalo: změnili jste ceník v hotovém dokumentu a 
 
 ### Export do tiskárny — a uložení zdrojáku
 
-Poslední krok fáze. Nejdřív krátce k pojmům z e-mailu tiskárny, ať víte, co schvalujete: spadávka jsou 3 milimetry obrazu navíc za okrajem strany, které se po tisku odříznou (bez nich hrozí bílé proužky na krajích); CMYK je barevný režim tiskáren (obrazovky svítí v RGB, tiskne se v CMYK a převod je na exportu); 300 DPI je hustota bodů, pod kterou tisk vypadá rozmazaně; PDF/X je přísnější varianta PDF, kterou tiskárny vyžadují, protože do ní musí být vložená písma. Nemusíte tomu rozumět hlouběji — jen doslova přeposlat požadavky tiskárny. Co se po odeslání stane: Cowork uloží zdrojový soubor, vyexportuje obě PDF do složky projektu a vypíše kontrolní přehled; najdete pak ve složce tři nové soubory.
+Poslední krok fáze. Nejdřív krátce k pojmům z e-mailu tiskárny, ať víte, co schvalujete: spadávka jsou 3 milimetry obrazu navíc za okrajem strany, které se po tisku odříznou (bez nich hrozí bílé proužky na krajích); CMYK je barevný režim tiskáren (obrazovky svítí v RGB, tiskne se v CMYK a převod je na exportu); 300 DPI je hustota bodů, pod kterou tisk vypadá rozmazaně; PDF/X je přísnější varianta PDF, kterou tiskárny vyžadují, protože do ní musí být vložená písma. Nemusíte tomu rozumět hlouběji — jen doslova přeposlat požadavky tiskárny. Co se po odeslání stane: Cowork uloží zdrojový soubor, vyexportuje obě PDF do složky projektu a vypíše kontrolní přehled; najdete pak ve složce tři nové soubory. Tiskové PDF zkontrolujte v kontrolním výpisu i očima; pokud ho konektor nevyexportuje přesně podle požadavků tiskárny, vyexportujte ho v Affinity ručně.
 
 ```text
 Brožura je schválená. Nejdřív ulož nativní soubor brozura-2026.af
@@ -373,9 +373,9 @@ Tímhle způsobem byste teoreticky mohli celou fázi 3 obsloužit ručně. My al
 
 ### Instalace Claude Code
 
-Claude Code je verze Claude běžící v terminálu (vzpomeňte na sekci „Co je terminál“ ze začátku — teď se hodí ta minipříručka). Instalace má tři kroky: otevřete terminál, zkopírujete do něj instalační příkaz z oficiální dokumentace na docs.anthropic.com (příkaz se občas mění, proto ho neopisujeme — hledejte stránku Claude Code, sekce instalace) a potvrdíte Enterem. Poběží výpis instalace; až se zastaví, napíšete `claude`, potvrdíte a projdete přihlášením — otevře se prohlížeč, kde se přihlásíte svým účtem Claude a potvrdíte propojení. Od té chvíle příkaz `claude` v terminálu spouští konverzaci, která vypadá skoro jako chat na webu — jen umí pracovat se soubory a spouštět příkazy.
+Claude Code je verze Claude běžící v terminálu (vzpomeňte na sekci „Co je terminál“ ze začátku — teď se hodí ta minipříručka). Nejdřív si ale nainstalujte Git, instalace Claude Code ho neobsahuje: na Windows stáhněte Git for Windows z git-scm.com, na Macu napište do terminálu `git --version` a systém případně nabídne doinstalování. Instalace má tři kroky: otevřete terminál, zkopírujete do něj instalační příkaz z oficiální dokumentace na code.claude.com/docs (příkaz se občas mění, proto ho neopisujeme — hledejte stránku Claude Code, sekce instalace) a potvrdíte Enterem. Poběží výpis instalace; až se zastaví, napíšete `claude`, potvrdíte a projdete přihlášením — otevře se prohlížeč, kde se přihlásíte svým účtem Claude a potvrdíte propojení. Od té chvíle příkaz `claude` v terminálu spouští konverzaci, která vypadá skoro jako chat na webu — jen umí pracovat se soubory a spouštět příkazy.
 
-Dvě věci, které u prvního setkání s Claude Code potřebujete vědět. Za prvé, záleží na tom, **ve které složce ho spustíte** — stejně jako Cowork pracuje tam, kde stojí. Pro naši práci si vytvořte složku `firma-znacka` v Dokumentech, v terminálu do ní přejděte (napište `cd Documents/firma-znacka` — „cd“ znamená change directory, změň složku) a teprve pak spusťte `claude`. Za druhé, **Claude Code se před důležitými akcemi ptá**: uvidíte návrh příkazu a dotaz, jestli ho smí spustit. Platí totéž co u Coworku — číst, rozumět na úrovni „co se teď stane“, pak schválit.
+Dvě věci, které u prvního setkání s Claude Code potřebujete vědět. Za prvé, záleží na tom, **ve které složce ho spustíte** — stejně jako Cowork pracuje tam, kde stojí. Pro naši práci si vytvořte složku `firma-znacka` v Dokumentech, v terminálu do ní přejděte (napište `cd Documents/firma-znacka` — „cd“ znamená change directory, změň složku) a teprve pak spusťte `claude`. Za druhé, **Claude Code dnes obvykle startuje v režimu auto a na většinu příkazů se neptá.** Stiskněte Shift+Tab, dokud pod polem pro zadání neuvidíte „manual mode on“. Pak uvidíte návrh příkazu a dotaz, jestli ho smí spustit. Platí totéž co u Coworku — číst, rozumět na úrovni „co se teď stane“, pak schválit.
 
 Pro úplně první seanci se hodí říct si o výklad. Co se po odeslání stane: Claude Code odpoví česky, přizpůsobí tempo a od té chvíle bude každý návrh příkazu doprovázet vysvětlením.
 
@@ -453,7 +453,7 @@ z toho, co vidíš, vypadá, že by mohlo rozbít e-maily na doméně.
 
 Poslední věta promptu není okrasa: nejčastější nehoda při přepojování domény je omylem smazaný záznam pro poštu (MX) — a e-maily, které přestanou chodit, si všimnete až za pár dní.
 
-Poslední pojem téhle fáze: **proměnné prostředí.** Až web ve fázi 5 napojíme na databázi, bude kód potřebovat API klíče — a ty, jak už víme, nesmějí do repozitáře. Vercel má pro ně bezpečnou schránku: v projektu otevřete Settings → Environment Variables a uvidíte formulář se dvěma poli, název a hodnota. Sem klíč vložíte (třeba název `SUPABASE_SERVICE_KEY` a hodnotu zkopírovanou ze Supabase), uložíte, a Vercel ho při každém nasazení předá kódu — aniž by kdy ležel v gitu. Tohle místo si zapamatujte, ve fázi 5 se sem vrátíme.
+Poslední pojem téhle fáze: **proměnné prostředí.** Až web ve fázi 5 napojíme na databázi, bude kód potřebovat API klíče — a ty, jak už víme, nesmějí do repozitáře. Vercel má pro ně bezpečnou schránku: v projektu otevřete Settings → Environment Variables a uvidíte formulář se dvěma poli, název a hodnota. Sem klíč vložíte (třeba název `SUPABASE_SECRET_KEY` a hodnotu zkopírovanou ze Supabase), uložíte, a Vercel ho při každém nasazení předá kódu — aniž by kdy ležel v gitu. Tohle místo si zapamatujte, ve fázi 5 se sem vrátíme.
 
 ### Napojení webu na brand voice
 
@@ -483,7 +483,7 @@ skutečně prošel.
 
 Poslední věta je pojistka proti nejčastějšímu selhání kontrolních promptů: model zkontroluje tři soubory z třiceti a spokojeně to odmávne. Chtějte číslo.
 
-K Vercelu dvě bezpečnostní poznámky, které v návodu na web zapadnou snadněji než tady. Za prvé, **proměnné prostředí mají dvě kategorie**: klíče (například k Supabase z další fáze) patří do Settings → Environment Variables, jak jsme si ukázali — ale hlídejte rozdíl mezi proměnnými, které zůstávají na serveru, a těmi, které framework posílá do prohlížeče. U Next.js platí jednoduché pravidlo: všechno, co má v názvu prefix NEXT_PUBLIC, skončí veřejně čitelné v prohlížeči každého návštěvníka. Servisní klíč s tímhle prefixem pojmenovaný být nesmí — a když si nejste jistí, zeptejte se Claude Code: „které z mých proměnných prostředí se dostanou do prohlížeče?“ Za druhé, **preview nasazení**: Vercel vytváří ke každé změně náhledovou verzi webu na veřejné adrese, což je skvělé na ukazování rozpracované práce kolegům — ale znamená to, že i nedokončené verze mají veřejnou adresu. Zapněte si ochranu nasazení: v projektu Settings → Deployment Protection, volba vyžadující přihlášení. Rozpracované verze — třeba s neveřejným ceníkem — pak vidí jen přihlášený tým.
+K Vercelu dvě bezpečnostní poznámky, které v návodu na web zapadnou snadněji než tady. Za prvé, **proměnné prostředí mají dvě kategorie**: klíče (například k Supabase z další fáze) patří do Settings → Environment Variables, jak jsme si ukázali — ale hlídejte rozdíl mezi proměnnými, které zůstávají na serveru, a těmi, které framework posílá do prohlížeče. U Next.js platí jednoduché pravidlo: všechno, co má v názvu prefix NEXT_PUBLIC, skončí veřejně čitelné v prohlížeči každého návštěvníka. Secret klíč s tímhle prefixem pojmenovaný být nesmí — a když si nejste jistí, zeptejte se Claude Code: „které z mých proměnných prostředí se dostanou do prohlížeče?“ Za druhé, **preview nasazení**: Vercel vytváří ke každé změně náhledovou verzi webu na vlastní adrese, což je skvělé na ukazování rozpracované práce kolegům. Nové projekty mají náhledy chráněné už ve výchozím stavu (Vercel Authentication). Zkontrolujte to v projektu v Settings → Deployment Protection. Rozpracované verze — třeba s neveřejným ceníkem — pak vidí jen ten, kdo má přístup; komukoli dalšímu pošlete sdílecí odkaz (Shareable Link).
 
 Ještě jedna věc, kterou začátečníkům dluží každý návod na weby: **Hobby tarif Vercelu, ten zdarma, je licenčně jen pro nekomerční použití.** Firemní web pražírny je komerční použití, takže patří na tarif Pro. Web vám na Hobby tarifu poběží i tak — nikdo vás nezastaví při nasazení — ale porušovali byste podmínky služby a na to poctivý návod upozornit musí. Čísla najdete v kapitole o nákladech; pro vyzkoušení a stavbu je Hobby v pořádku, na ostrý provoz firemního webu přepněte na Pro (v nastavení týmu, jedno kliknutí a platební karta).
 
@@ -510,12 +510,14 @@ Supabase se sem hodí ze tří důvodů. Je to spravovaná PostgreSQL databáze 
 
 ### API klíče: kde jsou a kam patří
 
-Než pustíme do projektu Claude Code, jedna prohlídka, která vás zbaví strachu z klíčů. V menu projektu otevřete Settings → API. Uvidíte adresu projektu a dva klíče — dlouhé řetězce znaků s tlačítkem pro zkopírování:
+Než pustíme do projektu Claude Code, jedna prohlídka, která vás zbaví strachu z klíčů. V menu projektu otevřete Settings → API Keys. Uvidíte tam klíče — řetězce znaků s tlačítkem pro zkopírování. Adresu projektu najdete v dialogu Connect. Potřebovat budete dva klíče:
 
-- **Anon klíč (veřejný).** Ten bude v kódu webu a dostane se do prohlížeče — s tím se počítá. Sám o sobě nedovoluje nic; co s ním jde dělat, určují RLS politiky. Je to klíč od vchodových dveří domu, ve kterém jsou všechny byty zamčené.
-- **Servisní klíč (service_role).** Ten obchází všechny zámky — RLS politiky ho neomezují. Patří výhradně do serverového prostředí: ve Vercelu do Settings → Environment Variables (bez prefixu NEXT_PUBLIC!), nikdy do repozitáře, nikdy do promptu, nikdy do kódu běžícího v prohlížeči. Je to generální klíč od všech bytů — a podle toho se s ním zachází.
+- **Publishable klíč (veřejný, začíná `sb_publishable_`).** Ten bude v kódu webu a dostane se do prohlížeče — s tím se počítá. Sám o sobě nedovoluje nic; co s ním jde dělat, určují RLS politiky. Je to klíč od vchodových dveří domu, ve kterém jsou všechny byty zamčené.
+- **Secret klíč (tajný, začíná `sb_secret_`).** Ten obchází všechny zámky — RLS politiky ho neomezují. Patří výhradně do serverového prostředí: ve Vercelu do Settings → Environment Variables (bez prefixu NEXT_PUBLIC!), nikdy do repozitáře, nikdy do promptu, nikdy do kódu běžícího v prohlížeči. Je to generální klíč od všech bytů — a podle toho se s ním zachází.
 
-Kdyby se servisní klíč přesto někam dostal (omylem commitnutý, vložený do chatu), řešení existuje a je nepříjemné právě tak akorát, abyste ho nechtěli opakovat: na téže stránce jde klíč vygenerovat znovu (rotace) — starý přestane platit a všude, kde byl nastavený, nastavíte nový.
+Starší návody mluví o klíčích `anon` a `service_role`; Supabase je nahrazuje právě těmito dvěma a staré na začátku roku 2027 ruší.
+
+Kdyby se secret klíč přesto někam dostal (omylem commitnutý, vložený do chatu), řešení existuje a je nepříjemné právě tak akorát, abyste ho nechtěli opakovat: na téže stránce vytvoříte nový secret klíč, nastavíte ho všude, kde byl ten starý, a starý smažete.
 
 ### Schéma a zámky v jednom kroku
 
@@ -530,8 +532,9 @@ objednavky, poznamky. U každé tabulky rovnou napiš Row Level Security
 politiky — RLS musí být zapnuté od první migrace, ne dodatečně:
 - přihlášený člen týmu čte všechno; mazat smí jen role admin
 - nepřihlášený uživatel nevidí nic
-- servisní klíč se používá výhradně v serverovém kódu, do prohlížeče
-  jde jen anon klíč, který RLS politiky omezují
+- secret klíč (sb_secret_…) se používá výhradně v serverovém kódu,
+  do prohlížeče jde jen publishable klíč (sb_publishable_…), který
+  RLS politiky omezují
 Vygeneruj SQL migrace a ke každé politice přidej komentář, co přesně
 povoluje a komu. Než cokoli spustíš, vysvětli mi migrace jako
 člověku, který SQL nečte denně — schvaluji každou zvlášť.
@@ -544,7 +547,7 @@ Vrátí migrace s komentovanými politikami. I když SQL nečtete, komentáře �
 Politiky, které nikdo nezkusil obejít, jsou hypotéza. Otestujte je — na testovacím projektu, ne na ostrých datech. (Testovací projekt je druhý projekt Supabase se stejným schématem a smyšlenými daty; free plán unese dva projekty, takže vás nic nestojí.) Co se po odeslání stane: Claude Code vypíše seznam útoků s verdikty — žádný z nich zatím nespustí; testy, které navrhne, schvalujete jednotlivě.
 
 ```text
-Zahraj si na útočníka: máš anon klíč našeho Supabase projektu (ten je
+Zahraj si na útočníka: máš publishable klíč našeho Supabase projektu (ten je
 z povahy věci veřejný v kódu webu) a znáš schéma databáze. Vypiš
 všechny dotazy, kterými by ses pokusil dostat k datům odběratelů bez
 přihlášení, nebo s běžným účtem k datům, na která nemá právo.
@@ -553,9 +556,9 @@ a proč. Kde si nejsi jistý, navrhni konkrétní test — spustíme ho
 proti testovacímu projektu se smyšlenými daty, ne proti ostrým.
 ```
 
-Typický nález: tabulka, u které se RLS zapnout zapomnělo (pak je přes anon klíč čitelná celá), nebo politika psaná jen pro čtení, zatímco zápis zůstal otevřený. Obojí je za pět minut opravené — když se na to přijde teď.
+Typický nález: tabulka, u které se RLS zapnout zapomnělo (pak je přes publishable klíč čitelná celá), nebo politika psaná jen pro čtení, zatímco zápis zůstal otevřený. Obojí je za pět minut opravené — když se na to přijde teď.
 
-K přihlašování ještě prakticky: účty pro šest lidí z pražírny nezakládáte ručně v databázi — Supabase Auth má pozvánky a správu uživatelů v administraci, role (kdo je admin s právem mazat) se řeší jako atribut uživatele, na který se RLS politiky odkazují. Odchod zaměstnance pak znamená jedno kliknutí: deaktivovat účet, a politiky ho odříznou od všeho najednou. Srovnejte s tabulkou na sdíleném disku, ke které má odkaz kdo ví kdo — tohle je ten rozdíl mezi evidencí a systémem, kvůli kterému se fáze 5 vyplatí i malé firmě.
+K přihlašování ještě prakticky: účty pro šest lidí z pražírny nezakládáte ručně v databázi — Supabase Auth má pozvánky a správu uživatelů v administraci, role (kdo je admin s právem mazat) se řeší jako atribut uživatele, na který se RLS politiky odkazují. Když zaměstnanec odejde, zablokujte nebo smažte jeho účet. Už vydaný přístupový token ale může platit do vypršení (ve výchozím nastavení hodinu). Pokud potřebujete okamžité odříznutí, ať RLS politiky ověřují i tabulku aktivních členů týmu. Srovnejte s tabulkou na sdíleném disku, ke které má odkaz kdo ví kdo — tohle je ten rozdíl mezi evidencí a systémem, kvůli kterému se fáze 5 vyplatí i malé firmě.
 
 ### Jak hotové CRM vypadá v provozu
 
@@ -563,7 +566,7 @@ Aby začátečník věděl, k čemu se prokousává: hotové CRM je obyčejná w
 
 ### Agent čte, člověk zapisuje
 
-Jakmile CRM žije, nabízí se ho napojit na AI: pravidelné přehledy, návrhy follow-upů. Tady platí zásada z celého webu dvojnásob — **agent smí číst a navrhovat, zápis do ostrých dat a každé odeslání schvaluje člověk.** Prakticky to znamená dát agentovi jen čtecí přístup a formulovat úlohy jako výrobu návrhů. Následující zadání se hodí uložit jako plánovanou úlohu (Claude umí spouštět úlohy podle rozvrhu); co se pak stane každé pondělí: v konverzaci na vás bude čekat hotová tabulka návrhů — žádný e-mail neodešel, žádný záznam se nezměnil, dokud nerozhodnete.
+Jakmile CRM žije, nabízí se ho napojit na AI: pravidelné přehledy, návrhy follow-upů. Tady platí zásada z celého webu dvojnásob — **agent smí číst a navrhovat, zápis do ostrých dat a každé odeslání schvaluje člověk.** A protože v CRM jsou osobní údaje, napojte ho jen z účtu se smlouvou o zpracování údajů (Team, Enterprise nebo API), ne z osobního Pro. Prakticky to znamená dát agentovi jen čtecí přístup a formulovat úlohy jako výrobu návrhů. Následující zadání se hodí uložit jako plánovanou úlohu (Claude umí spouštět úlohy podle rozvrhu); co se pak stane každé pondělí: v konverzaci na vás bude čekat hotová tabulka návrhů — žádný e-mail neodešel, žádný záznam se nezměnil, dokud nerozhodnete.
 
 ```text
 Pravidla: z CRM smíš číst, nic do něj nezapisuješ a nic neodesíláš.
@@ -605,11 +608,11 @@ Tenhle web ceny služeb zásadně neuvádí — mění se rychleji než články
 
 ### Ceník nástrojů, položka po položce
 
-- **Claude (předplatné).** Tarif Pro stojí 20 dolarů měsíčně, tedy zhruba 420 Kč (při roční platbě 17 dolarů, asi 360 Kč měsíčně). Pro potřebuje celý návod — Cowork a delší pracovní seance se do free účtu nevejdou a firemní podklady do něj nepatří ani principiálně. Vyšší tarify Max a Ultra stojí 100, respektive 200 dolarů měsíčně (zhruba 2 100 a 4 200 Kč); Max dává pětinásobek limitů Pro, Ultra desetinásobek týdenního limitu. Sáhnete po nich, až pokud budete s Claude Code a Coworkem pracovat opravdu denně a limity Pro vás začnou brzdit. Začněte s Pro, upgrade je kdykoli.
+- **Claude (předplatné).** Tarif Pro stojí 20 dolarů měsíčně, tedy zhruba 420 Kč (při roční platbě 17 dolarů, asi 360 Kč měsíčně). Pro potřebuje celý návod (na napojení AI na CRM s osobními údaji ale počítejte s tarifem Team) — Cowork a delší pracovní seance se do free účtu nevejdou a firemní podklady do něj nepatří ani principiálně. Vyšší tarify Max a Ultra stojí 100, respektive 200 dolarů měsíčně (zhruba 2 100 a 4 200 Kč); Max dává pětinásobek limitů Pro, Ultra desetinásobek týdenního limitu. Sáhnete po nich, až pokud budete s Claude Code a Coworkem pracovat opravdu denně a limity Pro vás začnou brzdit. Začněte s Pro, upgrade je kdykoli.
 - **Affinity.** Po převzetí Canvou je základní aplikace — celá sazba, vektory i fotky, tedy všechno, co potřebuje fáze 2 — **zdarma**. Platí se jen AI funkce (odstraňování pozadí, generování obrázků), které jsou vázané na placené předplatné Canvy; náš postup se bez nich obejde. Nulová položka, která by ještě před pár lety znamenala tisíce za licence.
 - **Canva Pro (alternativa k Affinity).** Pokud byste místo Affinity jeli cestou Canvy z kapitoly o alternativách: Pro tarif stojí 18 dolarů měsíčně (zhruba 380 Kč), při roční platbě 144 dolarů ročně (asi 250 Kč měsíčně). Základní Canva je zdarma, ale brandové šablony a exportní funkce, kvůli kterým ji ve firmě chcete, jsou v Pro.
 - **Vercel.** Tarif Hobby je zdarma — ale licenčně **jen pro nekomerční použití**. Firemní web patří na tarif Pro: 20 dolarů za uživatele měsíčně, zhruba 420 Kč (stačí jeden uživatel — účet, pod kterým weby běží). Pro fázi stavění a zkoušení je Hobby v pořádku.
-- **Supabase.** Free tier unese překvapivě hodně: databáze do 500 MB, dva projekty, desítky tisíc přihlášených uživatelů měsíčně — pro CRM šesti lidí to výkonově stačí. Má ale dva háčky: projekt se po týdnu nečinnosti uspí (probudíte ho ručně v administraci) a chybí zálohy. Pro ostrá firemní data proto počítejte s tarifem Pro: 25 dolarů měsíčně za projekt, zhruba 525 Kč — přibudou zálohy a projekt se neuspává.
+- **Supabase.** Free tier unese překvapivě hodně: databáze do 500 MB, dva projekty, desítky tisíc přihlášených uživatelů měsíčně — pro CRM šesti lidí to výkonově stačí. Má ale dva háčky: projekt se po týdnu nečinnosti uspí (probudíte ho ručně v administraci) a chybí zálohy. Pro ostrá firemní data proto počítejte s tarifem Pro: od 25 dolarů měsíčně za organizaci, zhruba 525 Kč, s jedním projektem v ceně (každý další od 10 dolarů měsíčně) — přibudou zálohy a projekt se neuspává.
 - **Doména.** Roční registrace .cz domény vyjde u českých registrátorů zhruba na 200 až 400 Kč bez DPH (velkoobchodní cena registru CZ.NIC je 160 Kč, zbytek je marže a služby registrátora). Pozor na zaváděcí akce „první rok za pár korun“ — rozhoduje cena obnovy od druhého roku. Měsíčně tedy položka kolem 20–35 Kč.
 - **Brevo (rozesílání newsletterů).** Free plán dovolí 300 e-mailů denně — pro začátek pražírny dost. Placený Starter začíná na 9 dolarech měsíčně (zhruba 190 Kč) za 5 000 e-mailů; platí se podle objemu odeslaných e-mailů, ne podle počtu kontaktů.
 - **GitHub.** Zdarma, včetně neomezených soukromých repozitářů — pro náš účel bez hvězdiček. Placené tarify (od 4 dolarů za uživatele) řeší týmové funkce, které malá firma dlouho nepotřebuje.
@@ -726,9 +729,9 @@ Vodítko pro výběr: čím blíž je výstup tiskárně a čím déle má žít
 
 Bezpečnostní poznámky byly rozeseté po fázích; tady jsou pohromadě, protože jako celek tvoří systém. Širší rámec — co do AI smí, co nesmí a proč — má [kapitola o etice a bezpečnosti](/prirucka/ai-eticky-a-bezpecne).
 
-- **Citlivé podklady jen do účtu se smluvní ochranou dat.** Brand manuál, ceníky, interní texty — nikdy do anonymního free chatu. U dat zákazníků navíc: jen to, co je pro úlohu potřeba.
+- **Citlivé podklady ne do anonymního free chatu.** Brand manuál, ceníky a interní texty patří do placeného účtu s vypnutým využitím chatů ke zlepšování modelu. Data zákazníků jen do komerčního tarifu se smlouvou o zpracování údajů (Team, Enterprise, API) a jen v rozsahu, který úloha potřebuje.
 - **Co smí do repozitáře:** brand voice a loga ano; interní ceník jen se zvážením (a v soukromém repu); **API klíče a hesla nikdy** — patří do .env souborů krytých .gitignore a do nastavení proměnných ve Vercelu. Git si pamatuje historii: klíč, který v repu kdy byl, je prozrazený, i když ho smažete — pak nezbývá než ho vyměnit.
-- **CRM:** osobní údaje do Supabase projektu v EU regionu; RLS od první migrace, ne dodatečně; servisní klíč jen na serveru, v prohlížeči jen anon klíč krytý politikami; přihlašování přes Supabase Auth, žádná vlastní kryptografie.
+- **CRM:** osobní údaje do Supabase projektu v EU regionu; RLS od první migrace, ne dodatečně; secret klíč jen na serveru, v prohlížeči jen publishable klíč krytý politikami; přihlašování přes Supabase Auth, žádná vlastní kryptografie.
 - **Web:** rozlišovat serverové a veřejné proměnné prostředí; preview nasazení za ochranou, ať rozpracované verze nevidí celý internet.
 - **AI navrhuje, člověk schvaluje.** U CRM zvlášť: agent čte a navrhuje, zápisy do ostrých dat a odesílání e-mailů schvaluje člověk.
 - **Plán B pro případ, že služba skončí nebo zdraží.** I tohle je bezpečnost. Uspořádání z tohohle návodu je na výpadky služeb odolné z podstaty: repozitáře máte i lokálně na disku (git je kopie, ne jen odkaz), soubor .af je na disku, SQL migrace popisují celou databázi a data ze Supabase jde kdykoli exportovat (PostgreSQL je otevřený standard — přenesete je k jinému poskytovateli). Jediné, co za to chce, je občas si zálohu skutečně udělat: jednou za čtvrt roku stáhnout export databáze a ověřit, že máte lokální kopie repozitářů. Deset minut, které mění „doufáme, že Vercel bude navždy“ na „kdyby cokoli, stěhujeme se týden“.
@@ -739,7 +742,7 @@ A jednou za čas celkovou revizi — tohle je prompt na závěrečnou kontrolu p
 Udělej bezpečnostní revizi celého projektu, než cokoli zveřejníme:
 1. Projdi git historii repozitářů (znacka, web, crm) a hledej cokoli,
    co vypadá jako klíč, heslo nebo token — i ve starých commitech
-2. Ověř, že .env soubory jsou v .gitignore a že se servisní klíč
+2. Ověř, že .env soubory jsou v .gitignore a že se secret klíč
    Supabase nikde nedostává do kódu běžícího v prohlížeči
 3. Vypiš proměnné prostředí nastavené ve Vercelu a označ, které z nich
    jsou veřejné (dostanou se do prohlížeče)
@@ -752,18 +755,18 @@ Nic neopravuj bez mého schválení.
 
 Pro chvíli, kdy budete návod procházet podruhé — tentokrát s rukama na klávesnici — souhrn všech kroků v pořadí, ve kterém se dějí. U každého je fáze, kde najdete podrobnosti.
 
-1. Založit účet na claude.ai, pořídit placený tarif Pro, stáhnout desktopovou aplikaci (přípravy).
-2. Založit účet Canvy, stáhnout a nainstalovat Affinity, připojit konektor Affinity v aplikaci Claude (přípravy).
+1. Založit účet na claude.ai, pořídit placený tarif Pro (pro osobní údaje Team), v Settings → Privacy vypnout použití chatů ke zlepšování modelu, stáhnout desktopovou aplikaci (přípravy).
+2. Založit účet Canvy, stáhnout a nainstalovat Affinity, zapnout v ní MCP server a připojit konektor Affinity v aplikaci Claude (přípravy).
 3. Zavést správce hesel; klíčové účty na firemní e-mail (přípravy).
 4. Posbírat podklady, založit Projekt na claude.ai, nahrát je (fáze 1).
 5. Vydestilovat Brand Voice dokument, nechat se vyzpovídat, provést zátěžový test, uložit `brand-voice.md` (fáze 1).
-6. Připravit složku `brozura-2026` (fotky, ceník, texty, brand voice), otevřít nad ní Cowork (fáze 2).
+6. Připravit složku `brozura-2026` (fotky, ceník, texty, brand voice, šablona z Affinity), otevřít nad ní Cowork (fáze 2).
 7. Nechat navrhnout strukturu brožury, schválit, stavět po dvojstranách, korektury z papíru, export: .af + tiskové PDF + lehké PDF (fáze 2).
 8. Založit účet na GitHubu, zapnout dvoufaktor, prohlédnout si založení repozitáře klikáním (fáze 3).
-9. Nainstalovat Claude Code, spustit ho ve složce značky s „výukovou smlouvou“, založit repozitář `firma-znacka`, zkontrolovat seznam souborů před commitem (fáze 3).
+9. Nainstalovat Git a Claude Code, spustit ho ve složce značky v režimu Manual s „výukovou smlouvou“, založit repozitář `firma-znacka`, zkontrolovat seznam souborů před commitem (fáze 3).
 10. Postavit web podle [návodu na web](/tipy/web-claude-code-vercel); založit Vercel přes GitHub, importovat repozitář, první deploy (fáze 4).
 11. Napojit web na brand voice z repozitáře, projít texty, koupit a připojit doménu, zapnout ochranu preview nasazení, přejít na tarif Pro (fáze 4).
-12. Založit projekt Supabase v EU regionu, uložit heslo databáze, prohlédnout si klíče v Settings → API (fáze 5).
+12. Založit projekt Supabase v EU regionu, uložit heslo databáze, prohlédnout si klíče v Settings → API Keys (fáze 5).
 13. Nechat navrhnout schéma CRM s RLS v první migraci, schvalovat migrace po jedné, spustit červený tým na testovacím projektu (fáze 5).
 14. Pozvat tým přes Supabase Auth, nasadit minimální aplikaci, přenést data z tabulky (fáze 5).
 15. Nastavit pondělní přehled agenta (jen čtení!), čtvrtletní revizi bezpečnosti a čtvrtletní kontrolu předplatných (fáze 5 a dál).
@@ -778,7 +781,7 @@ Patnáct řádků, šest až osm týdnů po večerech. Když se v půlce ztratí
 - **Zapnout RLS „až potom“.** Databáze zamykaná dodatečně má vždy okno, kdy je otevřená. RLS patří do první migrace a červený tým hned po ní.
 - **Commitnout klíč „jen na chvilku“.** Git nezapomíná; klíč v historii je prozrazený klíč. Prevence je levná (.gitignore, kontrola před commitem), náprava drahá (rotace všech klíčů).
 - **Pustit agenta k zápisu do CRM, protože „to šetří čas“.** Jedna špatně zapsaná objednávka nebo automaticky odeslaný e-mail v cizím tónu stojí víc, než schvalování kdy ušetří.
-- **Odklikávat povolovací dialogy bez čtení.** Dialogy Coworku a dotazy Claude Code jsou jediné místo, kde se pravidlo „člověk schvaluje“ opravdu děje. Kdo si zvykne mačkat povolit reflexivně, zrušil si celou bezpečnostní architekturu a nechal si jen její pocit.
+- **Odklikávat povolovací dialogy bez čtení.** Dialogy a dotazy v režimu Manual jsou jediné místo, kde se pravidlo „člověk schvaluje“ opravdu děje. Kdo si zvykne mačkat povolit reflexivně, zrušil si celou bezpečnostní architekturu a nechal si jen její pocit.
 - **Založit klíčové účty na soukromý e-mail jednoho člověka.** Za rok ten člověk odejde a firma stojí frontu na resetování hesel k vlastnímu webu. Firemní e-mail, správce hesel, dvoufaktor na GitHubu — nudné, levné, zásadní.
 - **Vzdát to u první chybové hlášky.** Červený text není rozsudek; zkopírujte ho do konverzace a nechte si ho vysvětlit. Rozdíl mezi člověkem, „co na to nemá buňky“, a člověkem, kterému to jde, je obvykle jen v tom, že ten druhý chybu přečte místo toho, aby zpanikařil.
 

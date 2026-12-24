@@ -7,7 +7,7 @@ audience: ["manazer"]
 keys: []
 saves: "~half a day a month"
 date: "2026-08-12"
-updated: "2026-08-12"
+updated: "2026-12-24"
 tldr: >-
   A report to leadership isn't a data overview — it's the basis for a decision:
   data is evidence, the content is the conclusion and the thing you want from
@@ -26,11 +26,10 @@ faq:
       made and by whom, it isn't finished.
   - q: "Can I have the model compute the report numbers right in the chat?"
     a: >-
-      No — the model doesn't calculate, it writes, and it only sees a slice of
-      a long table. A script does the aggregation, the model does the
-      interpretation: export the data to CSV, show the model the header and
-      a few rows, and have it write a script that produces the same numbers
-      every time.
+      Only if the number really comes from code. Without code that actually
+      ran, the model is guessing. Export the data to CSV, show the model the
+      header and a few rows, and have it write a script that produces the
+      same numbers every time. Keep the script.
   - q: "Where does the main conclusion belong in the report?"
     a: >-
       On the first line — the BLUF principle, “bottom line up front”. The
@@ -119,7 +118,7 @@ You'll get back three different angles on the same data, and for each one, the u
 
 ### Where the numbers come from
 
-The same rule applies here as with any analysis: **the model doesn't calculate, the model writes.** If you paste a thousand-row table into a chat window and ask for an average, you'll get a number that looks plausible — and is occasionally even correct. A number like that has no business in a report to leadership. This is covered in depth in the tip on [data analysis with AI](/tipy/ai-analyza-dat); for reporting, the rule to remember is **a script does the aggregation, the model does the interpretation.** Export the raw data to CSV, show the model only the header and a few rows, and have it write a script.
+The same rule applies here as with any analysis: **a number in the report has to come from code, not from the model's guess.** If you paste a thousand-row table into a chat window and ask for an average, you'll get a number that looks plausible — and is occasionally even correct. A number like that has no business in a report to leadership. Many chat tools can now [run code themselves](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude). Check that it really did, and keep the script. This is covered in depth in the tip on [data analysis with AI](/tipy/ai-analyza-dat); for reporting, the rule to remember is **a script does the aggregation, the model does the interpretation.** Export the raw data to CSV, show the model only the header and a few rows, and have it write a script.
 
 ```text
 Here's the header from my export out of [the helpdesk], the first
@@ -486,19 +485,20 @@ You'll get a skeleton definition sheet plus a list of questions for you. Don't s
 
 ### Connectors to source data
 
-When data lives in systems AI can reach directly, half the export work disappears. Connectors (MCP) link a chat tool to Gmail, Calendar, Drive, Notion, Slack, and other services — and, through a custom MCP server, to an internal system if you have one. The principle and setup are covered in [connectors as USB-C for AI](/tipy/mcp-konektory-usb-c-pro-ai).
+When data lives in systems AI can reach directly, half the export work disappears. Connectors (MCP) link a chat tool to Gmail, Calendar, Drive, Notion, Slack, and other services — and, through a custom MCP server, to an internal system if your IT exposes it. The server [has to be reachable from the internet](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp); an internal network behind a VPN is not enough on its own. The principle and setup are covered in [connectors as USB-C for AI](/tipy/mcp-konektory-usb-c-pro-ai).
 
-For a monthly report, that means the brief gets pulled from a spreadsheet on Drive, context on unusual events comes from a Slack channel, deadlines come from Calendar. Two rules apply here with no exceptions. **A script always does the number-crunching**, never the model reading the data. And **sensitive data belongs only in an account with contractual data protection** — customer personal data, payroll figures, and non-public financial results have no business in a free chat tool.
+For a monthly report, that means the brief gets pulled from a spreadsheet on Drive, context on unusual events comes from a Slack channel, deadlines come from Calendar. Two rules apply here with no exceptions. **A script always does the number-crunching**, never the model reading the data. And **sensitive data belongs only in a business account with a data processing agreement** (for Claude, the Team or Enterprise plan or the API with a [DPA](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa)). Paying is not enough on its own; Pro and Max are personal accounts. Customer personal data, payroll figures, and non-public financial results have no business in a personal account.
 
 ### A scheduled task that prepares the draft
 
-The last step is letting the whole prep run on a schedule. Scheduled tasks (routines) can fire off a brief at a set time and leave a result ready for you. Practical setup is described in [routines over mail and calendar](/tipy/claude-rutiny-posta-kalendar).
+The last step is letting the whole prep run on a schedule. Scheduled tasks (formerly routines) can fire off a brief at a set time and leave a result ready for you. In Claude Cowork they are [available on paid plans only](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork). A task that reads a folder on your computer [runs only when](https://claude.com/docs/cowork/scheduled-tasks) the computer is on and awake and Claude Desktop is open. Practical setup is described in [routines over mail and calendar](/tipy/claude-rutiny-posta-kalendar).
 
 ```text
-Set up a recurring task for the first business day of the month at
-7:00 AM.
+Set up a recurring task for weekdays at 7:00 AM.
 
 Instructions for every run:
+If today is not the first business day of the month, do nothing and stop.
+Public holidays that are not business days: [list].
 1. Load the output.csv file from [path] — it's the output of my
    analysis script for the past month.
 2. Compare the metrics against the definition sheet in [file] and
@@ -524,7 +524,7 @@ Pick your cadence by altitude: monthly report to leadership, weekly summary to y
 
 - **A report written in self-defense instead of for a decision.** The most common and most costly flaw. The document explains more than it states, bad numbers are wrapped in context, and the ask at the end is missing because the author's afraid to say what they need. Leadership reads it as an alibi. A plain sentence — “this didn't work, here's why, here's what we're doing about it” — builds trust faster than three paragraphs of circumstance.
 - **The conclusion buried at the end.** When the reader has to make it to the last slide to figure out what's going on, most won't. The conclusion belongs on the first line; the rest is evidence.
-- **Numbers computed in the chat.** A model doesn't generate a calculation, it generates text — and out of a long table, it only sees a slice. The only numbers allowed into a report are ones from a script or a spreadsheet you can recompute.
+- **Numbers computed in the chat.** Without code that actually ran, a model only guesses the number. The only numbers allowed into a report are ones from a script or a spreadsheet you can recompute.
 - **Charts that describe instead of state something.** A title like “Ticket Volume Trend” leaves the reader to draw their own conclusion — and they won't. The title should be the claim, the chart its proof. The same goes for a number with no comparison to plan, target, or the prior period: leadership will benchmark it anyway, just against whatever wrong reference number happens to be in their head.
 - **A report for three different roles at once.** Trying to serve the CEO, the CFO, and the COO with one document ends with everyone hunting for their part and nobody finding it. Pick a primary reader and serve the rest with an appendix.
 - **Undefined metrics.** When every department computes “resolution time” differently, comparison is fiction. A definition sheet is half an hour of work, and it heads off a whole quarter's worth of arguing about whose number is right.
@@ -535,7 +535,7 @@ Pick your cadence by altitude: monthly report to leadership, weekly summary to y
 - **Claude Code or Cowork** — working directly over a folder of data: writing and running the analysis script, generating charts, and assembling a report draft from files.
 - **Python (pandas, matplotlib)** — aggregating numbers and producing charts in a consistent style; a script gives the same result every time and redraws itself when the data changes.
 - **Connectors (MCP)** — direct access to Drive, Notion, Slack, or an internal system, so the brief pulls itself instead of a manual export.
-- **Scheduled tasks (routines)** — preparing the report on a schedule; the draft is ready before you sit down, and you only add the interpretation and the ask.
+- **Scheduled tasks** — preparing the report on a schedule; the draft is ready before you sit down, and you only add the interpretation and the ask.
 
 ## What you get out of it
 

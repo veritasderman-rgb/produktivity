@@ -7,7 +7,7 @@ audience: ["marketer", "manazer", "freelancer"]
 keys: []
 saves: "~4 h měsíčně"
 date: "2026-08-13"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   Dva oficiální konektory bez programování: MCP server Mety (mcp.facebook.com/ads)
   napojí AI na reklamní účet a lokální open source server od týmu Google Analytics na
@@ -26,7 +26,7 @@ faq:
     a: >-
       Ano, vydává ho přímo tým Google Analytics jako open source pod licencí Apache
       2.0. Dvě věci je dobré znát: v běžném nastavení je lokální (běží na vašem počítači,
-      takže nikomu novému nedáváte přístup k datům) a ve výchozím stavu jen čte. Zápis
+      takže mezi vámi a Googlem nestojí další server; vytažená data ale dostane AI nástroj, přes který se ptáte) a ve výchozím stavu jen čte. Zápis
       (anotace, vlastní dimenze, klíčové události) se zapíná zvlášť přepínačem
       `--allow-write`.
   - q: "Proč nesedí čísla z reklamního účtu a z Analytics?"
@@ -38,8 +38,9 @@ faq:
   - q: "Stačí napsat limit rozpočtu do promptu?"
     a: >-
       Ne — instrukce v promptu je pravidlo, nastavení na platformě zámek. Skutečný
-      limit nastavíte ve správci reklam: strop útraty účtu, limity rozpočtu kampaní
-      a omezení práv uživatele, pod kterým je konektor přihlášený. Model se může
+      limit nastavíte ve správci reklam: strop útraty účtu a omezení práv uživatele,
+      pod kterým je konektor přihlášený. Rozpočet kampaně zámek není, agent se
+      zápisovými právy ho může změnit. Model se může
       splést a jediné, co v tu chvíli zabrání škodě, je zábrana mimo něj.
   - q: "Smí model sám měnit rozpočty nebo zapínat kampaně?"
     a: >-
@@ -84,7 +85,7 @@ Poznámka pro firmy: pokud spravujete cizí účty přes Business Manager, projd
 
 ### Pět oblastí, které konektor pokrývá
 
-Inventář je široký, řádově kolem třiceti nástrojů. Pro praktické použití stačí rozumět těmhle pěti oblastem:
+Inventář je široký, jde o desítky nástrojů. Pro praktické použití stačí rozumět těmhle pěti oblastem:
 
 <Flow title="Co Meta konektor umí, seřazeno podle toho, jak často to použijete" steps={[
   {title: "Reporting a insights", desc: "Výkon kampaní a inzerátů za období, srovnání, trendy, benchmarky. Tady strávíte devadesát procent času."},
@@ -98,7 +99,7 @@ V inventáři jsou navíc nástroje na A/B testy, studie zvýšení konverzí a 
 
 ### Kdy MCP a kdy raději CLI
 
-Meta sama doporučuje dělení, které dává smysl i bez technického vysvětlení: **MCP na analýzu a ad-hoc reporting, CLI na deterministické a hromadné operace.**
+Rozumné dělení, které dává smysl i bez technického vysvětlení: **MCP na analýzu a ad-hoc reporting, CLI na deterministické a hromadné operace.**
 
 **MCP je pro otázky.** Ptáte se lidsky, model si sám vybere, jaká data vytáhne a jak je poskládá. Skvělé pro „jak si vedeme" a „co se změnilo" — pro všechno, kde předem nevíte, jaký řez daty budete chtít. Nevýhoda je druhá strana téže mince: pokaždé to může udělat trochu jinak, a když stejnou otázku položíte za týden znovu, může model vytáhnout jiné sloupce nebo použít jiné období, aniž byste si toho všimli.
 
@@ -321,9 +322,9 @@ U vzdáleného konektoru (jako je ten od Mety) běží server u poskytovatele: p
 
 **Instalace je na vás.** Není to klik v nastavení: musíte povolit příslušná API v projektu Google Cloud, nastavit si přihlašovací údaje a přidat server do konfigurace svého AI klienta. Repozitář to popisuje krok za krokem a je to práce na půl hodiny — ale práce, ne zaškrtnutí. Kdo se do toho nechce pouštět sám, ať si vezme [Claude Code](/tipy/claude-code-osobni-automatizace); instalace podle README je přesně jeho disciplína.
 
-**Nikomu novému nedáváte přístup k datům.** Proto je lokálnost u analytiky spíš výhoda. Návštěvnost webu je citlivější, než se zdá — jsou v ní zdroje, kampaně, chování zákazníků, u e-shopů i tržby. Když server běží u vás, nevzniká žádná další strana, které byste museli věřit.
+**Nepřibude další server mezi vámi a Googlem.** Proto je lokálnost u analytiky spíš výhoda. Návštěvnost webu je citlivější, než se zdá — jsou v ní zdroje, kampaně, chování zákazníků, u e-shopů i tržby. Vytažená čísla ale putují do AI nástroje, přes který se ptáte (pokud model neběží přímo u vás), takže pro ně platí jeho podmínky zpracování dat.
 
-**Platíte jen za model.** Server je open source a zdarma; co stojí peníze, je AI nástroj, přes který se ptáte, a ten už nejspíš platíte. Nevýhoda lokálního běhu je jediná: funguje, jen když máte počítač zapnutý.
+**Platíte jen za model.** Server je open source a zdarma; co stojí peníze, je AI nástroj, přes který se ptáte, a ten už nejspíš platíte. Nevýhoda lokálního běhu: funguje, jen když máte počítač zapnutý.
 
 Po zapojení udělejte stejnou inventuru jako u reklamního účtu: ať vám model vypíše, které property vidí (název, ID, časové pásmo, měna), od kdy jsou v nich data a jestli v nich není delší období bez měření, jaké klíčové události se sledují a jaké vlastní dimenze jsou nastavené. Dvě věci z toho jsou zásadní. Mezera v měření — typicky po předělávce webu nebo výměně souhlasové lišty — znehodnotí každé srovnání období, které přes ni přechází. A časové pásmo: když má property jiné pásmo než reklamní účet, „včera" znamená v každém nástroji trochu jiný den.
 
@@ -335,7 +336,7 @@ Po zapojení udělejte stejnou inventuru jako u reklamního účtu: ať vám mod
 Vytáhni z property [název] za období [1.—31. července 2026]
 přehled zdrojů návštěvnosti. Tabulka podle kanálu (organické
 vyhledávání, přímá návštěvnost, placené vyhledávání, sociální
-sítě, odkazy, e-mail): uživatelé | nové relace | míra zapojení |
+sítě, odkazy, e-mail): uživatelé | noví uživatelé | relace | míra zapojení |
 počet klíčových událostí | konverzní poměr
 
 Pak rozepiš tři největší kanály na konkrétní zdroje a média.
@@ -486,7 +487,7 @@ Tohle musí zaznít jasně, protože je to nejčastější zdroj zbytečné frus
 
 **Rozdílná atribuce.** Reklamní platforma připisuje výsledek podle vlastních pravidel — započítá i konverze po zhlédnutí reklamy bez kliknutí a měří napříč zařízeními, protože ví, kdo je kdo. Analytika pracuje jinak a člověka, který klikl na telefonu a koupil na počítači, obvykle rozdělí na dva. Ani jedno není špatně, jen se počítá něco jiného.
 
-**Rozdílná časová okna.** Reklamní účty konverzi typicky připíšou ke dni prokliku, i když nákup přišel o tři dny později; analytika ji zaznamená ke dni nákupu. U kampaně běžící celý měsíc se to částečně vyrovná, u kampaně za poslední týden vůbec ne. K tomu se přidává různá časová zóna účtu a property.
+**Rozdílná časová okna.** Reklamní účet Mety může konverzi připsat ke dni, kdy člověk reklamu viděl, i když nákup přišel o tři dny později; analytika ji zaznamená ke dni nákupu. U kampaně běžící celý měsíc se to částečně vyrovná, u kampaně za poslední týden vůbec ne. K tomu se přidává různá časová zóna účtu a property.
 
 **Blokování a souhlasy.** Část lidí nedá souhlas s měřením, část má blokátor, část odejde dřív, než se měřicí kód načte. Ztráta se týká hlavně analytiky, protože reklamní platforma o kliknutí ví bez ohledu na to, co se stane potom. Odtud pramení většina rozdílu mezi prokliky a relacemi.
 
@@ -555,7 +556,7 @@ Poslední věta je pojistka: když se příští měsíc něco posune, uvidíte 
 
 Ohlídejte si dvě věci: aby se přihlašovací údaje braly z proměnných prostředí a neskončily v souboru, který někam pošlete, a aby se stažená CSV ukládala — historie exportů je za rok cennější než samotný report.
 
-**Stupeň tři: rutina.** Když skript funguje, může ho spouštět plánovaná úloha: prvního v měsíci se stáhnou data, model nad nimi napíše komentář a vy dostanete hotový podklad. Jak se rutiny stavějí, rozebírá kapitola [rutiny a agenti](/prirucka/rutiny-a-agenti). Pozor na jednu věc plynoucí z lokálního GA serveru: rutina proběhne, jen když je počítač zapnutý. Kdo to potřebuje bez výjimky, musí report postavit nad API přímo — k tomu se hodí prostředí z tipu [web postavený v Claude Code a nasazený na Vercel](/tipy/web-claude-code-vercel).
+**Stupeň tři: rutina.** Když skript funguje, může ho spouštět plánovaná úloha: prvního v měsíci se stáhnou data, model nad nimi napíše komentář a vy dostanete hotový podklad. Jak se rutiny stavějí, rozebírá kapitola [rutiny a agenti](/prirucka/rutiny-a-agenti). Pozor na jednu věc plynoucí z lokálního GA serveru: ve výchozím lokálním nastavení rutina proběhne, jen když je počítač zapnutý. Kdo to potřebuje bez výjimky, musí server nasadit jako vzdálený, nebo report postavit nad API přímo — k tomu se hodí prostředí z tipu [web postavený v Claude Code a nasazený na Vercel](/tipy/web-claude-code-vercel).
 
 ## Co si pohlídat
 
@@ -565,7 +566,7 @@ Reklamní účet je jediný konektor v běžné výbavě, u kterého se špatné
 
 **Změny rozpočtu, pozastavení a spuštění kampaní vždy potvrzuje člověk.** Nikdy nezapínejte režim, ve kterém se změny provedou bez ptaní. A potvrzování berte vážně — po dvacátém dialogu člověk odklikává automaticky, a proto se hromadné operace dělají skriptem, kde je vidět celý seznam najednou.
 
-**Limity patří na stranu platformy, ne na stranu agenta.** Nejdůležitější věta téhle sekce. Když napíšete do promptu „nikdy nezvyšuj denní rozpočet nad tisíc korun", není to omezení, je to přání. Skutečný limit nastavíte ve správci reklam: strop útraty účtu, limity rozpočtu kampaní, omezení práv uživatele, pod kterým je konektor přihlášený. Model se může splést nebo špatně pochopit zadání a jediné, co v tu chvíli zabrání škodě, je zábrana mimo něj. **Instrukce v promptu je pravidlo, nastavení na platformě zámek.**
+**Limity patří na stranu platformy, ne na stranu agenta.** Nejdůležitější věta téhle sekce. Když napíšete do promptu „nikdy nezvyšuj denní rozpočet nad tisíc korun", není to omezení, je to přání. Skutečný limit nastavíte ve správci reklam: strop útraty účtu a omezení práv uživatele, pod kterým je konektor přihlášený. Samotný rozpočet kampaně zámek není, agent se zápisovými právy ho může změnit. Meta k tomu zavádí [pravidla pro Ads MCP server](https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-rules-best-practices), která umí zvyšování rozpočtu zakázat, v době psaní ale jen v omezené dostupnosti. Model se může splést nebo špatně pochopit zadání a jediné, co v tu chvíli zabrání škodě, je zábrana mimo něj. **Instrukce v promptu je pravidlo, nastavení na platformě zámek.**
 
 **Práva podle toho, co má nástroj dělat.** Když konektor slouží k reportingu, ať je přihlášený pod účtem s čtecí rolí v Business Manageru; plná administrátorská práva nedávejte jen proto, že je to pohodlnější.
 

@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~40 min denně"
 date: "2026-08-11"
-updated: "2026-08-12"
+updated: "2026-12-24"
 tldr: >-
   Místo kopírování mailů do chatu nastavíte rutinu, která běží před vaším
   příchodem: projde poštu, u zpráv čekajících na odpověď připraví koncept ve vašem
@@ -29,6 +29,8 @@ faq:
       zpět a rozdíl mezi konceptem a odeslanou zprávou je rozdíl mezi asistentem
       a rizikem. Jednou za sto mailů vznikne škoda, kterou nesrovná úspora na
       devadesáti devíti. Rutina smí číst, psát koncepty a štítkovat, nic víc.
+      Zákaz v zadání k tomu nestačí: konektor Gmailu v Claude umí odesílat,
+      takže nástroje pro odeslání a mazání zablokujte v jeho oprávněních.
   - q: "Co když model nezná termín nebo cenu, kterou má do odpovědi napsat?"
     a: >-
       Nesmí ji vymýšlet — v zadání má místo toho nechat značku [DOPLNIT: co].
@@ -40,7 +42,8 @@ faq:
       Právní věci, reklamace, personální agenda, zdravotní údaje, cokoli s cenou
       nebo smluvní podmínkou a emočně vypjaté zprávy — ty rutina jen vypíše do
       souhrnu s poznámkou proč. Citlivé složky vylučte výslovně v zadání, ne
-      pravidlem „buď opatrná“. Draft na citlivou věc je horší než žádný.
+      pravidlem „buď opatrná“. Je to ale jen pokyn: co AI nesmí vidět, nesmí v
+      připojené schránce být. Draft na citlivou věc je horší než žádný.
   - q: "Jak rutinu doladit, aby drafty skoro nepotřebovaly úpravy?"
     a: >-
       Dva týdny veďte deník oprav: každou úpravu draftu zapište jako konkrétní
@@ -50,8 +53,9 @@ faq:
       karta pravidel poráží dlouhou a úplnou.
   - q: "Potřebuju k tomu placený účet?"
     a: >-
-      Pro pracovní poštu ano — celý provoz patří na pracovní účet se smluvní
-      ochranou dat, ne do osobního chatu. Osobní údaje v podkladech, které rutině
+      Ano. Plánované úlohy v Claude jsou jen v placených plánech (Pro, Max,
+      Ultra, Team, Enterprise). Pracovní pošta navíc patří na pracovní účet se
+      smluvní ochranou dat, ne do osobního chatu. Osobní údaje v podkladech, které rutině
       dáváte ručně, anonymizujte: jména, firmy a čísla smluv nahraďte značkami.
 ---
 
@@ -182,12 +186,12 @@ Konektory (postavené na protokolu MCP) jsou standardizované napojení AI na b�
 
 Pro tuhle rutinu potřebujete dva: **poštu** a **kalendář**. Kalendář není zbytečnost — bez něj vám rutina napíše „termín potvrzuji“ k času, kdy máte tři jiné schůzky. S ním umí navrhnout „ve středu ráno mi to nevychází, hodilo by se čtvrtek po desáté“.
 
-Než cokoli zapnete, projděte si tři věci. **Na jakém účtu to poběží:** pracovní pošta patří na pracovní účet se smluvní ochranou dat, ne do osobního chatu. **Co konektor vidí:** obvykle celou schránku, ne jednu složku — omezení řešíte instrukcí v rutině, ne oprávněním. **Co smí zapisovat:** stačí právo ukládat koncepty a případně přidávat štítky. Odesílání nepotřebujete a nechcete.
+Než cokoli zapnete, projděte si tři věci. **Na jakém účtu to poběží:** pracovní pošta patří na pracovní účet se smluvní ochranou dat, ne do osobního chatu. **Co konektor vidí:** obvykle celou schránku, ne jednu složku — omezení řešíte instrukcí v rutině, ne oprávněním. **Co smí zapisovat:** stačí právo ukládat koncepty a případně přidávat štítky. Konektor Gmailu v Claude ale umí i odpovídat, odesílat, přeposílat a mazat, a kalendář umí události vytvářet, měnit a mazat. Co rutina nepotřebuje, musíte sami zablokovat.
 
 ### Nastavení krok za krokem
 
 1. V nastavení AI nástroje otevřete adresář konektorů a připojte poštu; přihlásíte se přes svůj účet a odsouhlasíte rozsah oprávnění. Stejným způsobem kalendář.
-2. Podívejte se, co jste odsouhlasili — u pošty typicky čtení zpráv a vytváření konceptů. Když nabídka dává na výběr menší rozsah, vezměte ten menší.
+2. Otevřete Customize → Connectors, vyberte Gmail a v části Tool permissions nastavte nástroje pro odeslání, odpověď, přeposlání, přesun do koše a označení spamu na **Blocked**. U kalendáře stejně zablokujte vytváření, úpravy a mazání událostí. Čtení, hledání a ukládání konceptů nechte zapnuté.
 3. Založte si **Projekt** (trvalý kontext) pojmenovaný třeba „Ranní pošta“ a do jeho instrukcí vložte kartu pravidel z fáze 1. Rutina pak nemusí pravidla dostávat pokaždé znovu a máte je na jednom místě, kde se snadno upravují.
 4. Pošlete si sami sobě testovací zprávu, ať máte na čem zkoušet.
 
@@ -220,7 +224,7 @@ Tenhle běh dělejte dva dny po sobě, než pustíte psaní konceptů. Sloupec �
 
 ## Fáze 3: zadání rutiny a plánovaná úloha
 
-Máte pravidla, máte napojenou poštu. Teď z toho uděláte úlohu, která běží každé ráno sama.
+Máte pravidla, máte napojenou poštu. Teď z toho uděláte úlohu, která běží každé ráno sama. Plánované úlohy v Claude vyžadují placený plán (Pro, Max, Ultra, Team nebo Enterprise).
 
 ### Anatomie dobrého zadání
 
@@ -270,20 +274,21 @@ U skupiny DRAFT napiš odpověď podle mé karty pravidel:
 
 4. ULOŽENÍ
 Každý koncept ulož do složky Koncepty jako odpověď
-do správného vlákna. NIKDY nic neodesílej. Žádnou zprávu
+do správného vlákna a neměň předmět. NIKDY nic neodesílej. Žádnou zprávu
 nemaž, nearchivuj a needituj.
 
 5. SOUHRN
 Na konci mi napiš krátký přehled:
 - kolik zpráv jsi prošel a za jaké období
 - seznam připravených konceptů: odesílatel, téma,
-  jednou větou co koncept říká, a jestli obsahuje [DOPLNIT]
+  jednou větou co koncept říká a jestli obsahuje [DOPLNIT]
 - seznam JEN NAHLÁSIT s důvodem, proč jsi koncept nepsal
 - co ti k rozhodování chybělo v pravidlech
 Souhrn seřaď podle naléhavosti, nejdřív to, co hoří.
+Na konec souhrnu připoj celé znění všech konceptů.
 ```
 
-Vrátí sadu konceptů a souhrn, který si přečtete za minutu. Tři místa, kde se zadání nejčastěji láme: časové okno (v pondělí „od 18:00 předchozího dne“ znamená pátek, dopište si to explicitně), značka `[DOPLNIT]` — kontrolujte, že ji rutina skutečně používá a nevymýšlí místo ní věrohodná čísla — a zákaz odeslání, který má v zadání být i tehdy, když konektor odesílat neumí.
+Vrátí sadu konceptů a souhrn, jehož přehled si přečtete za minutu. Tři místa, kde se zadání nejčastěji láme: časové okno (v pondělí „od 18:00 předchozího dne“ znamená pátek, dopište si to explicitně), značka `[DOPLNIT]` — kontrolujte, že ji rutina skutečně používá a nevymýšlí místo ní věrohodná čísla — a zákaz odeslání. Ten v zadání nechte, ale nespoléhejte na něj: odeslání technicky zastaví jen zablokovaný nástroj.
 
 ### Šablony pro opakované dotazy
 
@@ -311,7 +316,11 @@ Kostry pak vložte do Projektu vedle pravidel. Pozor na jedinou věc: šablona s
 
 ### Plánovaná úloha: kdy ji spouštět
 
-Zadání uložte jako plánovanou úlohu (rutinu), která se spouští podle rozvrhu. **Hodinu až dvě před svým začátkem** (v 6:30, když chodíte v 8:00), aby měla čas doběhnout. **Jen v pracovní dny** — víkendová rutina vyrobí koncepty, které v pondělí neplatí. **Jeden běh denně stačí**; při velmi živém provozu přidejte druhý po obědě, ale s kratším oknem, aby nedělal dvakrát totéž.
+Zadání uložte jako plánovanou úlohu (rutinu), která se spouští podle rozvrhu. Založte ji přímo v projektu „Ranní pošta“ (část Scheduled tasks), protože instrukce projektu platí jen pro úlohy v něm. Pokud úlohu v projektu založit nemůžete, vložte kartu pravidel přímo do zadání.
+
+Úloha, kterou za vás založí Claude, začíná v režimu Auto a používá nástroje bez ptaní. Otevřete ji a přepněte na **Manual**. Před prvním ostrým ránem ji spusťte ručně a zkontrolujte, že se řídí vaší kartou a že ukládání konceptů nečeká na potvrzení. Pokud čeká, povolte pro tuto úlohu jen ukládání konceptů; odesílání a mazání nechte zablokované.
+
+Rozvrh nastavte takto: **Hodinu až dvě před svým začátkem** (v 6:30, když chodíte v 8:00), aby měla čas doběhnout. **Jen v pracovní dny** — víkendová rutina vyrobí koncepty, které v pondělí neplatí. **Jeden běh denně stačí**; při velmi živém provozu přidejte druhý po obědě, ale s kratším oknem, aby nedělal dvakrát totéž.
 
 Kdo chce jít dál a přidat k poště i kalendář a přípravu dne, najde širší sestavu v tipu [rutiny nad poštou a kalendářem](/tipy/claude-rutiny-posta-kalendar).
 
@@ -393,13 +402,15 @@ Bod 3 je tam schválně. Pravidla mají tendenci jen přibývat, až z jedné st
 
 ### Týdenní retrospektiva rutiny
 
-Jednou týdně, nejlépe v pátek, se rutiny zeptejte na její vlastní práci. Zní to zvláštně, ale funguje to: model má přístup k tomu, co napsal, i k tomu, co jste nakonec odeslali, a rozdíl mezi tím dvojím je přesně ta zpětná vazba, kterou potřebujete.
+Jednou týdně, nejlépe v pátek, se rutiny zeptejte na její vlastní práci. Gmail po odeslání koncept smaže a vaše úpravy ho přepíší, takže původní znění zůstává jen v ranních souhrnech. Přiložte souhrny za celý týden a model je porovná s odeslanou poštou. Rozdíl mezi tím dvojím je přesně ta zpětná vazba, kterou potřebujete.
 
 ```text
 Udělej retrospektivu naší ranní e-mailové rutiny za tenhle
-týden. Máš přístup k mým konceptům i k odeslané poště,
-tak porovnej, co jsi připravil, s tím, co jsem doopravdy
-odeslal.
+týden. Přikládám ranní souhrny s původním zněním konceptů.
+Porovnej je s odeslanou poštou: co jsi připravil a co jsem
+doopravdy odeslal.
+
+[vložit souhrny za celý týden]
 
 Vrať:
 1. ČÍSLA: kolik konceptů jsi za týden připravil, kolik jsem
@@ -433,13 +444,13 @@ Poslední fáze není o tom, co rutina umí, ale o tom, co jí nedovolíte. Je k
 
 ### Nikdy odesílání
 
-**AI navrhuje, člověk schvaluje.** U pošty to znamená jediné: automatizace nikdy nedostane právo odeslat zprávu. Ne proto, že by drafty byly špatné — často jsou lepší, než co byste napsali v šest ráno. Ale odeslaný mail se nedá vzít zpět a rozdíl mezi konceptem a odeslanou zprávou je rozdíl mezi asistentem a rizikem.
+**AI navrhuje, člověk schvaluje.** U pošty to znamená jediné: automatizace nesmí zprávu odeslat a nástroje pro odeslání zůstávají zablokované. Ne proto, že by drafty byly špatné — často jsou lepší, než co byste napsali v šest ráno. Ale odeslaný mail se nedá vzít zpět a rozdíl mezi konceptem a odeslanou zprávou je rozdíl mezi asistentem a rizikem.
 
 Když někdo ve firmě přijde s tím, že „ty rutinní odpovědi by mohly chodit samy“, odpověď zní: mohly, a jednou za sto mailů z toho bude škoda, kterou nesrovná úspora na těch devadesáti devíti. Totéž platí pro mazání a archivaci — rutina smí číst, psát koncepty a případně štítkovat, nic víc.
 
 ### Citlivá agenda ven
 
-Složky s personální, právní a zdravotní agendou z rutiny vyjměte úplně — ne pravidlem „buď opatrná“, ale výslovným vyloučením složky v zadání. Pokud takové zprávy chodí do hlavní schránky a nedají se oddělit, zúžte rutinu na jednu bezpečnou kategorii, třeba jen na zprávy od zákazníků z jedné adresy.
+Složky s personální, právní a zdravotní agendou v zadání výslovně vylučte, ne pravidlem „buď opatrná“. Počítejte ale s tím, že je to jen pokyn: konektor vidí celou schránku. Co AI nesmí nikdy vidět, nesmí v připojené schránce být. Takovou agendu veďte na jiné adrese, a pokud to nejde, poštu konektorem nepřipojujte.
 
 Celý provoz patří na **pracovní účet se smluvní ochranou dat**, ne do osobního chatu. Osobní údaje v podkladech, které rutině dáváte ručně (jako těch dvacet mailů na analýzu tónu), anonymizujte — jména, firmy a čísla smluv nahraďte značkami.
 
@@ -475,14 +486,14 @@ Bod 5 je záměrný: model nevidí do vaší firemní politiky ani do smluv a je
 - **Dát rutině právo odesílat.** Časová úspora je minimální, riziko obrovské. Koncept, který si přečtete, je celý smysl téhle sestavy.
 - **Neladit po prvním týdnu.** Rutina, do které se nevrátíte, zamrzne na sedmdesáti procentech přesnosti. Deset minut týdně nad deníkem oprav ji posune tam, kde skoro nemusíte zasahovat.
 - **Nekontrolovat čísla a termíny v draftu.** Model si termín, cenu nebo číslo objednávky doplní věrohodně i tehdy, když ho nemá odkud vzít. Proto značka `[DOPLNIT]` v zadání a proto kontrola hranatých závorek před odesláním.
-- **Nechat pravidla bobtnat a zapomenout na citlivé složky.** Pětistránkový manuál je horší než jedna dobrá stránka — model si z něj začne vybírat. A složky s citlivou agendou musíte vyloučit výslovně; spoléhat na to, že si rutina domyslí, co je citlivé, není nastavení, ale naděje.
+- **Nechat pravidla bobtnat a zapomenout na citlivé složky.** Pětistránkový manuál je horší než jedna dobrá stránka — model si z něj začne vybírat. A složky s citlivou agendou musíte vyloučit výslovně; spoléhat na to, že si rutina domyslí, co je citlivé, není nastavení, ale naděje. Co AI nesmí vidět, nechte mimo připojenou schránku.
 
 ## Nejlepší nástroje
 
-- **Claude s konektorem na poštu a kalendář** — rutinu popíšete větami, běží podle rozvrhu jako plánovaná úloha a ukládá koncepty přímo do schránky; pravidla žijí v Projektu, takže je měníte na jednom místě.
+- **Claude s konektorem na poštu a kalendář** — rutinu popíšete větami, běží podle rozvrhu jako plánovaná úloha a ukládá koncepty přímo do schránky; pravidla žijí v Projektu, takže je měníte na jednom místě. Plánované úlohy jsou jen v placených plánech.
 - **Projekty (trvalý kontext)** — místo pro kartu pravidel, kostry odpovědí a seznam výjimek; nemusíte je posílat s každým během znovu.
-- **Vestavěná AI v poště (Gemini v Gmailu, Copilot v Outlooku)** — nejrychlejší start bez nastavování; koncept ale vzniká až ve chvíli, kdy mail otevřete, takže ranní úsporu nepřinese.
-- **Zapier, Make a n8n** — když chcete řetěz pošta → model → koncept poskládat z kroků a napojit na další systémy; n8n navíc běží na vlastním serveru, když obsah pošty nemá opustit firmu. Víc v tipu [automatizace v n8n a Zapieru](/tipy/n8n-zapier-ai-automatizace).
+- **Vestavěná AI v poště (Gemini v Gmailu, Copilot v Outlooku)** — nejrychlejší start bez nastavování; koncept si vyžádáte, až když mail otevřete. Automatické koncepty po doručení zprávy jdou postavit v Google Workspace Studiu, podle plánu a nastavení správce.
+- **Zapier, Make a n8n** — když chcete řetěz pošta → model → koncept poskládat z kroků a napojit na další systémy; n8n navíc běží na vlastním serveru. Když obsah pošty nemá opustit firmu, musí tam běžet i model, například přes Ollama. Víc v tipu [automatizace v n8n a Zapieru](/tipy/n8n-zapier-ai-automatizace).
 - **Filtry a štítky v poště** — nezastupitelné jako první síto: než rutina začne psát, měla by dostat čistý vstup, ne notifikace a rozesílky.
 
 ## Co vám to přinese
@@ -494,6 +505,6 @@ Bod 5 je záměrný: model nevidí do vaší firemní politiky ani do smluv a je
 
 ## Pro tip
 
-Pokročilý trik: nechte rutinu psát **dvě verze** konceptu u zpráv, které označí jako nejednoznačné — jednu krátkou a věcnou, druhou obšírnější a vstřícnější. Stačí do zadání přidat větu „u zpráv, kde si nejsi jistý požadovaným tónem, ulož dva koncepty a označ je v předmětu jako A a B“. Volba mezi dvěma hotovými verzemi trvá deset vteřin a je přesnější než přepisování jedné; po týdnu navíc uvidíte, kterou variantu volíte, a to je pravidlo rovnou do karty.
+Pokročilý trik: nechte rutinu psát **dvě verze** konceptu u zpráv, které označí jako nejednoznačné — jednu krátkou a věcnou, druhou obšírnější a vstřícnější. Stačí do zadání přidat větu „u zpráv, kde si nejsi jistý požadovaným tónem, ulož dva koncepty, v souhrnu je označ jako A (kratší) a B (delší) a předmět neměň“. Se změněným předmětem by odpověď nezůstala ve vlákně. Volba mezi dvěma hotovými verzemi trvá deset vteřin a je přesnější než přepisování jedné; po týdnu navíc uvidíte, kterou variantu volíte, a to je pravidlo rovnou do karty.
 
 A závěrečné pravidlo nad vším ostatním: **rutina je asistent, ne zástupce.** Smí za vás začít větu, sehnat kontext a připomenout, co jste zapomněli. Nesmí za vás poslat nic ven. Ve chvíli, kdy tuhle hranici posunete, přestáváte šetřit čas a začínáte kupovat riziko.

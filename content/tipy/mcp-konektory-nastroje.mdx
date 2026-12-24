@@ -7,7 +7,7 @@ audience: ["marketer", "freelancer", "vyvojar", "manazer", "novinar", "samosprav
 keys: []
 saves: "~4 h týdně"
 date: "2026-08-13"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   S konektory přestává být model komentátorem vaší práce a stává se jejím účastníkem:
   sáhne do plánovače, grafického nástroje, poznámek i databáze, přečte skutečná data
@@ -175,9 +175,9 @@ Než začnete klikat, vyplatí se vědět, kam vlastně konektor přidáváte, p
 
 **Ve webovém a mobilním rozhraní** je adresář hotových napojení a konektor tam přidáváte pro svůj účet. Co zapnete, máte k dispozici ve všech rozhovorech. Tohle je ta nejjednodušší a nejběžnější cesta a pro většinu lidí jediná potřebná.
 
-**Při práci se složkou v desktopové aplikaci** (Cowork, od září 2026 na tarifech Pro, Max a Ultra součást běžné konverzace) máte navíc k dispozici soubory na disku, takže se konektory kombinují s tím, co máte lokálně: model si přečte tabulku z počítače a doplní ji daty ze služby. Konektory se sem přenášejí z účtu, ale některé věci — třeba lokální servery — se konfigurují zvlášť.
+**Při práci se složkou v desktopové aplikaci** (Cowork, od září 2026 na tarifech Pro, Max a Ultra součást běžné konverzace) máte navíc k dispozici soubory na disku, takže se konektory kombinují s tím, co máte lokálně: model si přečte tabulku z počítače a doplní ji daty ze služby. Konektory se sem přenášejí z účtu. Cowork běží i na webu a v mobilu, k souborům na vašem disku se ale dostane jen přes spuštěnou desktopovou aplikaci. Lokální servery se konfigurují zvlášť a fungují jen v ní.
 
-**V Claude Code** se konektory nastavují příkazem a konfiguračním souborem. Je to varianta pro toho, kdo pracuje v repozitáři a chce mít nastavení v projektu, ne v účtu: konfigurace se dá sdílet s kolegy jako soubor a je vidět v historii verzí. Praktický důsledek: **konektor přidaný do projektu je rozhodnutí týmu**, ne jednotlivce, a měl by projít stejným posouzením jako jakákoli jiná závislost.
+**V Claude Code** se konektory nastavují příkazem a konfiguračním souborem. Je to varianta pro toho, kdo pracuje v repozitáři a chce mít nastavení v projektu, ne v účtu: s přepínačem `--scope project` se konfigurace uloží do souboru `.mcp.json`, který můžete sdílet s kolegy a sledovat v historii verzí. Konektory z účtu claude.ai se v Claude Code objeví samy. Praktický důsledek: **konektor přidaný do projektu je rozhodnutí týmu**, ne jednotlivce, a měl by projít stejným posouzením jako jakákoli jiná závislost.
 
 ### Vzdálený konektor z adresáře
 
@@ -395,7 +395,7 @@ Oblast, kde je největší rozdíl mezi tím, co lidé čekají, a co dostanou. 
 | Neon | výrobce | správa projektů a větví databáze, dotazy | v době psaní se přešlo na hostovanou variantu s přihlášením přes OAuth |
 | Snowflake, BigQuery, Databricks | výrobce | čtení katalogu a dotazy nad datovým skladem | u skladů účtovaných za dotaz hlídejte, co model spouští |
 
-Železné pravidlo pro celou oblast: **agentovi patří účet, který umí číst, a nic víc.** Databázové systémy umějí uživatele s právem jen na čtení a v tomhle případě je to jediné rozumné nastavení. Když opravdu potřebujete, aby agent něco měnil, dělejte to na kopii nebo ve větvi a změnu do ostrého prostředí přenášejte sami. Jak vypadá práce s daty, když má člověk jen tabulku a žádnou databázi, popisuje [analýza dat s AI](/tipy/ai-analyza-dat), pro větší objemy pak [analýza dat přes DuckDB](/tipy/analyza-dat-duckdb-skill).
+Železné pravidlo pro celou oblast: **agentovi patří účet, který umí číst, a nic víc.** Databázové systémy umějí uživatele s právem jen na čtení a v tomhle případě je to jediné rozumné nastavení. U Supabase přidejte do adresy serveru `?read_only=true` a parametrem `project_ref` ho omezte na jeden projekt. Když opravdu potřebujete, aby agent něco měnil, dělejte to na kopii nebo ve větvi a změnu do ostrého prostředí přenášejte sami. Jak vypadá práce s daty, když má člověk jen tabulku a žádnou databázi, popisuje [analýza dat s AI](/tipy/ai-analyza-dat), pro větší objemy pak [analýza dat přes DuckDB](/tipy/analyza-dat-duckdb-skill).
 
 ```text
 Připoj se k [databázi] a odpověz mi na: [otázka].
@@ -419,10 +419,10 @@ Tady se čeká „AI nakreslí obrázek" a skutečná hodnota je jinde — v ovl
 
 | Nástroj | Původ | Co umí | Kde je hranice |
 | --- | --- | --- | --- |
-| Canva | výrobce | hledání v návrzích a složkách, čtení návrhu, tvorba ze značkové šablony, změna rozměru, export, značkové sady, komentáře | šablona musí mít pojmenovaná pole; delší text model radši zkrátí, než aby řekl, že se nevejde |
+| Canva | výrobce | hledání v návrzích a složkách, čtení návrhu, tvorba ze značkové šablony, změna rozměru, export, značkové sady, komentáře | vyplnění značkové šablony daty chce placenou Canvu (Pro, Business, Enterprise); šablona musí mít pojmenovaná pole; delší text model radši zkrátí, než aby řekl, že se nevejde |
 | Adobe | partnerství | úpravy obrázků (pozadí, ořez, barvy, vektorizace), práce s videem, tvorba v Express a Firefly, písma | dávkové operace potřebují kontrolní vzorek; automatické odstranění pozadí selhává na vlasech a průhledných materiálech |
 | Affinity | partnerství | práce s dokumenty balíku od Canvy | v době psaní čerstvé napojení, počítejte se změnami |
-| Figma | výrobce | čtení souborů a kontextu z Dev Mode, tvorba a úpravy obsahu v návrzích i na tabuli, převod vybraného rámce do kódu | „návrh do kódu" je dobrý začátek, ne hotový výsledek |
+| Figma | výrobce | čtení souborů a kontextu z Dev Mode, tvorba a úpravy obsahu v návrzích i na tabuli, převod vybraného rámce do kódu | bez placeného místa Full nebo Dev jen malý počet čtecích volání (v době psaní kolem 20 měsíčně); „návrh do kódu" je dobrý začátek, ne hotový výsledek |
 | Lucid | výrobce | tvorba diagramů z popisu, myšlenkové mapy, organizační schémata, sekvenční diagramy, datové modely, export | složitější rozvržení se ladí promptem, ne kreslením — a někdy je rychlejší to dokreslit ručně |
 
 Pro koho to je: pro každého, kdo dělá **totéž v mnoha provedeních**. Deset citátů do jednoho rámečku, patnáct produktových karet, jeden vizuál do pěti formátů, padesát fotek se stejnou úpravou. Kde je potřeba nápad, konektor nepomůže — a je poctivé to říct rovnou. Podrobný postup pro Canvu a Adobe je níž v kapitole o grafice.
@@ -450,7 +450,7 @@ Oblast s nejvyšší návratností a nejvyšším rizikem v jednom. Všechno, co
 
 | Nástroj | Původ | Co umí | Kde je hranice |
 | --- | --- | --- | --- |
-| Buffer | výrobce | výpis kanálů, procházení a zakládání příspěvků, úpravy a mazání, šablony, nápady, souhrnné metriky za období | v době psaní použitelné i v bezplatném tarifu; publikaci nechte na sobě |
+| Buffer | výrobce | výpis kanálů, procházení a zakládání příspěvků, úpravy a mazání, šablony, nápady, souhrnné metriky za období | v době psaní použitelné i v bezplatném tarifu (metriky tam jen za období začínající v posledních 31 dnech); publikaci nechte na sobě |
 | Meta Ads | výrobce | kampaně, sestavy, kreativy, publika, katalogy, výkonnostní přehledy | v době psaní v předběžné verzi; rozpočtové limity patří do nastavení účtu, ne do promptu |
 | Brevo | výrobce | kontakty, seznamy, segmenty, kampaně, šablony, statistiky | odeslání kampaně je nevratné — potvrzuje člověk |
 | MailerLite | výrobce | odběratelé, skupiny, kampaně, automatizace, formuláře, statistiky | totéž: příprava ano, odeslání ne |
@@ -485,7 +485,7 @@ Oblast, kterou skoro nikdo nezná a která je přitom pro novináře, rešeršis
 | arXiv, Semantic Scholar, OpenAlex | komunita | vyhledávání v předtiscích a citační sítě | různá kvalita projektů, ověřujte aktivitu |
 | Zotero | komunita | přístup k vlastní knihovně zdrojů a poznámkám | běží nad vaší knihovnou lokálně nebo přes webové rozhraní |
 
-Hlídač státu si zaslouží odstavec navíc, protože je to nejužitečnější česká věc v celém ekosystému. Přihlašuje se účtem na jeho webu — buď přes OAuth, nebo přenosným pověřením — a otvírá dohromady víc než deset různých datových sad. Praktický rozdíl proti webovému rozhraní je v **kombinování**: „najdi firmu podle názvu, zjisti její IČO, vypiš smlouvy se státem za poslední tři roky, zkontroluj insolvenci a nespolehlivého plátce DPH a napiš mi shrnutí" je jeden dotaz místo hodiny klikání. Vyhledávání ve smlouvách má i filtry, které se ručně těžko nahrazují — jen smlouvy s vážnými problémy, jen smlouvy se skrytou hodnotou, jen ty těsně pod limitem pro veřejnou zakázku. **Část funkcí je ale vázaná na roli účtu:** žebříčky navýšení smluv jsou dostupné jen pro vybrané role včetně novinářské a detailní rozpad K-indexu vyžaduje komerční licenci. Když vám tedy něco nevrátí data, nemusí to být chyba — může to být oprávnění. Pro práci s citacemi navazuje tip [vyhledávání a ověřování citací](/tipy/ai-vyhledavani-citace).
+Hlídač státu si zaslouží odstavec navíc, protože je to nejužitečnější česká věc v celém ekosystému. Přihlašuje se účtem na jeho webu — buď přes OAuth, nebo přenosným pověřením — a otvírá dohromady víc než deset různých datových sad. Praktický rozdíl proti webovému rozhraní je v **kombinování**: „najdi firmu podle názvu, zjisti její IČO, vypiš smlouvy se státem za poslední tři roky, zkontroluj insolvenci a nespolehlivého plátce DPH a napiš mi shrnutí" je jeden dotaz místo hodiny klikání. Vyhledávání ve smlouvách má i filtry, které se ručně těžko nahrazují — jen smlouvy s vážnými problémy, jen smlouvy se skrytou hodnotou, jen ty těsně pod limitem pro veřejnou zakázku. **Část funkcí je ale vázaná na roli účtu:** úplné insolvence vidí jen role novináře nebo admina, ostatní dostanou jen řízení sledovaných subjektů. Dotazy na dotace, platy a detaily zakázek čerpají kvótu předplatného nebo zkušební verze. Detail K-indexu je naopak dostupný každému přihlášenému. Když vám tedy něco nevrátí data, nemusí to být chyba — může to být oprávnění nebo vyčerpaná kvóta. Pro práci s citacemi navazuje tip [vyhledávání a ověřování citací](/tipy/ai-vyhledavani-citace).
 
 ```text
 Prověř mi přes Hlídače státu firmu [název nebo IČO]:
@@ -503,7 +503,7 @@ U každého zjištění uveď zdroj a datum. Kde data nejsou nebo
 na ně nemám oprávnění, napiš to — nedomýšlej si.
 ```
 
-Vrátí rešerši, která by ručně zabrala hodinu klikání. Poslední věta je zásadní: část funkcí je vázaná na roli účtu, takže prázdná odpověď nemusí znamenat čistý štít, ale chybějící přístup.
+Vrátí rešerši, která by ručně zabrala hodinu klikání. Poslední věta je zásadní: prázdná odpověď nemusí znamenat čistý štít, ale chybějící přístup. Insolvenci proto bez role novináře vždy ověřte přímo v [insolvenčním rejstříku](https://isir.justice.cz).
 
 ### Komunikace
 
@@ -514,7 +514,6 @@ Poslední oblast a ta, u které je nejjednodušší udělat chybu, kterou uvidí
 | Gmail | výrobce | hledání ve vláknech, čtení zpráv, koncepty, štítky, odpovědi | odesílání patří člověku; koncept je bezpečný, odeslaná zpráva ne |
 | Google Kalendář | výrobce | výpis a hledání událostí, zakládání a úpravy, návrh času, odpovědi na pozvánky | pozvánka odeslaná omylem je zpráva sedmi lidem |
 | Slack | výrobce | čtení kanálů a vláken, hledání, psaní zpráv | dejte pozor na to, do kterých kanálů má konektor vidět |
-| Wire | partnerství | zabezpečená komunikace | čerstvé napojení, ověřte rozsah |
 | Microsoft 365 pošta | výrobce modelu | konektor od Anthropicu: Outlook, kalendář a s pracovním účtem i Teams | umí i odesílat; ve schvalování akcí nechte potvrzování na sobě |
 
 Pro tuhle oblast platí přísnější verze základního pravidla. U dokumentů je nejhorší následek chyby zmatek, u komunikace je to **zpráva, kterou si přečetli lidé**. Proto: konektory na poštu a chat mají v prvním kroku umět jen číst a psát koncepty. Právo odesílat přidávejte až tehdy, když máte zkušenost a když je to opravdu potřeba — a i pak jen na úzce vymezené případy. Jak z toho udělat ranní rutinu bez rizika, ukazuje tip [rutiny nad poštou a kalendářem](/tipy/claude-rutiny-posta-kalendar).
@@ -687,6 +686,8 @@ U bodu 4 buď opatrný: když máš k nějakému tvrzení míň než
 Vycházej jen z metrik, které jsi skutečně načetl.
 ```
 
+V bezplatném tarifu Bufferu vrátí souhrnné metriky jen období začínající v posledních 31 dnech. Na tři měsíce potřebujete placený tarif, jinak si období v promptu zkraťte.
+
 Vrátí rozbor, který ručně neděláte, protože je otravný. Bod 4 je tam kvůli nejčastější chybě v práci s daty ze sociálních sítí — z pěti příspěvků se vyvozuje pravidlo. Ověřte si u dvou tří příspěvků, že čísla odpovídají tomu, co vidíte v rozhraní.
 
 ### Co agentovi svěřit a co ne
@@ -703,7 +704,7 @@ Grafika je oblast, kde konektory překvapí nejvíc lidí — čeká se „AI na
 
 Canva MCP konektor umí **hledat ve vašich návrzích a složkách**, **přečíst obsah návrhu**, **vytvořit návrh ze značkové šablony** s doplněnými daty, **upravit existující návrh**, **změnit jeho rozměr**, **exportovat do souboru** a pracovat se **značkovými sadami** i s **komentáři**.
 
-Klíčové slovo je značková šablona. Pokud máte v Canvě šablonu s definovanými poli — nadpis, podnadpis, obrázek, logo — vyrobí z ní model deset variant s různým obsahem během chvíle: deset citátů do deseti stejných rámečků, patnáct produktových karet, čtyři varianty oznámení pro čtyři formáty.
+Klíčové slovo je značková šablona. Vyplnit ji daty (autofill) jde podle dokumentace Canvy jen v tarifech Pro, Business a Enterprise, v bezplatném tenhle postup nefunguje. Pokud máte v Canvě šablonu s definovanými poli — nadpis, podnadpis, obrázek, logo — vyrobí z ní model deset variant s různým obsahem během chvíle: deset citátů do deseti stejných rámečků, patnáct produktových karet, čtyři varianty oznámení pro čtyři formáty.
 
 ```text
 V Canvě najdi moji značkovou šablonu [název] a vyrob z ní
@@ -844,7 +845,7 @@ Většinu práce v tomhle článku dělá jeden model s konektory. Existují ale
 
 ### Co je API klíč a kde ho vzít
 
-API klíč je řetězec znaků, kterým se váš program prokazuje službě. Není to přihlášení uživatele, je to přihlášení programu — a proto platí dvě věci: **kdo klíč má, může na váš účet utrácet**, a **klíč se nikdy nepíše do promptu, do dokumentu ani do repozitáře**. Zakládá se v **Google AI Studio**: vytvoříte projekt, vygenerujete klíč, zkopírujete ho jednou (podruhé už ho neuvidíte) a uložíte do proměnné prostředí nebo do správce hesel. Účtování je vázané na projekt v Google Cloud — a tam se také nastavuje rozpočtový limit.
+API klíč je řetězec znaků, kterým se váš program prokazuje službě. Není to přihlášení uživatele, je to přihlášení programu — a proto platí dvě věci: **kdo klíč má, může na váš účet utrácet**, a **klíč se nikdy nepíše do promptu, do dokumentu ani do repozitáře**. Zakládá se v **Google AI Studio**: vytvoříte projekt, vygenerujete klíč, zkopírujete ho a uložíte do proměnné prostředí nebo do správce hesel. Účtování je vázané na projekt v Google Cloud — a tam se také hlídá útrata.
 
 ### Jak se u API platí a proč to potřebujete vědět
 
@@ -852,7 +853,7 @@ Konkrétní ceny tady neuvádíme — zastarávají rychleji než texty a jedin�
 
 **U textových modelů se platí za tokeny, ne za dotazy.** Token je zhruba kus slova, takže dlouhý vstup stojí víc než krátký a dlouhá odpověď víc než stručná. Praktický důsledek: prompt, do kterého vkládáte celý dokument, je řádově dražší než ten, do kterého vložíte jen potřebný úsek — a stejnou úlohu často zlevníte tím, že model požádáte o kratší výstup.
 
-**U obrázků se platí za kus** a cena roste s rozlišením. Vyšší rozlišení bývá násobně dražší než nižší, takže se vyplatí ptát se, jestli obrázek opravdu potřebujete ve velkém formátu, nebo jestli jde o náhled do článku.
+**U obrázků se účtují výstupní tokeny**, v přepočtu tedy zhruba cena za kus, která roste s rozlišením. Vyšší rozlišení bývá násobně dražší než nižší, takže se vyplatí ptát se, jestli obrázek opravdu potřebujete ve velkém formátu, nebo jestli jde o náhled do článku.
 
 **U videa se platí za sekundu** a je to nejdražší položka celého ceníku s velkým odstupem. Osmisekundový klip je jednotky, minuta videa už řádově desítky. Než pustíte generování videa v dávce, spočítejte si to.
 
@@ -866,7 +867,7 @@ Tři věci, které se u API vyplatí vědět nezávisle na aktuálních číslec
 
 ### Jak si pohlídat útratu
 
-Nejčastější nepříjemná zkušenost s API není chybný výstup, ale účet. Vzniká vždycky stejně: skript v cyklu, chyba v podmínce, tisíc volání místo deseti. Obrana má tři vrstvy. **Rozpočtový limit a upozornění v Google Cloud** — v projektu, ke kterému je klíč vázaný, nastavte měsíční rozpočet a upozornění na padesáti, devadesáti a sto procentech; chodí mailem a zastihnou vás, i když skript pustil někdo jiný. **Strop v samotném skriptu** — počítadlo volání s pevným maximem. A **zkušební běh na malém vzorku**: než pustíte dávku na tisíc položek, pusťte ji na pět, hlavně proto, že u pěti položek uvidíte, jestli výstup vypadá, jak má.
+Nejčastější nepříjemná zkušenost s API není chybný výstup, ale účet. Vzniká vždycky stejně: skript v cyklu, chyba v podmínce, tisíc volání místo deseti. Obrana má tři vrstvy. **Upozornění a strop útraty** — v Google Cloud nastavte na projektu, ke kterému je klíč vázaný, měsíční rozpočet s upozorněním na padesáti, devadesáti a sto procentech. Pozor, takový rozpočet útratu nezastaví, jen pošle e-mail. Strop se nastavuje zvlášť: v AI Studiu na stránce Spend měsíční limit projektu (experimentální, počítá se zpožděním asi 10 minut), nebo plaťte z předplaceného kreditu bez automatického dobíjení. **Strop v samotném skriptu** — počítadlo volání s pevným maximem. A **zkušební běh na malém vzorku**: než pustíte dávku na tisíc položek, pusťte ji na pět, hlavně proto, že u pěti položek uvidíte, jestli výstup vypadá, jak má.
 
 ```text
 Chci přes Gemini API zpracovat [popis úlohy — např. vygenerovat
@@ -930,7 +931,7 @@ Vrátí hotový skript s komentáři a vysvětlením. Tři věci zkontrolujte d�
 
 Druhá varianta je najít MCP server, který Gemini API zabalí do nástroje, a připojit ho jako vlastní konektor přes URL. Existují komunitní i hostované varianty a model pak umí „zeptej se Gemini" jako každou jinou schopnost.
 
-Cena za to pohodlí je konkrétní: **dáváte svůj API klíč cizí službě.** Kdo klíč má, může na váš účet utrácet, bez ohledu na to, jak dobré má autor úmysly — stačí, aby měl špatně zabezpečený server. U serveru, který si sami spustíte lokálně ze zdrojového kódu, je riziko menší; u hostovaného je plné. Minimum opatření: **samostatný klíč** jen pro tenhle účel, **nízký rozpočtový limit**, **dohledatelný autor** a **pravidelná kontrola spotřeby**, protože zneužitý klíč se pozná jedině na účtu.
+Cena za to pohodlí je konkrétní: **dáváte svůj API klíč cizí službě.** Kdo klíč má, může na váš účet utrácet, bez ohledu na to, jak dobré má autor úmysly — stačí, aby měl špatně zabezpečený server. U serveru, který si sami spustíte lokálně ze zdrojového kódu, je riziko menší; u hostovaného je plné. Minimum opatření: **samostatný klíč** jen pro tenhle účel, **nízký strop útraty**, **dohledatelný autor** a **pravidelná kontrola spotřeby**, protože zneužitý klíč se pozná jedině na účtu.
 
 U většiny reálných potřeb je cesta A jednodušší, levnější a bezpečnější. Cesta B dává smysl hlavně tehdy, když chcete Gemini používat konverzačně a průběžně, ne dávkově.
 
@@ -1002,7 +1003,7 @@ Vrátí překlad, ze kterého bývá vidět, že tři z pěti položek jsou čte
 
 Nejúčinnější opatření v celé kapitole a zároveň to nejméně používané. Princip je prostý: **místo abyste agentovi dali svůj účet, založíte mu vlastní** a nasdílíte do něj jen to, co má vidět.
 
-Nejlíp to funguje tam, kde jsou služby na sdílení stavěné: v úložištích a poznámkových systémech založíte účet nebo hosta a přidáte mu jen konkrétní složky či prostory. V databázích vytvoříte uživatele s právem jen na čtení. U API klíčů vydáte samostatný klíč jen pro tenhle účel — a když jde o placené rozhraní, s vlastním rozpočtovým limitem.
+Nejlíp to funguje tam, kde jsou služby na sdílení stavěné: v úložištích a poznámkových systémech založíte účet nebo hosta a přidáte mu jen konkrétní složky či prostory. V databázích vytvoříte uživatele s právem jen na čtení. U API klíčů vydáte samostatný klíč jen pro tenhle účel — a když jde o placené rozhraní, v samostatném projektu s vlastním stropem útraty.
 
 Přínosy jsou tři a všechny se ukážou až ve chvíli, kdy se něco pokazí. **Rozsah škody je předem omezený** na to, co jste nasdíleli. **V logu služby je vidět, co dělal agent a co člověk**, protože to jsou dva různé účty — a to je při dohledávání k nezaplacení. A **odebrání přístupu je jedno kliknutí**, které nemá vedlejší následky pro vaši vlastní práci.
 
@@ -1227,7 +1228,7 @@ Vrátí funkční základ. Řádek o zkracování výsledků je z praxe nejcenn�
 - **Nechat agenta publikovat.** Fronta konceptů, kterou jste viděli, je bezpečná; přímá publikace není.
 - **Vyvozovat pravidla z pěti příspěvků.** Metriky ze sociálních sítí jsou u malých účtů hodně šumu. Když model tvrdí vzorec, ptejte se, na kolika případech stojí.
 - **Počítat s cenami z paměti modelu.** Ceníky se mění a model si pamatuje stav ze svého tréninku; aktuální ceník mu vždycky vložte do promptu.
-- **Dát API klíč službě, kterou neznáte.** Kdo má klíč, utrácí na váš účet. Když už, tak samostatný klíč s nízkým rozpočtovým limitem — a dávku nikdy nepouštějte bez zkušebního běhu na pár položkách.
+- **Dát API klíč službě, kterou neznáte.** Kdo má klíč, utrácí na váš účet. Když už, tak samostatný klíč v projektu s nízkým stropem útraty — a dávku nikdy nepouštějte bez zkušebního běhu na pár položkách.
 - **Nechat zapnuté, co nepoužíváte.** Největší riziko nejsou konektory, které používáte, ale ty, na které jste zapomněli. Čtvrtletní revize, půl hodiny.
 - **Instalovat komunitní server bez podívání do repozitáře.** Dvě minuty: poslední commit, vydané verze, odpovědi na issues, kdo je autor.
 - **Věřit tvrzení modelu, že něco založil.** Nechte si vypsat tabulku toho, co vzniklo, a projděte ji dřív, než otevřete daný nástroj.

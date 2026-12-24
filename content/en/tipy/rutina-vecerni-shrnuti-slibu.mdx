@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~20 min a day"
 date: "2026-08-11"
-updated: "2026-08-12"
+updated: "2026-12-24"
 tldr: >-
   The sneakiest productivity hole is promises scattered across conversations —
   “I'll send it by Friday” that nobody wrote down. An evening routine runs half an
@@ -49,7 +49,7 @@ faq:
     a: >-
       They're two errors that pull against each other: tighten the definitions
       and the routine starts missing things. The target isn't zero false
-      alarms but rather more false ones than a single missed one — deleting
+      alarms but rather more false ones than a single missed one — rejecting
       a draft takes two seconds, apologizing to a client takes ten minutes and
       costs credibility. Once a week, have the routine re-scan your sent mail
       for commitments it didn't catch — you'd never learn about missed ones
@@ -74,7 +74,7 @@ Sales rep Marek wraps up a day with four calls and forty emails. At six he close
 
 With an evening routine, he gets a one-screen summary at 5:30 pm: three things he promised today, with deadlines and a quote of the sentence where the promise was made; two things promised to him, including how long he's been waiting; four emails older than two days with no reply from him; and two sentences flagged as uncertain. Draft tasks are already sitting in the “Needs approval” project.
 
-At 8:05 the next morning, Marek goes through the drafts. He deletes two (“I'll take a look” wasn't a promise), confirms three, and just does one on the spot because it takes a minute. The ritual takes four minutes. After a month of running: apology emails along the lines of “it slipped my mind” drop from four a week to zero, and the time between making a promise and keeping it goes from six days to two. The routine never sent anything or finished anything on his behalf — it just stopped letting that part of his work, the part that happens between the lines, disappear.
+At 8:05 the next morning, Marek goes through the drafts. He rejects two (“I'll take a look” wasn't a promise), confirms three, and just does one on the spot because it takes a minute. The ritual takes four minutes. After a month of running: apology emails along the lines of “it slipped my mind” drop from four a week to zero, and the time between making a promise and keeping it goes from six days to two. The routine never sent anything or finished anything on his behalf — it just stopped letting that part of his work, the part that happens between the lines, disappear.
 
 ## Phase 1: what counts as a promise, and what's just politeness
 
@@ -149,9 +149,9 @@ Add team chat only in a second round, and only selected channels: the ratio of c
 
 Connectors (built on the MCP protocol) are standardized links between AI and common services — mail, calendar, drive, notes, task manager. You attach them in settings, and the model then searches and reads within whatever scope you grant it; the tip [connectors as USB-C for AI](/tipy/mcp-konektory-usb-c-pro-ai) explains the principle in detail.
 
-For this routine you need to read mail and calendar and write to your task manager. You don't need permission to send mail, delete messages, or edit the calendar — and not wanting those permissions isn't caution, it's a design decision.
+For this routine you need to read mail and calendar and write to your task manager. You don't need permission to send mail, delete messages, or edit the calendar — and not wanting those permissions isn't caution, it's a design decision. The Gmail and Calendar connector can send and change things, though. So in the connector settings, under Tool permissions, set the sending tools and the calendar editing tools to Blocked. A ban written in the prompt doesn't enforce that technically.
 
-Work mail belongs on a business account with contractual data protection, not in a personal chat. Explicitly exclude folders that hold HR, legal, and health matters from the prompt. Store the commitment dictionary and the rules in a **Project** (persistent context) named something like “Evening summary” — that way the routine doesn't need them handed to it fresh every evening, and you edit them in one place.
+Work mail belongs on a business account with contractual data protection, not in a personal chat. Explicitly exclude folders that hold HR, legal, and health matters from the prompt. Store the commitment dictionary and the rules in a **Project** (persistent context) named something like “Evening summary” — that way the routine doesn't need them handed to it fresh every evening, and you edit them in one place. Create the scheduled task inside this Project, not in a standalone conversation, and on the first run check that it works with the commitment dictionary.
 
 ### A dry run first
 
@@ -216,7 +216,7 @@ Now you turn this into a task that runs on its own every workday. The prompt has
 
 ### The complete prompt
 
-The core of this whole guide. Paste it into a scheduled task, fill in the bracketed placeholders, and have it run at a fixed time every workday.
+The core of this whole guide. Paste it into a scheduled task, fill in the bracketed placeholders, and have it run at a fixed time every workday. Scheduled tasks need a paid Claude plan. Allow the reading and task-creating tools in advance (Always allow), otherwise the task may wait for confirmation or finish without them. After the first run, check that the drafts were actually created.
 
 ```text
 Every workday at [5:30 pm], go through my mail and today's
@@ -283,7 +283,7 @@ The summary solves half the problem. The other half is getting the commitments i
 
 ### Why drafts, not tasks straight away
 
-Mixing automatically created items in among your confirmed tasks is the fastest way to lose trust in your own task manager: it only takes three false items before you start skimming past the whole list. Hence the hard rule: **drafts live in a separate project or under their own tag, and only reach the main list once approved.** In practice that means a “Needs approval” project, or a “draft” tag plus a filter that hides those items from your main view.
+Mixing automatically created items in among your confirmed tasks is the fastest way to lose trust in your own task manager: it only takes three false items before you start skimming past the whole list. Hence the hard rule: **drafts live in a separate project or under their own tag, and only reach the main list once approved.** In practice that means a “Needs approval” project, or a “draft” tag plus a filter that hides those items from your main view. Next to it, create a “Rejected” project for drafts that turn out not to be promises.
 
 ### A task format you can approve in three seconds
 
@@ -317,13 +317,13 @@ The most important line is the ban on setting a “today” deadline when none w
 
 ### Deduplication: don't create the same thing a third time
 
-The most common complaint about this type of routine is “it keeps creating the same things over and over.” That's because a promise repeats within a thread: you make it on Tuesday, repeat it on Wednesday, reference it on Thursday. The prompt needs three extra sentences for this: **before creating a draft, load the open tasks** from both projects and look for a match by counterparty and subject, not by matching the title text; **on a match, don't create anything new**; and **if a new message shows a deadline that's new or changed, write that into the summary under a “changes to existing tasks” section, with both dates and the quote — but don't change the task itself.**
+The most common complaint about this type of routine is “it keeps creating the same things over and over.” That's because a promise repeats within a thread: you make it on Tuesday, repeat it on Wednesday, reference it on Thursday. The prompt needs three extra sentences for this: **before creating a draft, load the open tasks** from both projects and from the Rejected project and look for a match by counterparty and subject, not by matching the title text; **on a match, don't create anything new**; and **if a new message shows a deadline that's new or changed, write that into the summary under a “changes to existing tasks” section, with both dates and the quote — but don't change the task itself.**
 
 That last part is deliberate: an automation that changes deadlines on tasks you've already approved does more harm than good. The “changes” section is actually more valuable than new drafts — a deadline shift you agreed to in an email and never entered into the system is a classic source of misunderstandings.
 
 ### Connecting to your task manager
 
-There are three routes: **a connector straight from the AI tool** (the routine writes tasks itself), **through an automation platform** (Zapier, Make, n8n), or **not at all** — the summary arrives by email and you create items by hand. That last option sounds like a step backward, but it's the best place to start: two weeks of creating tasks manually will show you exactly which items you'd have deleted anyway.
+There are three routes: **a connector straight from the AI tool** (the routine writes tasks itself), **through an automation platform** (Zapier, Make, n8n), or **not at all** — the summary arrives by email and you create items by hand. That last option sounds like a step backward, but it's the best place to start: two weeks of creating tasks manually will show you exactly which items you'd have rejected anyway.
 
 ## Phase 5: the five-minute morning approval ritual
 
@@ -333,7 +333,7 @@ Now comes the part you don't delegate — and it has its own procedure so it doe
 
 **Step one: the summary, not the task manager.** Read the evening summary top to bottom. It takes forty seconds and gives you a picture that individual items don't — for instance, that three of five promises are for the same client and can be handled with a single message.
 
-**Step two: drafts, item by item, no skipping.** For each one you have four options: **confirm** (move it into the main project, fill in priority and, if needed, a deadline — most items), **do it now** (if it's a two-minute job; don't create a task for something you can finish faster than you can log it), **edit** (the title or deadline is off, but the commitment stands), and **delete** (it wasn't a promise). For anything you edit or delete, note why — that's the input for Phase 6.
+**Step two: drafts, item by item, no skipping.** For each one you have four options: **confirm** (move it into the main project, fill in priority and, if needed, a deadline — most items), **do it now** (if it's a two-minute job; don't create a task for something you can finish faster than you can log it), **edit** (the title or deadline is off, but the commitment stands), and **reject** (it wasn't a promise; don't delete the draft, move it to a Rejected project). For anything you edit or reject, note why — that's the input for Phase 6.
 
 **Step three: the “uncertain” section.** Quick, yes/no. No drafts get created from it, so you either add the item by hand or leave it — and in doing so, you're teaching the routine where the line is.
 
@@ -351,20 +351,21 @@ Below the list, give one sentence per item: why you thought it
 was a commitment (a verbatim quote is enough).
 
 Then wait for my reply in this form: numbers to confirm, numbers
-to delete, numbers to edit along with what to change. For
-example: “confirm 1,3,5 / delete 2 / edit 4: deadline to Friday.”
+to reject, numbers to edit along with what to change. For
+example: “confirm 1,3,5 / reject 2 / edit 4: deadline to Friday.”
 
 Based on that, move confirmed items to the [main] project and
-remove the [draft] tag, delete the deleted ones, edit and move
+remove the [draft] tag, don't delete the rejected ones, move them to the [Rejected]
+project, edit and move
 the edited ones. Don't change anything else. Once done, write one
-sentence about what you did, and for anything deleted, ask
+sentence about what you did, and for anything rejected, ask
 whether I want to turn it into a rule in the commitment
 dictionary.
 ```
 
-That last paragraph matters: every deletion is feedback, and when the routine asks about it right away, you don't need to keep a separate log of corrections. One thing to watch — batch confirmation tempts you toward a mechanical “confirm everything.” If you've confirmed absolutely everything three days running, either the routine is superbly tuned or you've stopped reading; check at random to find out which.
+That last paragraph matters: every rejection is feedback, and when the routine asks about it right away, you don't need to keep a separate log of corrections. One thing to watch — batch confirmation tempts you toward a mechanical “confirm everything.” If you've confirmed absolutely everything three days running, either the routine is superbly tuned or you've stopped reading; check at random to find out which.
 
-Don't discard deleted drafts — keep them in a separate list until the end of the week; on Friday, they become input for tuning. The chapter on [GTD](/prirucka/getting-things-done) covers how this fits into a broader weekly rhythm; in its terms, the evening routine is just ordinary collection, done by a machine instead of by your head.
+Don't delete rejected drafts; keep them in the Rejected project. On Friday they become input for tuning, and deduplication won't create the same thing again. The chapter on [GTD](/prirucka/getting-things-done) covers how this fits into a broader weekly rhythm; in its terms, the evening routine is just ordinary collection, done by a machine instead of by your head.
 
 ## Phase 6: tuning out false promises
 
@@ -372,9 +373,9 @@ A routine set up on day one runs at roughly seventy percent accuracy. The gap be
 
 ### Two errors that trade off against each other
 
-A **false promise** is an item that got logged and shouldn't have: a pleasantry read as a commitment, a sentence pulled out of context, a promise you walked back two paragraphs later. It shows up immediately — you delete it in the morning. A **missed promise** is one the routine didn't catch, and it shows up a week later when the other side follows up.
+A **false promise** is an item that got logged and shouldn't have: a pleasantry read as a commitment, a sentence pulled out of context, a promise you walked back two paragraphs later. It shows up immediately — you reject it in the morning. A **missed promise** is one the routine didn't catch, and it shows up a week later when the other side follows up.
 
-There's a direct trade-off between them: tighten the definitions so the routine stops throwing false alarms, and it starts missing things. So the target isn't zero false promises — it's **rather more false ones than even a single missed one.** Deleting a draft takes two seconds; apologizing to a client takes ten minutes and costs you credibility.
+There's a direct trade-off between them: tighten the definitions so the routine stops throwing false alarms, and it starts missing things. So the target isn't zero false promises — it's **rather more false ones than even a single missed one.** Rejecting a draft takes two seconds; apologizing to a client takes ten minutes and costs you credibility.
 
 ### A weekly accuracy retrospective
 
@@ -388,10 +389,10 @@ mail.
 Return five blocks:
 
 1. NUMBERS: how many drafts you created this week, how many I
-   confirmed, edited, and deleted. For the edited ones, note what
+   confirmed, edited, and rejected. For the edited ones, note what
    I most often changed (title / deadline / both).
 
-2. FALSE ALARMS: group the deleted drafts by cause — pleasantry,
+2. FALSE ALARMS: group the rejected drafts by cause — pleasantry,
    pulled out of context, a commitment made by someone other than
    me, something I'd already done, duplicate. Give two examples
    with the verbatim sentence for each group.
@@ -420,7 +421,7 @@ Block 3 is the reason this retrospective exists — you'd otherwise never find o
 
 ### When the routine is done
 
-You'll know by three signals: the morning ritual reliably takes under five minutes, at least five drafts get confirmed for every one deleted, and the “missed” block shows zero to one item. At that point, stop tuning and only revisit the dictionary once a quarter — and whenever your role, clients, or team change.
+You'll know by three signals: the morning ritual reliably takes under five minutes, at least five drafts get confirmed for every one rejected, and the “missed” block shows zero to one item. At that point, stop tuning and only revisit the dictionary once a quarter — and whenever your role, clients, or team change.
 
 ## Phase 7: boundaries that don't move
 
@@ -479,7 +480,7 @@ The whole operation belongs on a **business account with contractual data protec
 - **Claude with connectors and a scheduled task** — reads mail, calendar, and notes, puts together the summary, and creates drafts in your task manager on schedule; the commitment dictionary lives in a Project.
 - **Projects (persistent context)** — the home for your commitment dictionary, exclusions, and draft-task format; the routine doesn't need them handed to it fresh every evening.
 - **Todoist and Notion** — task managers with open APIs and connectors; drafts separate out cleanly by project or tag.
-- **Zapier, Make, and n8n** — for assembling the mail-model-task manager chain out of individual steps; n8n runs on your own server when mail content shouldn't leave the company.
+- **Zapier, Make, and n8n** — for assembling the mail-model-task manager chain out of individual steps; n8n can run on your own server. When mail content shouldn't leave the company, the model has to run there too (through Ollama, for example), not just n8n.
 - **Automatic meeting-notes tools** — without notes, half your commitments slip away; the most expensive ones get made on a call, not in an email.
 - **Built-in AI in your inbox (Gemini in Workspace, Copilot in Microsoft 365)** — the simplest starting point if you just want a daily summary without creating tasks.
 

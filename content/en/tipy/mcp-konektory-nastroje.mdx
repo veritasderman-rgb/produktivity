@@ -7,7 +7,7 @@ audience: ["marketer", "freelancer", "vyvojar", "manazer", "novinar", "samosprav
 keys: []
 saves: "~4 hrs a week"
 date: "2026-08-13"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   With connectors, the model stops being a commentator on your work and becomes a
   participant: it reaches into your scheduler, your design tool, your notes, and
@@ -185,9 +185,9 @@ Before you start clicking, it’s worth knowing where you’re adding a connecto
 
 **In the web and mobile interface** there’s a directory of ready-made integrations, and you add a connector there for your account — whatever you turn on is available in every conversation. This is the simplest, most common path, and the only one most people need.
 
-**When you work with a folder in the desktop app** (Cowork, part of the ordinary conversation on Pro, Max, and Ultra since September 2026) you also have local files to work with, so connectors combine with what’s on disk: the model reads a spreadsheet off your computer and fills it in with data from a service. Connectors carry over from your account here, but some things — local servers, for instance — are configured separately.
+**When you work with a folder in the desktop app** (Cowork, part of the ordinary conversation on Pro, Max, and Ultra since September 2026) you also have local files to work with, so connectors combine with what’s on disk: the model reads a spreadsheet off your computer and fills it in with data from a service. Connectors carry over from your account here. Cowork also runs on the web and mobile, but it reaches files on your disk only through a running desktop app. Local servers are configured separately and work only there.
 
-**In Claude Code**, connectors are set up with a command and a config file. This suits someone working in a repository who wants the setup to live with the project, not the account: the config can be shared as a file and shows up in version history. The upshot: **a connector added to a project is a team decision**, not an individual one, and it should get the same scrutiny as any other dependency.
+**In Claude Code**, connectors are set up with a command and a config file. This suits someone working in a repository who wants the setup to live with the project, not the account: with `--scope project` the config is saved to a `.mcp.json` file you can share with colleagues and track in version history. Connectors from your claude.ai account appear in Claude Code on their own. The upshot: **a connector added to a project is a team decision**, not an individual one, and it should get the same scrutiny as any other dependency.
 
 ### A remote connector from the directory
 
@@ -415,7 +415,7 @@ The area with the biggest gap between expectation and reality. Don’t expect a 
 | Neon | maker | manage database projects and branches, queries | as of writing it moved to a hosted variant with OAuth login |
 | Snowflake, BigQuery, Databricks | maker | read the catalog and query the warehouse | on warehouses billed per query, watch what the model runs |
 
-The one hard rule here: **the agent gets a read-only account, and nothing else.** Database systems support read-only users; that’s the only sane setting. When you genuinely need an agent to change something, do it on a copy or a branch and push to production yourself. [Data analysis with AI](/tipy/ai-analyza-dat) covers working with data when all you have is a spreadsheet; for larger volumes, see [data analysis with DuckDB](/tipy/analyza-dat-duckdb-skill).
+The one hard rule here: **the agent gets a read-only account, and nothing else.** Database systems support read-only users; that’s the only sane setting. With Supabase, add `?read_only=true` to the server URL and limit it to one project with the `project_ref` parameter. When you genuinely need an agent to change something, do it on a copy or a branch and push to production yourself. [Data analysis with AI](/tipy/ai-analyza-dat) covers working with data when all you have is a spreadsheet; for larger volumes, see [data analysis with DuckDB](/tipy/analyza-dat-duckdb-skill).
 
 ```text
 Connect to [database] and answer: [question].
@@ -441,10 +441,10 @@ Everyone expects “AI draws a picture” here — the real value is elsewhere: 
 
 | Tool | Provenance | What it does | Where it stops |
 | --- | --- | --- | --- |
-| Canva | maker | search designs and folders, read a design, build from a brand template, resize, export, brand kits, comments | the template needs named fields; the model would rather trim longer text than say it doesn’t fit |
+| Canva | maker | search designs and folders, read a design, build from a brand template, resize, export, brand kits, comments | filling a brand template with data needs paid Canva (Pro, Business, Enterprise); the template needs named fields; the model would rather trim longer text than say it doesn’t fit |
 | Adobe | partnership | image edits (background, crop, color, vectorizing), video work, building in Express and Firefly, fonts | batch operations need a check sample; automatic background removal fails on hair and transparent materials |
 | Affinity | partnership | working with documents from Canva’s suite | a fresh integration as of writing, expect changes |
-| Figma | maker | read files and Dev Mode context, create and edit content in designs and on the whiteboard, turn a selected frame into code | “design to code” is a good starting point, not a finished result |
+| Figma | maker | read files and Dev Mode context, create and edit content in designs and on the whiteboard, turn a selected frame into code | without a paid Full or Dev seat, only a small number of read calls (around 20 a month as of writing); “design to code” is a good starting point, not a finished result |
 | Lucid | maker | build diagrams from a description, mind maps, org charts, sequence diagrams, data models, export | more complex layouts get tuned by prompting, not by drawing — and sometimes it’s faster to finish by hand |
 
 Who it’s for: anyone doing **the same thing in many variations** — ten quotes into one frame, fifteen product cards, one visual in five formats, fifty photos with the same edit. Where an idea is what’s needed, a connector won’t help. A detailed walkthrough for Canva and Adobe follows in the graphics chapter.
@@ -472,7 +472,7 @@ The area with the highest return and the highest risk in one — everything you 
 
 | Tool | Provenance | What it does | Where it stops |
 | --- | --- | --- | --- |
-| Buffer | maker | list channels, browse and create posts, edit and delete, templates, ideas, aggregate metrics for a period | usable on the free tier as of writing; leave publishing to yourself |
+| Buffer | maker | list channels, browse and create posts, edit and delete, templates, ideas, aggregate metrics for a period | usable on the free tier as of writing (metrics there only for periods starting within the last 31 days); leave publishing to yourself |
 | Meta Ads | maker | campaigns, ad sets, creatives, audiences, catalogs, performance overviews | in preview as of writing; budget limits belong in account settings, not the prompt |
 | Brevo | maker | contacts, lists, segments, campaigns, templates, statistics | sending a campaign is irreversible — a human confirms it |
 | MailerLite | maker | subscribers, groups, campaigns, automations, forms, statistics | same: preparation yes, sending no |
@@ -507,7 +507,7 @@ Almost nobody knows about this area, yet it’s the most interesting one for jou
 | arXiv, Semantic Scholar, OpenAlex | community | search preprints and citation networks | project quality varies, check activity |
 | Zotero | community | access to your own source library and notes | runs over your library, locally or through the web interface |
 
-Hlídač státu (Czech for “state watchdog”) deserves an extra paragraph — it’s the most useful Czech-specific tool in this ecosystem, **a Czech public-sector transparency watchdog** publishing government contracts, tenders, and related data as open records (similar public-registry projects exist elsewhere too). You log in on its site — via OAuth or a portable credential — and it opens up more than ten datasets at once. The advantage over the web interface is **combining** them: “find a company by name, get its tax ID, list its government contracts for the last three years, check insolvency and unreliable-VAT-payer status, and summarize it” is one query instead of an hour of clicking. Its contract search also has filters hard to replicate by hand — flagged contracts, contracts with hidden value, ones just under the public-tender threshold. **Some functions are tied to the account’s role, though:** rankings of contract-value increases need select roles, including journalist accounts, and a detailed K-index breakdown needs a commercial license — so an empty result might be permissions, not a bug. For citation work, see [searching and verifying citations](/tipy/ai-vyhledavani-citace).
+Hlídač státu (Czech for “state watchdog”) deserves an extra paragraph — it’s the most useful Czech-specific tool in this ecosystem, **a Czech public-sector transparency watchdog** publishing government contracts, tenders, and related data as open records (similar public-registry projects exist elsewhere too). You log in on its site — via OAuth or a portable credential — and it opens up more than ten datasets at once. The advantage over the web interface is **combining** them: “find a company by name, get its tax ID, list its government contracts for the last three years, check insolvency and unreliable-VAT-payer status, and summarize it” is one query instead of an hour of clicking. Its contract search also has filters hard to replicate by hand — flagged contracts, contracts with hidden value, ones just under the public-tender threshold. **Some functions are tied to the account’s role, though:** full insolvency records are visible only to journalist or admin roles, everyone else gets only proceedings for tracked subjects. Queries on subsidies, salaries, and tender details count against your subscription or trial quota. The detailed K-index, on the other hand, is open to any logged-in user. So an empty result might be permissions or a used-up quota, not a bug. For citation work, see [searching and verifying citations](/tipy/ai-vyhledavani-citace).
 
 ```text
 Look up the company [name or tax ID] through Hlídač státu:
@@ -527,7 +527,7 @@ exist or I don’t have permission for it, say so — don’t
 guess.
 ```
 
-It returns research that would take an hour of clicking by hand. The last line matters most: some functions are tied to the account’s role, so an empty answer might not mean a clean record — it might mean missing access.
+It returns research that would take an hour of clicking by hand. The last line matters most: an empty answer might not mean a clean record — it might mean missing access. Without the journalist role, always check insolvency directly in the Czech [insolvency register](https://isir.justice.cz).
 
 ### Communication
 
@@ -538,7 +538,6 @@ The last area — and the easiest one to get wrong in a way other people will se
 | Gmail | maker | search threads, read messages, drafts, labels, replies | sending belongs to a human; a draft is safe, a sent message isn’t |
 | Google Calendar | maker | list and search events, create and edit, propose times, respond to invites | an invite sent by mistake is a message to seven people |
 | Slack | maker | read channels and threads, search, write messages | watch which channels the connector can see |
-| Wire | partnership | secure communication | fresh integration, check the scope |
 | Microsoft 365 mail | model maker | Anthropic's connector: Outlook, calendar, and Teams with a work account | it can send too; keep action approval in your own hands |
 
 A stricter version of the basic rule applies here: with documents, a mistake means confusion; with communication, it’s **a message real people read.** So mail and chat connectors should only read and draft as a first step. Add sending rights only with experience and genuine need, and only for narrow cases. [Routines over mail and calendar](/tipy/claude-rutiny-posta-kalendar) shows how to turn this into a risk-free morning routine.
@@ -720,6 +719,8 @@ posts, say so explicitly instead of drawing a conclusion.
 Base this only on metrics you actually pulled.
 ```
 
+On Buffer’s free plan, aggregate metrics cover only periods starting within the last 31 days. Three months needs a paid plan; otherwise shorten the period in the prompt.
+
 It returns an analysis nobody does by hand because it’s tedious. Point 4 guards against the most common mistake: a rule drawn from five posts. Spot-check two or three numbers against the interface.
 
 ### What to hand the agent and what not to
@@ -736,7 +737,7 @@ Graphics surprises the most people, because everyone expects “AI draws a pictu
 
 The Canva connector can **search your designs and folders**, **read a design’s content**, **build one from a brand template** filled with data, **edit a design**, **resize it**, **export to a file**, and work with **brand kits** and **comments**.
 
-The key phrase is brand template. Give the model a Canva template with defined fields — headline, subhead, image, logo — and it turns out ten variants with different content in moments: ten quotes into ten identical frames, fifteen product cards, four announcement variants for four formats.
+The key phrase is brand template. According to Canva’s documentation, filling one with data (autofill) works only on Pro, Business, and Enterprise, so this workflow doesn’t run on the free plan. Give the model a Canva template with defined fields — headline, subhead, image, logo — and it turns out ten variants with different content in moments: ten quotes into ten identical frames, fifteen product cards, four announcement variants for four formats.
 
 ```text
 Find my brand template [name] in Canva and produce a series
@@ -883,7 +884,7 @@ Most of the work in this article gets done by one model with connectors. But som
 
 ### What an API key is and where to get one
 
-An API key is a string your program uses to identify itself to a service. It isn’t a user login, it’s a program’s login — so **whoever holds it can spend on your account**, and **it never goes into a prompt, a document, or a repository.** Create one in **Google AI Studio**: set up a project, generate a key, copy it once (you won’t see it again), store it in an environment variable or a password manager. Billing ties to the Google Cloud project — where you also set a budget limit.
+An API key is a string your program uses to identify itself to a service. It isn’t a user login, it’s a program’s login — so **whoever holds it can spend on your account**, and **it never goes into a prompt, a document, or a repository.** Create one in **Google AI Studio**: set up a project, generate a key, copy it, store it in an environment variable or a password manager. Billing ties to the Google Cloud project — which is also where you watch spending.
 
 ### How API billing works, and why you need to know
 
@@ -891,7 +892,7 @@ We’re not listing actual prices here — they go stale faster than the text, a
 
 **Text models bill by token, not by request.** A token is roughly a chunk of a word, so a long input and answer both cost more. In practice: pasting a whole document costs an order of magnitude more than pasting the relevant excerpt — and a shorter output often cuts the cost of the same task.
 
-**Images are billed per item**, scaling with resolution — higher resolution costs multiples of lower, so ask whether you actually need the large format or a preview-sized image would do.
+**Images are billed by output tokens**, which works out to roughly a price per image, scaling with resolution — higher resolution costs multiples of lower, so ask whether you actually need the large format or a preview-sized image would do.
 
 **Video is billed per second**, and it’s by far the priciest line item on the list — an eight-second clip is a few units, a minute is tens of them. Do the math before running a batch.
 
@@ -905,7 +906,7 @@ Three things worth knowing about API pricing independent of the current numbers:
 
 ### Keeping spend under control
 
-The most common unpleasant API surprise isn’t a bad output, it’s the bill — always the same way: a script in a loop, a bug in a condition, a thousand calls instead of ten. Three layers of defense. **A budget limit and alerts in Google Cloud** — on the key’s project, set a monthly budget with alerts at fifty, ninety, and a hundred percent, arriving by email even if someone else ran the script. **A cap inside the script** — a call counter with a hard max. And **a trial run on a small sample**: before a batch of a thousand, run five, mainly to see if the output looks right.
+The most common unpleasant API surprise isn’t a bad output, it’s the bill — always the same way: a script in a loop, a bug in a condition, a thousand calls instead of ten. Three layers of defense. **Alerts and a spend cap** — in Google Cloud, set a monthly budget on the key’s project with alerts at fifty, ninety, and a hundred percent. Careful: that budget doesn’t stop spending, it only sends email. Set the cap separately: a monthly project limit on the Spend page in AI Studio (experimental, with a delay of about 10 minutes), or pay from prepaid credit with auto-reload off. **A cap inside the script** — a call counter with a hard max. And **a trial run on a small sample**: before a batch of a thousand, run five, mainly to see if the output looks right.
 
 ```text
 I want to process [task description — e.g. generate
@@ -975,7 +976,7 @@ It returns a finished script with comments and an explanation. Check three thing
 
 The other option: find an MCP server wrapping the Gemini API as a tool, and connect it as a custom connector via URL. Community and hosted versions both exist, and the model can then “ask Gemini” like any other capability.
 
-The price for that convenience: **you’re handing your API key to someone else’s service.** Whoever holds the key can spend on your account, regardless of the author’s intentions — a poorly secured server is all it takes. Run it locally from source, and the risk is smaller; hosted, it’s the full risk. Minimum precautions: **a separate key** for this alone, **a low budget limit**, a **traceable author**, and **regular spend checks**, since a misused key only shows up on the bill.
+The price for that convenience: **you’re handing your API key to someone else’s service.** Whoever holds the key can spend on your account, regardless of the author’s intentions — a poorly secured server is all it takes. Run it locally from source, and the risk is smaller; hosted, it’s the full risk. Minimum precautions: **a separate key** for this alone, **a low spend cap**, a **traceable author**, and **regular spend checks**, since a misused key only shows up on the bill.
 
 For most real needs, path A is simpler, cheaper, safer. Path B makes sense mainly for using Gemini conversationally, not in batches.
 
@@ -1047,7 +1048,7 @@ It returns a translation that usually shows three of five items are read-only an
 
 The single most effective measure in this chapter, and the least used one: **instead of giving the agent your own account, create it one of its own** and share only what it needs to see.
 
-This works best where services are built for sharing: in storage and notes, create an account or guest and add only specific folders or workspaces. In databases, create a read-only user. For API keys, issue a separate key for this purpose alone — with its own budget limit on a paid interface.
+This works best where services are built for sharing: in storage and notes, create an account or guest and add only specific folders or workspaces. In databases, create a read-only user. For API keys, issue a separate key for this purpose alone — in its own project with its own spend cap on a paid interface.
 
 Three payoffs, all visible only once something goes wrong. **The blast radius is capped in advance**, limited to whatever you shared. **The service’s log shows what the agent did versus the human**, since they’re two different accounts — invaluable when tracing a problem. And **revoking access is one click** with no side effects for your own work.
 
@@ -1283,7 +1284,7 @@ It returns a working foundation. The line about truncating results is the most v
 - **Letting an agent publish.** A reviewed queue of drafts is safe; direct publishing isn’t.
 - **Drawing rules from five posts.** Small-account social metrics are mostly noise. If the model claims a pattern, ask how many cases it rests on.
 - **Working from prices in the model’s memory.** Price lists change, and the model remembers whatever it trained on — always paste the current one into the prompt.
-- **Handing an API key to a service you don’t know.** Whoever holds it spends on your account. If you must, use a separate key with a low budget limit — and never run a batch without a trial on a handful of items.
+- **Handing an API key to a service you don’t know.** Whoever holds it spends on your account. If you must, use a separate key in a project with a low spend cap — and never run a batch without a trial on a handful of items.
 - **Leaving on what you don’t use.** The biggest risk isn’t the connectors you use — it’s the ones you’ve forgotten. A quarterly review, half an hour.
 - **Installing a community server without checking the repository.** Two minutes: last commit, releases shipped, issue responses, who the author is.
 - **Trusting the model’s claim that it created something.** Have it print a table of what actually resulted, and check it before opening the tool.

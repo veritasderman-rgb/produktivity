@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer", "vyvojar", "novinar"]
 keys: []
 saves: "~půl dne měsíčně"
 date: "2026-08-13"
-updated: "2026-08-13"
+updated: "2026-12-24"
 tldr: >-
   Jazykový model si na výpočet píše kód pokaždé znovu a pokaždé trochu jinak —
   analýza, kterou nedokážete spustit znovu a dostat totéž číslo, je jen názor
@@ -211,8 +211,9 @@ Pro měsíční agregace bývá nejlepší formou SQL dotaz — je čitelný i p
 ```sql
 -- mesicni-prehled-trzeb.sql
 -- Co: tržby po měsících a kategoriích z exportu fakturace.
--- Vstup: data/faktury-2026-08-01.csv, výstup: vystup/trzby-po-mesicich.csv
--- Definice: tržba = částka bez DPH, po odečtení dobropisů;
+-- Vstup: data/faktury-2026-08-01.csv, výstup: vystup/trzby-po-mesicich-2026-08-01.csv
+-- Definice: tržba = částka bez DPH, po odečtení dobropisů
+--           (v exportu mají zápornou částku, takže je sum() odečte);
 --           měsíc = podle data uskutečnění plnění, ne vystavení.
 -- Revidováno: 2026-08-13, schválila: Petra N.
 
@@ -223,13 +224,13 @@ COPY (
     round(sum(castka_bez_dph), 2)     AS trzba,
     count(*)                          AS pocet_dokladu
   FROM 'data/faktury-2026-08-01.csv'
-  WHERE stav <> 'storno'          -- storna do tržeb nepatří
+  WHERE stav IS DISTINCT FROM 'storno'  -- storna ven, prázdný stav zůstává
   GROUP BY 1, 2
   ORDER BY 1, 3 DESC
-) TO 'vystup/trzby-po-mesicich.csv' WITH (FORMAT csv, HEADER);
+) TO 'vystup/trzby-po-mesicich-2026-08-01.csv' WITH (FORMAT csv, HEADER);
 ```
 
-Nemusíte tomu rozumět do posledního znaku. Musíte poznat, že řádek s `storno` odpovídá tomu, na čem jste se domluvili — a to poznáte i bez kurzu SQL, díky komentářům. Soubor se spouští jedním příkazem, například `duckdb < mesicni-prehled-trzeb.sql`, nebo ho spustí agent za vás.
+Nemusíte tomu rozumět do posledního znaku. Musíte poznat, že řádek s `storno` odpovídá tomu, na čem jste se domluvili — a to poznáte i bez kurzu SQL, díky komentářům. Soubor se spouští jedním příkazem, například `duckdb -f mesicni-prehled-trzeb.sql`, nebo ho spustí agent za vás.
 
 ### Krok 3: komentáře a kontrolní výpisy
 
@@ -356,7 +357,7 @@ Vrátí nastavenou složku a stručný návod. Nejdůležitější je věta o po
 
 Kdo git odmítá, ať dělá aspoň chudou variantu: složka `historie/` s datovanými kopiemi skriptu a textový soubor, kam se ke každé změně píše datum, co se změnilo a proč. **Pravidlo zní: skript se nikdy nemění beze stopy.**
 
-Poslední věc: data s osobními údaji — jména, e-maily, mzdy, docházka — patří jen do účtu se smluvní ochranou dat, a i tam co nejvíc anonymizovaná. Nejčistší je nechat si napsat postup a **spouštět ho lokálně u sebe**, protože pak data nikam neodcházejí. Do historie verzí ostrá data nedávejte nikdy.
+Poslední věc: data s osobními údaji — jména, e-maily, mzdy, docházka — patří jen do firemního účtu se smlouvou o zpracování údajů (u Claude Team, Enterprise nebo API; osobní předplatné Pro či Max nestačí), a i tam co nejvíc anonymizovaná. Nejčistší je nechat si postup napsat a pak ho **spouštět u sebe bez agenta**, samotným DuckDB nebo plánovačem. Data při tom nikam neodcházejí. Jakmile ale soubor nebo výpis čte agent, jeho obsah se posílá poskytovateli modelu, i když agent běží na vašem počítači. Do historie verzí ostrá data nedávejte nikdy.
 
 ## Spouštění bez vás
 
@@ -364,7 +365,7 @@ Skript, který musíte spustit ručně, pořád závisí na tom, že si vzpomene
 
 ### Plánované spuštění
 
-Možnosti jsou tři. **Plánovaná úloha agenta** (u Claudu rutina spouštěná podle rozvrhu): v daný čas agent skript pustí, výsledek přečte a pošle vám shrnutí. **Systémový plánovač** — na Macu a Linuxu cron, ve Windows Plánovač úloh, obojí nástroj, který ve stanovený čas spustí zadaný příkaz — je spolehlivější, protože model nepotřebuje vůbec. A **ruční spuštění s připomínkou v kalendáři** stačí tam, kde stejně musíte nejdřív něco stáhnout.
+Možnosti jsou tři. **Plánovaná úloha agenta** (u Claudu naplánovaná úloha, dříve „rutina“): v daný čas agent skript pustí, výsledek přečte a pošle vám shrnutí. Úloha musí běžet na vašem počítači (v Claude Desktop místní úloha, volba „Only on this computer“), protože cloudová úloha vaše místní soubory nevidí. Místní úloha běží jen se spuštěnou aplikací a počítačem, který nespí. **Systémový plánovač** — na Linuxu cron, na Macu launchd (cron tam ještě funguje, ale Apple ho nedoporučuje), ve Windows Plánovač úloh, tedy nástroje, které ve stanovený čas spustí zadaný příkaz — je spolehlivější, protože model nepotřebuje vůbec. A **ruční spuštění s připomínkou v kalendáři** stačí tam, kde stejně musíte nejdřív něco stáhnout.
 
 Praktická kombinace pro uzávěrku: plánovač spustí výpočet, agent ho přečte a okomentuje. Výpočet pak nezávisí na tom, jak model zrovna odpovídá. Víc v tipu [rutiny nad poštou a kalendářem](/tipy/claude-rutiny-posta-kalendar) a v kapitole [rutiny a agenti](/prirucka/rutiny-a-agenti).
 
@@ -510,7 +511,7 @@ Vrátí zápis, který doplníte a uložíte. Po roce máte dvanáct odstavců s
 - **DuckDB CLI** — bezplatný nástroj, který přečte CSV, Parquet nebo JSON přímo ze souboru a spočítá nad ním SQL dotaz. Ideální forma zmrazeného postupu: jeden textový soubor čitelný i za rok. Nastavení je v [prvním dílu série](/tipy/analyza-dat-duckdb-skill).
 - **Claude Code** — agent, který pracuje se soubory ve složce: napíše skript, spustí ho, opraví chybu, založí historii verzí a nastaví plánované spuštění. Nejrychlejší cesta od rozhovoru k souboru, viz [osobní automatizace v Claude Code](/tipy/claude-code-osobni-automatizace).
 - **Git** — historie verzí postupu: uložit stav, napsat k tomu větu, porovnat dvě verze. Zbytek nechte na agentovi.
-- **Systémový plánovač (cron nebo Plánovač úloh)** — spustí výpočet v daný čas bez modelu, takže běh nezávisí na tom, jak agent zrovna odpovídá.
+- **Systémový plánovač (cron, launchd nebo Plánovač úloh)** — spustí výpočet v daný čas bez modelu, takže běh nezávisí na tom, jak agent zrovna odpovídá.
 - **Python s knihovnou pandas** — když postup přeroste jednoduchou agregaci: spojování víc zdrojů, složitější čištění, grafy. Na údržbu dražší než SQL, proto až když je to potřeba.
 - **Tabulkový editor** — nejlepší nástroj na poslední krok: naformátovat hotový výstup do podoby, kterou někdo přečte. Ne na opakovaný výpočet; [kontingenční tabulka](/tipy/excel-kontingencni-tabulka) se hodí na jednorázový průzkum.
 

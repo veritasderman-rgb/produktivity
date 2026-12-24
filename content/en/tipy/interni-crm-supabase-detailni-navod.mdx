@@ -7,7 +7,7 @@ audience: ["manazer", "freelancer"]
 keys: []
 saves: "~months of custom development"
 date: "2026-08-16"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   A homemade internal CRM isn’t a project for a software company — it’s five
   tables in PostgreSQL, a handful of security policies, and a simple web app
@@ -58,7 +58,7 @@ faq:
   - q: >-
       What’s the difference between the anon key and the service role key?
     a: >-
-      The anon key is public — it sits in code that runs in the browser —
+      The anon key (the publishable key in new projects) is public — it sits in code that runs in the browser —
       and everything that goes through it gets filtered by RLS policies
       based on the signed-in user. The service role key bypasses those
       policies entirely, which is why it belongs exclusively on the server
@@ -111,7 +111,7 @@ In the [guide on the brand as a system](/tipy/firma-brand-voice-brozura-web-crm)
 
 The core idea: **a small company doesn’t need a CRM with a hundred features — it needs five tables that match how it actually operates, and a database that enforces on its own who’s allowed to do what.** Everything else is a bonus layer. That’s exactly what makes building your own CRM realistic even for a company with no developer: Claude Code drafts the SQL, the policies, and the app; you decide and approve.
 
-Read it phase by phase — they follow the order you build in: data, locks, integrations, cost reckoning, the build itself. Every phase has copy-paste prompts; replace the brackets with your own details. And the principle from the previous guide holds from the very first line: company and personal data belong only in an account with contractual data protection, never in an anonymous free chat.
+Read it phase by phase — they follow the order you build in: data, locks, integrations, cost reckoning, the build itself. Every phase has copy-paste prompts; replace the brackets with your own details. And the principle from the previous guide holds from the very first line: company and personal data belong only in an account with contractual data protection, never in an anonymous free chat. For Claude, a data processing agreement (DPA) comes with the commercial offering (Team, Enterprise, API). A personal Pro subscription doesn’t include one, even though you pay for it. So on Pro, build with invented data, and give Claude real customer data only on a commercial plan.
 
 One more thing before we start: this guide is written for someone who has never seen SQL, never set up a database, and hears the word “migration” and thinks of birds. Before every block of code and every prompt there’s a sentence explaining what’s about to happen and what you’ll see — so you never run anything blind. Readers with more experience can skip the explanatory passages; the code and the prompts work the same for both groups. If you need to get comfortable working with Claude first, start with the [beginner’s guide](/tipy/ai-zacatecnik-instalace-a-rozdily) and come back here.
 
@@ -186,7 +186,7 @@ Almost no company starts from zero. The typical sources worth exporting:
 - **Invoices.** Your invoicing tool can export data — and invoices are the most reliable source of tax IDs, billing addresses, and actual amounts. Where the spreadsheets and the invoices disagree, trust the invoices.
 - **Communication history.** Don’t import whole email threads; pull out only the facts about the relationship — when the last meeting happened, what was agreed. Leave the rest in your inbox; a CRM isn’t an email archive.
 
-Where do you upload these exports? The most comfortable option is Claude Cowork — work in the desktop app over a folder of files: set up a folder called “crm-source-data,” drop every export into it, and Cowork sees them all at once. Alternatively, you can upload files one by one into a conversation on claude.ai. Either way, the rule from the introduction applies: customer personal data only in a paid account.
+Where do you upload these exports? The most comfortable option is Claude Cowork — work in the desktop app over a folder of files: set up a folder called “crm-source-data,” drop every export into it, and Cowork sees them all at once. Alternatively, you can upload files one by one into a conversation on claude.ai. Either way, the rule from the introduction applies: real customer personal data only on a commercial plan with a data processing agreement (Team, Enterprise, or API), not on a personal subscription.
 
 Here’s what happens now and what you’ll see: the first prompt doesn’t clean anything — it just maps the terrain. It returns a summary table (file, number of records, columns, problems) and a list of findings; none of your files change. Working with data rewards the same rhythm as the brochure in the previous guide: draft, approve, only then build.
 
@@ -340,15 +340,17 @@ But first, Row Level Security itself, in plain terms, because the whole phase re
 
 For the gatekeeper to be able to check IDs, someone has to issue them — that’s sign-in. Supabase Auth handles the whole thing: email and password, or a magic link — a link sent to your inbox that signs you in the moment you click it, no password needed; non-technical teams often find it friendlier. The rule from last time holds unchanged: never roll your own password storage; that’s exactly the part you’re buying off the shelf.
 
-What this looks like in the Supabase dashboard, once you’ve set up a project in phase five: the left-hand menu has an **Authentication** item. Under it you’ll find **Sign In / Providers** — a list of sign-in methods, where **Email** is the only one turned on from the moment the project is created; check that it shows “Enabled,” and don’t turn anything else on (an internal CRM has no need for Google or Apple sign-in, and every disabled provider is one less thing to worry about). The same page has a “Confirm email” setting — leave it on, so nobody can register with someone else’s address.
+What this looks like in the Supabase dashboard, once you’ve set up a project in phase five: the left-hand menu has an **Authentication** item. Under it you’ll find **Sign In / Providers** — a list of sign-in methods, where **Email** is the only one turned on from the moment the project is created; check that it shows “Enabled,” and don’t turn anything else on (an internal CRM has no need for Google or Apple sign-in, and every disabled provider is one less thing to worry about). In the email provider settings, leave “Confirm email” on; it checks that the address belongs to whoever typed it. It doesn’t stop anyone from registering, though. So in the Authentication settings, turn off “Allow new users to sign up”: accounts then come only from your invitations. Without that, anyone holding the public key could create an account and read everything the policies allow signed-in users to read.
 
-You invite your first user by clicking too: **Authentication → Users**, and the **Invite user** button top right. Enter an email, Supabase sends an invite link, the person sets their password after clicking it — and a row with their account identifier appears in the Users list. That’s exactly how you invite all six people from the roastery; no manually creating accounts, no passwords sent over Slack. And an employee leaving? Three dots next to their row → Delete user — the policies cut them off from everything at once, because without a valid sign-in the gatekeeper hands over nothing.
+Before you invite anyone, set up your own email sending (SMTP; Brevo works). Supabase’s built-in sender delivers only to members of your Supabase team, at most two messages an hour, so neither the invitation nor a magic link would reach your colleagues. And send invitations only once the app is deployed and its address is entered under **Authentication → URL Configuration**.
+
+You invite your first user by clicking too: **Authentication → Users**, and the **Invite user** button top right. Enter an email, Supabase sends an invite link, the person clicks it and sets a password in the app (the app needs that page; it’s in the phase five brief) — and a row with their account identifier appears in the Users list. That’s exactly how you invite all six people from the roastery; no manually creating accounts, no passwords sent over Slack. And an employee leaving? Three dots next to their row → Delete user. They can’t sign in again or refresh their session, but an access token already issued stays valid until it expires. So keep the token (JWT) lifetime short. If someone leaves on bad terms, first delete their row in `profiles` and replace `using (true)` in the read policies with `public.my_role() is not null`; then they read nothing right away.
 
 Password, or magic link? Practical advice for a small team: offer both in the app and let people choose. Passwords suit people who have a password manager; magic links suit people who’d save the password in their browser anyway or, worse, write it on a sticky note. Magic links have one catch worth knowing: account security becomes equal to inbox security, since whoever reads the mail can sign in. For a team, that means one extra rule: a company email with two-factor authentication, no shared inboxes used for signing into the CRM.
 
 ### The profiles table: where roles live
 
-Supabase Auth keeps users in its own system table, one you don’t touch directly. So roles live in your own `profiles` table, linked to the user through their `id`. Here’s what happens now and what you’ll see: the following migration creates the profiles table, turns on RLS for it, and adds a helper function; in the SQL editor you’ll see the usual “Success. No rows returned,” and profiles appears in the table list. This is the first block where you’ll meet the `alter table`, `create policy`, and `create function` commands — we’ll go through all three below it.
+Supabase Auth keeps users in its own system table, one you don’t touch directly. So roles live in your own `profiles` table, linked to the user through their `id`. Here’s what happens now and what you’ll see: the following migration creates the profiles table, turns on RLS for it, and adds a helper function plus a trigger that creates a profile for every new account; in the SQL editor you’ll see the usual “Success. No rows returned,” and profiles appears in the table list. This is the first block where you’ll meet the `alter table`, `create policy`, and `create function` commands — we’ll go through all three below it, along with the `grant` statements and the trigger.
 
 ```sql
 create table profiles (
@@ -365,6 +367,9 @@ create policy "everyone signed in can read profiles"
   to authenticated
   using (true);
 
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.profiles to service_role;
+
 create function public.my_role()
 returns text
 language sql
@@ -374,11 +379,34 @@ set search_path = ''
 as $$
   select role from public.profiles where id = auth.uid()
 $$;
+
+create function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id) values (new.id);
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
 ```
 
 Sentence by sentence, including the three new commands. You already know `create table profiles`; inside it, `id ... references auth.users` is a foreign key into the system table of accounts, so a profile only ever exists for a real account, and `on delete cascade` means deleting the account deletes the profile too (correct here: a profile with no account has nothing to do; compare with contacts, where we deliberately left records alive when a company gets deleted). A new profile has `default 'viewer'`: **every newly invited person starts with the lowest privilege**, and an admin raises their role from there; the opposite default would be a security hole. `check` makes sure the role is one of exactly three approved values.
 
 New command number one: `alter table profiles enable row level security` — this is where a gatekeeper gets posted at the drawer; before this moment there was none. New command number two: `create policy` writes the gatekeeper one rule — it has a name in quotes, a table, an operation (`for select` = reading), and a condition. This particular policy grants signed-in users read access only — and because no write policy exists, writes through the regular API are simply forbidden: nobody can promote their own role, only an admin can change it from the Supabase dashboard. New command number three: `create function` manufactures a named shortcut — the `my_role()` function returns the role of whoever is currently signed in (`auth.uid()` is their identity, verified from the token), and every policy will call it, so the same lookup doesn’t get rewritten twenty-five times over; `security definer` and an empty `search_path` are safeguards that make the function always read the right table and never get caught in a loop with RLS.
+
+Two additions at the end. `grant` says who may touch the table through the API at all; policies then decide which rows. Supabase doesn’t expose new tables on its own, so without `grant` the app gets a “permission denied” error. The `service_role` role is the one server scripts run under with the secret key; give signed-out visitors (`anon`) nothing. And `handle_new_user` with the `on_auth_user_created` trigger creates a `profiles` row with the viewer role for every invitation. So run the migration before you invite anyone. Then promote yourself to admin in the SQL editor (fill in your email):
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = '[your email]');
+```
 
 ### RLS policies for three roles, sentence by sentence
 
@@ -386,6 +414,9 @@ Now, the locks on the data — the rules the gatekeeper decides by. Here’s wha
 
 ```sql
 alter table contacts enable row level security;
+
+grant select, insert, update, delete on public.contacts
+  to authenticated, service_role;
 
 create policy "everyone signed in can read"
   on contacts for select
@@ -418,6 +449,9 @@ Have the migrations for the remaining tables generated — and, above all, expla
 ```text
 Generate SQL migrations for the CRM: the companies, contacts, orders,
 interactions, notes, and profiles tables per the schema we designed.
+Add a grant for every table: select, insert, update, delete to
+authenticated and service_role (for profiles, authenticated gets only
+select), nothing to anon.
 Turn on RLS for every table and write policies per this matrix:
 - select: everyone signed in
 - insert and update: the sales and admin roles
@@ -546,7 +580,7 @@ Show me the code and walk me through it block by block before we
 deploy it.
 ```
 
-On point 3: a webhook has no signed-in user — it doesn’t come from Marta or Petr, it comes from a machine at Brevo — so the gatekeeper in the database has nothing to check against, and RLS would block the write. Hence server-side code and the service role key: it’s exactly the kind of job the master key exists for, and at the same time a demonstration of why it must never leave the server — whoever holds it writes to the database with no gatekeeper. And point 4 isn’t paranoia: an unprotected webhook is a public address anyone can send a fake unsubscribe to, quietly emptying your subscriber list. Verification (Brevo can sign requests, or you can embed a secret token in the address) makes sure the CRM only listens to the real Brevo — Claude Code will explain exactly how alongside the code; your job is to confirm that check is actually there.
+On point 3: a webhook has no signed-in user — it doesn’t come from Marta or Petr, it comes from a machine at Brevo — so the gatekeeper in the database has nothing to check against, and RLS would block the write. Hence server-side code and the service role key: it’s exactly the kind of job the master key exists for, and at the same time a demonstration of why it must never leave the server — whoever holds it writes to the database with no gatekeeper. And point 4 isn’t paranoia: an unprotected webhook is a public address anyone can send a fake unsubscribe to, quietly emptying your subscriber list. Verification (Brevo can send a secret token in a header or login credentials with the request, and you can accept only Brevo’s IP addresses) makes sure the CRM only listens to the real Brevo — Claude Code will explain exactly how alongside the code; your job is to confirm that check is actually there.
 
 ### The right to erasure: a process, not a button
 
@@ -590,19 +624,19 @@ The three walls a growing company runs into, as of August 2026, look like this:
 
 The stack for running the roastery live — six users, one project, a newsletter once a month:
 
-- **Supabase Pro: 25 USD a month** (about 525 CZK) per project. Adds daily backups, no pausing, an 8 GB database, and email support. This is the one line item we consider non-negotiable for live company operation — because of the backups.
+- **Supabase Pro: from 25 USD a month** (about 525 CZK) per organization, including one project. A test project in the same organization costs from 10 USD a month extra, so keep it in a separate free organization. Pro adds daily backups, no pausing, an 8 GB database, and email support. This is the one line item we consider non-negotiable for live company operation — because of the backups.
 - **Vercel Pro: 20 USD a month** (about 420 CZK) per user. “User” here means a developer with deploy access, not a CRM user — the roastery only needs one account to deploy through, so it pays for one seat, not six.
-- **Brevo Starter: from 9 USD a month** (about 190 CZK) for 5,000 emails a month; higher volumes run 18 USD for 20,000. As long as the free limit covers you, this line item is zero — for the roastery’s monthly newsletter to 80 addresses, quite possibly forever, though budget for it once you’re looking at thousands of end customers.
-- **Claude Pro: 20 USD a month** (about 420 CZK). Plenty for the build and for routine maintenance — the odd evening “add a column and a view.” Higher tiers (Max at 100 or 200 USD) make sense only once someone’s using Claude Code daily across several projects. And this subscription probably isn’t something you’re paying for because of the CRM anyway — anyone who’s made it this far is already using it for half their other work, so it’s only fair to count it into the reckoning partially.
+- **Brevo Starter: from 9 USD a month** (about 190 CZK) for 5,000 emails a month; higher volumes cost more, see the price list. As long as the free limit covers you, this line item is zero — for the roastery’s monthly newsletter to 80 addresses, quite possibly forever, though budget for it once you’re looking at thousands of end customers.
+- **Claude Pro: 20 USD a month** (about 420 CZK). This personal subscription comes with no data processing agreement; if Claude is going to read real customer data, budget for a commercial plan instead (Team, Enterprise or API) at current list prices. Plenty for the build and for routine maintenance — the odd evening “add a column and a view.” Higher tiers (Max at 100 or 200 USD) make sense only once someone’s using Claude Code daily across several projects. And this subscription probably isn’t something you’re paying for because of the CRM anyway — anyone who’s made it this far is already using it for half their other work, so it’s only fair to count it into the reckoning partially.
 - **Domain: roughly 200 to 400 CZK a year** for a .cz domain depending on the registrar (the wholesale price from the CZ.NIC registry is 160 CZK excluding VAT), so under 35 CZK a month. Not required — the app runs fine on a Vercel address too — but “crm.yourcompany.cz” sticks in the team’s memory better. For a country TLD elsewhere, budget roughly 10 to 20 USD a year.
 
 The total: **74 USD plus the domain, roughly 1,600 CZK a month — around 19,000 CZK a year — for the whole company**, whether you have five users or fifteen. That’s the key feature of the whole stack: the cost is fixed, it doesn’t grow with every person you hire. And the minimal setup for the first months of live operation (Brevo on the free tier, and you’re already paying for Claude anyway) is Supabase Pro plus Vercel Pro: 45 USD, under a thousand crowns a month.
 
 ### Against that: off-the-shelf CRMs and agency implementations
 
-Off-the-shelf CRMs charge per user per month. Rough monthly prices, at Czech market rates (21 CZK to the dollar), for the vendors a small Czech company runs into first: according to its [price list valid from 4 December 2026](https://raynet.cz/cenik/), Raynet CRM costs 449 CZK (Start), 949 CZK (Professional) or 1,199 CZK (Ultimate) per user per month excluding VAT (the other prices date from August 2026); eWay-CRM starts at 300 CZK (about 14 USD) per user per month with annual billing, Pipedrive runs 14 to 79 USD per user per month with annual billing, and HubSpot has a cheap starter tier on paper, but the features people actually buy a CRM for live in the Professional tier at roughly 90 USD per user per month, plus paid onboarding running into the tens of thousands of crowns one-time.
+Off-the-shelf CRMs charge per user per month. Rough monthly prices, at Czech market rates (21 CZK to the dollar), for the vendors a small Czech company runs into first: according to its [price list valid from 4 December 2026](https://raynet.cz/cenik/), Raynet CRM costs 449 CZK (Start), 949 CZK (Professional) or 1,199 CZK (Ultimate) per user per month excluding VAT (the other prices date from August 2026); eWay-CRM’s basic Lite module costs 270 CZK per user per month with annual billing (300 CZK monthly), with other modules extra, Pipedrive runs 14 to 79 USD per user per month with annual billing, and HubSpot has a cheap starter tier on paper, but the features people actually buy a CRM for live in the Professional tier at roughly 90 USD per user per month, plus mandatory one-time onboarding for 1,500 USD (roughly 31,500 CZK).
 
-For a team of five, that means: **roughly 1,500 CZK a month at the cheapest tiers (eWay, Pipedrive Lite with annual billing), 2,245 CZK for Raynet Start, and about 4,700 to 8,300 CZK a month for mid and higher tiers**, the ones that actually include reporting and automations comparable to what you build here with views. Add what the price lists don’t print in bold: surcharges for API access, storage, advanced features — and, above all, growth: a seventh employee means a seventh license.
+For a team of five, that means: **roughly 1,350 to 1,500 CZK a month at the cheapest tiers (eWay, Pipedrive Lite with annual billing), 2,245 CZK for Raynet Start, and about 4,700 to 8,300 CZK a month for mid and higher tiers**, the ones that actually include reporting and automations comparable to what you build here with views. Add what the price lists don’t print in bold: surcharges for API access, storage, advanced features — and, above all, growth: a seventh employee means a seventh license.
 
 The second comparison figure is **implementing an off-the-shelf CRM through an agency or a vendor**: for a small Czech company, a one-time deployment and customization runs roughly 20,000 to 80,000 CZK, and well over 100,000 CZK for more complex integrations — and that’s just the implementation, the monthly license runs alongside it. Custom CRM development from a software company is an entirely different league, typically in the hundreds of thousands. Against that stands your version: four evenings and a weekend of your own time, plus a Claude subscription.
 
@@ -623,7 +657,7 @@ A comparison for a team of five to six people, prices as of August 2026, 21 CZK 
 | Criterion | Homemade CRM (this guide) | Off-the-shelf CRM for 5 people | Agency implementation |
 | --- | --- | --- | --- |
 | One-time, to start | 0 CZK + 4 evenings and a weekend of work | 0 CZK (onboarding on higher tiers can run into the tens of thousands) | roughly 20,000-80,000 CZK |
-| Monthly | about 1,600 CZK for the whole company | about 1,500-8,300 CZK depending on tier | CRM license + possible support |
+| Monthly | about 1,600 CZK for the whole company | about 1,350-8,300 CZK depending on tier | CRM license + possible support |
 | Sixth and further users | 0 CZK | a full extra license | a full extra license |
 | A new column or view | same day, an evening with Claude | depends on what the tier allows | a change request: thousands of CZK, weeks |
 | Data and jurisdiction | your own database in the EU | at the vendor, per contract | at the vendor, per contract |
@@ -690,11 +724,12 @@ One more thing about the SQL editor: it’s the sharpest knife in the drawer. It
 
 ### When something goes wrong: error messages are your friend
 
-An error message frightens a beginner; in reality it’s the database doing exactly its job — refusing to break the rules you gave it. Four messages you’ll almost certainly run into:
+An error message frightens a beginner; in reality it’s the database doing exactly its job — refusing to break the rules you gave it. Five messages you’ll almost certainly run into:
 
 - **“violates foreign key constraint”** — you tried to create an order for a company that isn’t in companies (or delete a company that orders still point to). The fix is to create the parent before the child, or fix the matching in an import.
-- **“duplicate key value violates unique constraint”** — a second company with the same tax ID, or a second contact with the same email, where `unique` applies. That’s your safeguard against duplicates doing its job; decide which record is the real one.
+- **“duplicate key value violates unique constraint”** — a second company with the same tax ID, because the `tax_id` column is `unique`. That’s your safeguard against duplicates doing its job; decide which record is the real one.
 - **“new row violates row-level security policy”** — the gatekeeper in action: a signed-in user tried a write their role has no policy for. When it happens to a viewer, the system is working. When it happens to you on an operation that should have gone through, you have a hole in a policy — exactly what the role-matrix test from phase 2 catches.
+- **“permission denied for table”** — the role is missing a `grant` on the table or view. Add it to the migration following the pattern in phase 2; without it RLS policies never get a say.
 - **“column … does not exist”** — a typo in a column name, or the query is running against a database where the relevant migration hasn’t run yet.
 
 For everything else: copy the whole error message and paste it to Claude Code with the question “what exactly does this error mean for our database, and what do I do about it.” PostgreSQL’s error messages are precise, and Claude Code will almost always nail the cause on the first try.
@@ -715,6 +750,8 @@ step, and wait for approval before each one:
 3. Save the migrations as files in git, so the schema has a history
 4. At the end, run a check: list every table without RLS turned on
    and every table without policies — both numbers must be zero
+The migrations must include the grants for authenticated and
+service_role.
 Print me the anon key and project URL, but never print the service
 role key anywhere — we'll set it directly as an environment variable.
 ```
@@ -731,7 +768,9 @@ The prompt below kicks off the biggest chunk of the build. Claude Code sets up t
 Build a simple internal app on top of our Supabase CRM (Next.js):
 1. Sign-in through Supabase Auth (both email + password and magic
    link); with no sign-in, nothing shows at all, not even the company
-   list
+   list; set shouldCreateUser: false for the magic link and add a page
+   for accepting an invitation and setting a password (tell me its
+   address, I'll add it to Redirect URLs)
 2. Companies page: a table with search by name and a filter by
    category; clicking a row goes to the company detail page
 3. Company detail: contacts, orders sorted newest first, notes, and
@@ -791,7 +830,7 @@ On point 3: preview deployments are a Vercel feature where every work-in-progres
 
 The moment the CSV files from phase 1 have been waiting for arrives — populating the live database. It matters to understand how the import works, since it’s the one step in this guide where you write to live data in bulk. The script reads the CSVs row by row and tries to create a record for each one; companies first, then contacts and orders, which point back to companies — dictated by the foreign keys, a child can’t exist before its parent.
 
-And once again, a dry run first: the script goes through every file, checks everything, but writes nothing — instead it prints a summary along the lines of “I’d insert 78 companies, 214 contacts, 1,892 orders; I’d reject 11 orders (company doesn’t exist) and 2 contacts (duplicate email).” Read that report as a human, not as a technician: do the counts match what you saw back in phase 1? Are the rejections a handful, or a quarter of everything? Have the rejected rows printed out and decide what to do with them — and only once the report checks out do you say “run it for real.” After the live run, the script prints final counts and the Table Editor shows tables full of data — and then comes the most important check, point 4 of the prompt:
+And once again, a dry run first: the script goes through every file, checks everything, but writes nothing — instead it prints a summary along the lines of “I’d insert 78 companies, 214 contacts, 1,892 orders; I’d reject 11 orders (company doesn’t exist) and 2 contacts (name missing).” Read that report as a human, not as a technician: do the counts match what you saw back in phase 1? Are the rejections a handful, or a quarter of everything? Have the rejected rows printed out and decide what to do with them — and only once the report checks out do you say “run it for real.” After the live run, the script prints final counts and the Table Editor shows tables full of data — and then comes the most important check, point 4 of the prompt:
 
 ```text
 Import the cleaned data from phase 1 (companies.csv, contacts.csv,
@@ -869,6 +908,9 @@ join orders o on o.company_id = c.id
 where o.date > now()::date - 365
 group by c.id, c.name
 order by revenue_last_year desc;
+
+grant select on public.dormant_customers, public.top_customers
+  to authenticated, service_role;
 ```
 
 The first view is the answer to the U Mlýna café story: companies whose most recent order is older than six weeks (adjust the threshold to your industry’s rhythm). The second is a ranking by revenue over the last 365 days — the names at the top are the relationships that deserve personal attention. Easy to miss but important is the `security_invoker = on` clause: the view is evaluated with the rights of whoever is asking, so RLS policies apply here too — without it, the view could accidentally bypass them. This is exactly the detail to ask about when you have Claude Code set up the views:
@@ -911,7 +953,7 @@ And at the end of the week, a short retro, fifteen minutes: what was annoying, a
 ## The best tools
 
 - **Supabase** — managed PostgreSQL with built-in authentication and Row Level Security; the heart of the build, in an EU region because of the personal data. The free tier covers the build and a test project; Pro (25 USD a month as of August 2026) covers live operation, for the backups.
-- **Claude Code** — builds the whole CRM: drafts migrations and policies, writes the app and the import and backup scripts, and explains every step in plain language; you approve. A Claude Pro subscription covers the build and routine maintenance.
+- **Claude Code** — builds the whole CRM: drafts migrations and policies, writes the app and the import and backup scripts, and explains every step in plain language; you approve. A Claude Pro subscription covers the build and routine maintenance on invented data; real customer data belongs on a commercial plan with a data processing agreement.
 - **Claude Cowork** — data prep over a folder of files: business cards, contact exports, old spreadsheets; the output is clean CSVs ready to import.
 - **Brevo** — newsletter delivery: lists, templates, statistics, unsubscribe webhooks; connected via API to the CRM as the source of truth. Free up to 300 emails a day. Alternatives: MailerLite, Ecomail, Mailchimp.
 - **Vercel** — hosts the app, with server-side variables for keys and preview-deployment protection; for company use, the Pro tier (20 USD per seat a month — one seat is enough for the roastery).
@@ -920,7 +962,7 @@ And at the end of the week, a short retro, fifteen minutes: what was annoying, a
 ## What you get out of it
 
 - **Time:** no more hunting for “which is the current spreadsheet” and retyping contacts between files — for a team the roastery’s size, a sober 25 to 40 hours a month dissolved into searching. The dormant-customers overview is ready in seconds instead of an hour of digging through spreadsheets — and, crucially, it actually gets done.
-- **Money:** a fixed cost of around 1,600 CZK a month for the whole company (at August 2026 prices) instead of a per-user license for an off-the-shelf CRM, which for five people runs roughly 1,500 to 8,300 CZK a month depending on the tier — plus caught departures: one wholesale customer reached in time pays for the system for the year. To be sober about it: the savings show up only once it’s bedded in; the first month costs you evenings.
+- **Money:** a fixed cost of around 1,600 CZK a month for the whole company (at August 2026 prices) instead of a per-user license for an off-the-shelf CRM, which for five people runs roughly 1,350 to 8,300 CZK a month depending on the tier — plus caught departures: one wholesale customer reached in time pays for the system for the year. To be sober about it: the savings show up only once it’s bedded in; the first month costs you evenings.
 - **Peace of mind:** data in a single EU database, roles enforced by the database, consent with a date and a source, keys nowhere near git. When a customer or an authority asks, you answer from records, not from memory.
 - **Quality:** customer relationships stop depending on what’s in someone’s head and phone. Illness, vacation, or a salesperson leaving no longer carries off half the company’s memory.
 

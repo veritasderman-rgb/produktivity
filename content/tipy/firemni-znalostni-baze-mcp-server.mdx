@@ -7,7 +7,7 @@ audience: ["manazer", "marketer", "vyvojar"]
 keys: []
 saves: "~hodiny týdně na každého, kdo ve firmě pracuje s AI"
 date: "2026-10-07"
-updated: "2026-12-23"
+updated: "2026-12-24"
 tldr: >-
   Když AI ve firmě odpovídá divně, skoro nikdy za to nemůže model. Může za to, že o firmě nic neví — a každý zaměstnanec mu do chatu podstrčí jiný kousek kontextu, jinou verzi ceníku a jinou představu o tónu značky. Dvacet lidí pak dostává dvacet verzí pravdy. Řešením není lepší model, ale jeden zdroj pravdy, na který dosáhne každý chat ve firmě. Návod ho staví v sedmi krocích: všechny firemní materiály do jedné složky, Claude Cowork z nich vytěží strukturované markdownové soubory, ty se uloží do repozitáře na GitHubu, Claude Code nad nimi postaví MCP server s nástroji typu „hledej“, „brand“ nebo „kdo to ví“, server poběží na Vercelu, zaměstnanci se k němu připojí jako k vlastnímu konektoru v Claude a databáze Neon zaznamenává, co se hledá — včetně otázek, na které báze odpověď nemá. Ty jsou nejcennějším výstupem celého systému: říkají, co do báze doplnit. Výsledek: obchodník, nováček i marketér dostanou odpověď ze stejných podkladů, se stejnými pravidly a s odkazem na zdroj.
 faq:
@@ -42,7 +42,7 @@ faq:
   - q: >-
       Kolik to celé stojí?
     a: >-
-      Kromě licencí Claude, které firma pro práci s AI stejně platí, je provoz levný: GitHub se soukromým repozitářem je zdarma, databáze Neon pro statistiku vystačí v bezplatném tarifu a Vercel pro firemní použití vyžaduje placený tarif Pro (řádově 20 dolarů měsíčně za člena týmu). Hlavní náklad je čas: první verze báze zabere jednomu člověku zhruba dva až čtyři týdny po večerech nebo jeden týden soustředěné práce.
+      Kromě licencí Claude, které firma pro práci s AI stejně platí, je provoz levný: GitHub se soukromým repozitářem je zdarma (pokud má GitHub schvalování změn vynucovat, je potřeba placený tarif GitHub Team), databáze Neon pro statistiku vystačí v bezplatném tarifu a Vercel pro firemní použití vyžaduje placený tarif Pro (řádově 20 dolarů měsíčně za každé místo v týmu, tedy i pro ty, kdo bázi sami upravují). Hlavní náklad je čas: první verze báze zabere jednomu člověku zhruba dva až čtyři týdny po večerech nebo jeden týden soustředěné práce.
 ---
 
 Ve firmě to vypadá takhle: všichni už s AI pracují. Obchodník si nechá napsat nabídku, marketérka posty na sociální sítě, nováček se ptá, jak se zadává dovolená, technik hledá postup u reklamace. A výsledky? Obchodník dostane nabídku s cenou, kterou firma nemá od jara. Posty znějí jako od úplně jiné firmy. Nováček dostane obecnou radu podle zákoníku práce místo interní směrnice. Technik dostane postup, který by fungoval u konkurence.
@@ -122,7 +122,7 @@ Za tři týdny mají první verzi báze. Za dva měsíce Tereza na poradě ukazu
 | Služba | Na co | Tarif |
 |---|---|---|
 | **Claude** | Cowork, Claude Code a hlavně používání báze | Pro firmu ideálně Team nebo Enterprise — administrátor pak přidá konektor za celou organizaci. Na pilot stačí Pro nebo Max. |
-| **GitHub** | Repozitář se znalostmi | Zdarma, soukromé repozitáře jsou v bezplatném tarifu. Doporučená je organizace (firemní účet), ne osobní účet zaměstnance. |
+| **GitHub** | Repozitář se znalostmi | Zdarma, soukromé repozitáře jsou v bezplatném tarifu. Vynucené schvalování změn v nich ale potřebuje placený GitHub Team. Doporučená je organizace (firemní účet), ne osobní účet zaměstnance. |
 | **Vercel** | Běh serveru | Bezplatný tarif Hobby je podle podmínek Vercelu jen pro nekomerční osobní použití. Firemní server patří na tarif Pro. |
 | **Neon** | Statistika využití | Nejsnáz přes Vercel Marketplace přímo z projektu na Vercelu; na statistiku stačí bezplatný tarif. |
 
@@ -356,7 +356,7 @@ Teď nastupují vlastníci oblastí. Každý dostane soubory své oblasti a otá
 
 Výsledek po druhé fázi u Terezy: 140 markdownových souborů v osmi oblastech, 23 otázek ke kontrole (z toho 6 skutečných rozporů ve firemních dokumentech, o kterých nikdo nevěděl) a soubor `kdo-co-vi.md`. Zabralo to čtyři odpoledne Cowork práce a týden čekání na vlastníky oblastí.
 
-Tip: v Coworku si nastavte **naplánovaný úkol**, který jednou týdně zkontroluje, jestli do `_vstup` nepřibylo něco nového, a zpracuje to stejnými pravidly. Údržba báze pak neznamená projekt, ale rutinu.
+Tip: v Coworku si nastavte **naplánovaný úkol**, který jednou týdně zkontroluje, jestli do `_vstup` nepřibylo něco nového, a zpracuje to stejnými pravidly. Údržba báze pak neznamená projekt, ale rutinu. Protože úkol pracuje se složkou na disku, poběží jen, když je počítač zapnutý (neuspaný) a aplikace Claude otevřená.
 
 ## Fáze 3: znalosti na GitHub
 
@@ -369,7 +369,7 @@ Druhý důvod je praktický: z repozitáře na GitHubu si server na Vercelu bere
 ### Organizace a repozitář
 
 1. Na github.com si založte osobní účet (klidně na pracovní e-mail) a zapněte dvoufázové ověření. Každý, kdo bude v bázi něco měnit, si založí vlastní — sdílený účet pro víc lidí GitHub nepovoluje.
-2. Vpravo nahoře přes tlačítko **+** zvolte **New organization** a založte organizaci firmy (bezplatný tarif stačí). Repozitáře pak patří firmě, ne Ondřejovi. V organizaci hned jmenujte druhého vlastníka (třeba Terezu).
+2. Vpravo nahoře přes tlačítko **+** zvolte **New organization** a založte organizaci firmy (na uložení báze bezplatný tarif stačí, o vynuceném schvalování změn je řeč níže). Repozitáře pak patří firmě, ne Ondřejovi. V organizaci hned jmenujte druhého vlastníka (třeba Terezu).
 3. V organizaci zvolte **New repository**. Název třeba `znalosti`. **Visibility: Private** — tohle je jediné nastavení, které nesmíte splést.
 4. Zaškrtněte vytvoření souboru README a potvrďte.
 
@@ -416,7 +416,7 @@ Server s kódem později přibude do stejného repozitáře vedle — znalosti a
 
 ### Kdo smí měnit
 
-V nastavení repozitáře (**Settings → Collaborators and teams**) přidejte lidi s rozumnými právy: správce s plným přístupem, vlastníci oblastí s právem zápisu. Pro změny pak nastavte pravidlo, že do hlavní větve se nepíše napřímo, ale přes **pull request** — návrh změny, který někdo schválí. Zní to složitě, v praxi je to tlačítko „Approve“. A znamená to, že žádná změna v bázi neprojde bez druhého páru očí.
+V nastavení repozitáře (**Settings → Collaborators and teams**) přidejte lidi s rozumnými právy: správce s plným přístupem, vlastníci oblastí s právem zápisu. Pro změny pak nastavte pravidlo, že do hlavní větve se nepíše napřímo, ale přes **pull request** — návrh změny, který někdo schválí. Zní to složitě, v praxi je to tlačítko „Approve“. A znamená to, že žádná změna v bázi neprojde bez druhého páru očí. Pozor na tarif: v soukromém repozitáři GitHub takové pravidlo vynutí jen organizaci s placeným tarifem GitHub Team (platí se za uživatele). V bezplatném tarifu můžete pull requesty používat jako dohodu, kterou ale GitHub nehlídá.
 
 ## Fáze 4: Claude Code postaví MCP server
 
@@ -453,7 +453,7 @@ Jsi napojený na znalostní bázi firmy [název]. Pravidla:
    nikdy jména, kontakty ani celé zprávy zákazníků.
 ```
 
-Tyhle čtyři řádky jsou důvod, proč budou mít všichni zaměstnanci srovnatelnou kvalitu odpovědí. Pravidla nepíše každý do svého promptu — dostane je každý chat od serveru.
+Těchto šest pravidel je důvod, proč mohou mít všichni zaměstnanci srovnatelnou kvalitu odpovědí. Nespoléhejte se ale jen na instrukce serveru: ne každý klient je musí modelu předat. Nejdůležitější pravidla zopakujte v popisech nástrojů a v textu, který nástroje vracejí, případně v instrukcích Projektu, a před spuštěním je vyzkoušejte přímo v Claude.
 
 ### Vyhledávání: začněte jednoduše
 
@@ -479,7 +479,7 @@ shrnuti, platnost_od, vlastnik, zdroj.
 Postav nad ní vzdálený MCP server, který poběží na Vercelu:
 - Next.js (App Router) s balíčkem mcp-handler, endpoint /api/mcp,
   transport Streamable HTTP. Drž se aktuální dokumentace Vercelu
-  "Deploy MCP servers to Vercel" a verze balíčku, kterou uvádí.
+  "Build an MCP Server on Vercel" a verze balíčku, kterou uvádí.
 - Při startu načti všechny soubory ze znalosti/ do paměti.
 - Nástroje:
   1. hledej(dotaz, oblast?) — fulltext s normalizací diakritiky
@@ -611,9 +611,9 @@ Jedno pravidlo předem: **server jde ven už zamčený.** Zadání z fáze 4 pro
 3. Klikněte **Deploy**. Za minutu až dvě máte adresu typu `https://znalosti-firma.vercel.app`. Server běží na `https://znalosti-firma.vercel.app/api/mcp`.
 4. V nastavení projektu zkontrolujte, že je zapnutý **Fluid compute** (Vercel ho pro MCP servery doporučuje) a v nastavení funkcí zvolte region v EU, třeba Frankfurt — data pak zbytečně necestují přes oceán.
 
-Od teď platí: **každá schválená změna v repozitáři znamená nové nasazení.** Vlastník oblasti opraví cenu, správce schválí pull request, za dvě minuty odpovídá báze novou cenou. Žádné přenahrávání souborů, žádné „aktualizuj si Projekt“.
+Od teď platí: **každá schválená změna v repozitáři znamená nové nasazení.** Vlastník oblasti opraví cenu, správce schválí pull request, za dvě minuty odpovídá báze novou cenou. Žádné přenahrávání souborů, žádné „aktualizuj si Projekt“. Podmínka: u soukromého repozitáře na tarifu Pro musí mít každý, jehož commity mají spouštět nasazení, vlastní placené místo v týmu na Vercelu. Jinak se nasazení nespustí nebo čeká na schválení.
 
-Když se nové nasazení nepovede nebo začne odpovídat nesmysly, Vercel umí jedním kliknutím vrátit předchozí verzi (**Instant Rollback**). U báze, na které závisí čtyřicet lidí, je to pojistka k nezaplacení.
+Když se nové nasazení nepovede nebo začne odpovídat nesmysly, Vercel umí jedním kliknutím vrátit předchozí verzi (**Instant Rollback**). U báze, na které závisí čtyřicet lidí, je to pojistka k nezaplacení. Po rollbacku se ale nové změny přestanou samy nasazovat do produkce. Až chybu opravíte, rollback zrušte: opravené nasazení povyšte do produkce (**Promote**).
 
 ### Přihlášení: kdo se k serveru dostane
 
@@ -638,6 +638,8 @@ prostředí doplnit na Vercelu. Klíče a tajné hodnoty do repozitáře
 nedávej.
 ```
 
+S Microsoft Entra ID počítejte s ručním krokem, protože nepodporuje automatickou registraci klientů. Aplikaci zaregistrujte v Entra s redirect URI `https://claude.ai/api/mcp/auth_callback`, adresu serveru přidejte jako Application ID URI a Client ID (případně secret) zadejte při přidání konektoru jako vlastního OAuth klienta.
+
 Proměnné prostředí (klíče, adresy, tajné hodnoty) se zadávají na Vercelu v **Settings → Environment Variables**, nikdy do kódu. Proč na tom tolik záleží, rozebírá díl [kam patří API klíče](/agenti/kam-patri-api-klice).
 
 ## Fáze 6: připojení jako vlastní konektor
@@ -649,7 +651,7 @@ Na plánech Team a Enterprise přidává konektor **vlastník organizace** a zam
 1. Vlastník organizace otevře **Organization settings → Connectors**.
 2. Zvolí **Add → Custom** (pokud se Claude zeptá na typ, vybere **Web**).
 3. Zadá adresu serveru, např. `https://znalosti-firma.vercel.app/api/mcp`.
-4. Podle zvolené varianty přihlášení nastaví OAuth nebo hlavičku s klíčem a klikne **Add**.
+4. Podle zvolené varianty přihlášení nastaví OAuth (u Entra ID včetně Client ID z registrace aplikace) nebo hlavičku s klíčem a klikne **Add**.
 
 Zaměstnanci pak v **Customize → Connectors** najdou konektor s označením **Custom** a kliknou **Connect** (u OAuth se přihlásí firemním účtem). Tereza tenhle krok přidala do onboardingu nováčků: první den, třetí bod seznamu, hned po hesle k e-mailu.
 
@@ -757,7 +759,7 @@ where not vyreseno order by cas desc;
 Tři cesty podle toho, kdo se dívá:
 
 - **Správce:** SQL Editor v konzoli Neonu — vložit dotaz, spustit, výsledek je tabulka.
-- **Vlastník báze:** v Claude existuje konektor pro Neon. Připojený jen pro čtení (zvlášť vytvořená databázová role s právem `select`) umožní ptát se přirozeně: „Na co se lidé tento týden ptali a nenašli odpověď? Seskup podobné dotazy.“ Model napíše SQL sám.
+- **Vlastník báze:** v Claude existuje konektor pro Neon. Umožní ptát se přirozeně: „Na co se lidé tento týden ptali a nenašli odpověď? Seskup podobné dotazy.“ Model napíše SQL sám. Samotná databázová role ale konektor neomezí: přihlašuje se k celému účtu Neon. Roli jen s právem `select` na potřebné tabulky vytvořte přes SQL (role z konzole čtou všechno) a konektor přidejte s adresou `https://mcp.neon.tech/mcp?readonly=true&roleName=NAZEV_ROLE`. Neon navíc svůj MCP server pro produkční databáze nedoporučuje, proto je jistější stránka `/statistiky`.
 - **Vedení:** požádejte Claude Code o jednoduchou stránku `/statistiky` ve stejném projektu, chráněnou stejným přihlášením — graf využití, top dokumenty, otevřené mezery. Jedno zadání, jedno odpoledne.
 
 ### Měsíční rytmus: z mezer úkoly
@@ -778,7 +780,7 @@ Po dvou měsících měla báze o 31 dokumentů víc a podíl dotazů bez výsle
 
 ### Ochrana soukromí zaměstnanců
 
-Zaznamenávání dotazů je zpracování údajů o zaměstnancích, i když neukládáte jména. Udělejte tři věci:
+Zaznamenávání dotazů je zpracování údajů o zaměstnancích, i když neukládáte jména. Udělejte čtyři věci:
 
 1. **Řekněte to lidem.** Krátká věta v oznámení: co se loguje (dotazy do báze, ne celé konverzace), proč (aby se báze zlepšovala) a kdo to vidí.
 2. **Minimalizujte.** Hash místo identity. Statistiku po lidech nepotřebujete — potřebujete vědět, co chybí, ne kdo se ptal.
@@ -1018,7 +1020,7 @@ Jedna věc, která pomůže víc než jakýkoli proces: **když AI odpoví špat
 | Vstupní složka | Osobní údaje se dostanou do báze | Úklid před zpracováním, instrukce Coworku, inventura s kontrolou osobních údajů |
 | Cowork | Smaže nebo přepíše originály | Pracovat nad kopií, instrukce „nikdy neměň _vstup“ |
 | GitHub | Veřejný repozitář, hesla v historii | Private repozitář, organizace místo osobního účtu, žádné tajné údaje v souborech |
-| GitHub | Někdo změní bázi bez kontroly | Změny jen přes schválený pull request |
+| GitHub | Někdo změní bázi bez kontroly | Změny jen přes schválený pull request (vynutit ho v soukromém repozitáři umí GitHub Team) |
 | Vercel | Server dostupný komukoli | OAuth přihlášení, u pilotu nejméně klíč v hlavičce; obsah bez ochrany jen veřejný |
 | Vercel | Klíče v kódu | Jen proměnné prostředí v nastavení projektu |
 | Konektor | Podstrčené instrukce v dokumentech | Do báze jen dokumenty, které prošly kontrolou; báze bez nástrojů, které umí posílat data ven |
@@ -1028,7 +1030,7 @@ Poslední řádek tabulky konektorů si zaslouží větu navíc. Náš server je
 
 ## Kolik to stojí a kolik času si vyhradit
 
-**Peníze.** Licence Claude firma typicky platí tak jako tak. Navíc: GitHub se soukromými repozitáři zdarma, Neon pro statistiku v bezplatném tarifu, Vercel Pro řádově 20 dolarů měsíčně za člena týmu, který projekt spravuje (při běžném provozu znalostní báze se do zahrnutého objemu vejdete). Pokud zvolíte placeného poskytovatele přihlášení, přičtěte jeho cenu; často ale stačí přihlášení přes Microsoft nebo Google účet, který firma už má. Ceny se mění — před rozhodnutím zkontrolujte aktuální ceníky.
+**Peníze.** Licence Claude firma typicky platí tak jako tak. Navíc: GitHub se soukromými repozitáři zdarma (GitHub Team za uživatele, pokud chcete schvalování vynutit), Neon pro statistiku v bezplatném tarifu, Vercel Pro řádově 20 dolarů měsíčně za každé místo v týmu, a to pro každého, jehož commity mají spouštět nasazení, tedy i pro vlastníky oblastí, kteří bázi sami upravují (při běžném provozu znalostní báze se do zahrnutého objemu vejdete). Pokud zvolíte placeného poskytovatele přihlášení, přičtěte jeho cenu; často ale stačí přihlášení přes Microsoft nebo Google účet, který firma už má. Ceny se mění — před rozhodnutím zkontrolujte aktuální ceníky.
 
 **Čas** je hlavní náklad:
 

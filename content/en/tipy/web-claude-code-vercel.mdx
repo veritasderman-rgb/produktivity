@@ -7,7 +7,7 @@ audience: ["freelancer", "vyvojar", "marketer"]
 keys: []
 saves: "~weeks of development and waiting on other people"
 date: "2026-08-13"
-updated: "2026-08-13"
+updated: "2026-12-24"
 tldr: >-
   Between a template builder and an expensive developer there's a third path:
   a custom-built website you run yourself, with an agent instead of a dev team.
@@ -74,7 +74,7 @@ And an honest warning up front. **This isn't “a website with no work.” It's 
 
 The brief went roughly like this: a website about productivity that won't go stale, with a handbook, tips, news, a newsletter, and an English edition. No dev team, no CMS subscription. The author is one person who can write and make decisions but doesn't want to spend evenings fighting plugins.
 
-What came out of a few days of work with an agent can be measured. The site runs on **Next.js 16.3.0**, React 19.2.8, TypeScript, and Tailwind 4. The content doesn't live in any database — it's **716 files in Markdown and MDX** sitting right in the repository: 302 tips in Czech and 300 in English, 48 handbook chapters in both languages, eight installments of an email course. The application code on top of that is surprisingly small: **29 page routes, 22 components, 13 modules** in `lib/`, and three helper scripts.
+What came out of a few days of work with an agent can be measured. The site runs on **Next.js 16.4.6**, React 19.2.8, TypeScript, and Tailwind 4. The content doesn't live in any database — it's **716 files in Markdown and MDX** sitting right in the repository: 302 tips in Czech and 300 in English, 48 handbook chapters in both languages, eight installments of an email course. The application code on top of that is surprisingly small: **29 page routes, 22 components, 13 modules** in `lib/`, and three helper scripts.
 
 <Stats items={[
   {value: "235", label: "commits in the repository", sub: "the first from August 11, 2026 — the entire site's history spans a handful of days"},
@@ -90,11 +90,11 @@ Four things. Three you can set up in an afternoon; the fourth is a decision.
 
 **A GitHub account.** This is where the code and content live, and where Vercel pulls from when it deploys. The free tier covers private repositories too, so you don't have to worry about the whole internet seeing your half-written draft.
 
-**A Vercel account.** Hosting that watches the repository and builds and publishes the site on every change. It has a free tier that's plenty for a personal site or blog; paid plans are mostly about commercial traffic and team features.
+**A Vercel account.** Hosting that watches the repository and builds and publishes the site on every change. It has a free Hobby tier that's plenty for a personal site or blog, but its terms allow personal and non-commercial use only. A company site, or a site that earns money, belongs on a paid plan.
 
 **A domain.** The one item you can't get free forever anywhere. It's registered for a year or more and has to be renewed. Prices vary so much by extension and registrar that any number here would just mislead you — compare two or three registrars directly.
 
-**Claude Code.** An agent that works directly with the files on your disk and runs commands — unlike a browser chat, where you copy results back and forth by hand. That's the whole difference: the agent scaffolds the project, writes the files, runs the build, reads the error message, and fixes it. It's part of a paid subscription. If you don't want a terminal, you can use Claude Cowork for part of the work — a desktop mode that operates over a folder of files; git and deployment, though, are better done in Claude Code. The basics of both are in the tip [Claude Code as a personal automation engine](/tipy/claude-code-osobni-automatizace).
+**Claude Code.** An agent that works directly with the files on your disk and runs commands — unlike a browser chat, where you copy results back and forth by hand. That's the whole difference: the agent scaffolds the project, writes the files, runs the build, reads the error message, and fixes it. It's part of a paid subscription. If you don't want a terminal, you can use Claude Code in the Claude desktop app (the Code tab) or in the browser. Claude Cowork also works for file-based tasks. The basics of both are in the tip [Claude Code as a personal automation engine](/tipy/claude-code-osobni-automatizace).
 
 What you don't need: to know how to program. What you do need: to be able to read. When the agent says “the build failed, there's a missing export in `lib/tips.ts`,” you don't need to know what an export is — you need to read that sentence and answer “fix it.”
 
@@ -106,7 +106,7 @@ This is the one part of the guide you can't delegate. The agent will happily bui
 
 A classic CMS (WordPress and its relatives) runs on a server, keeps content in a database, and assembles the page on every load. The upside: an admin panel for people who never want to see a file. The downside: updates, plugins, backups, security holes, and hosting that has to carry all of it.
 
-The other path is a **generated website**: pages are built once at deploy time and served as finished files. Fast, cheap, practically unbreakable, because there's nothing to hack. The downside is that content gets added as a file, not through a browser form — and that's exactly the downside the agent erases, because it creates and fills in the file for you.
+The other path is a **generated website**: pages are built once at deploy time and served as finished files. Fast, cheap, and with far less to attack. You still have to keep Next.js and your other dependencies updated, because security fixes come out for them too. The downside is that content gets added as a file, not through a browser form — and that's exactly the downside the agent erases, because it creates and fills in the file for you.
 
 ### Where the content lives: in the repository, or in a database
 
@@ -293,7 +293,7 @@ That last constraint is essential. **The model has no reliable view of which dom
 
 A purchased domain doesn't point anywhere on its own. Connecting it has two common approaches, and the difference is who manages the DNS records. **Changing nameservers** hands the domain's entire management over to Vercel: you set it up once at the registrar and handle everything else in one place. Simplest, if you don't have anything else running on the domain. **A and CNAME records** mean you keep management at the registrar and just add two records there: `A` for the bare domain and `CNAME` for `www`. Choose this path when the domain already runs email or something else you don't want to move.
 
-Whichever you choose, **propagation takes time** — anywhere from minutes to tens of hours. That's not a delay on Vercel's side or the registrar's: DNS is a distributed system, and providers cache answers for a duration set by the TTL. Until the old records expire, part of the world sees the old state and part sees the new one. The practical takeaway: **let the domain propagate a day ahead, not on the day you plan to announce it.** The certificate for a secure connection is issued automatically once the records are correct; when that fails, it's almost always a forgotten `www` record or a domain lock at the registrar.
+Whichever you choose, **propagation takes time** — anywhere from minutes to tens of hours. That's not a delay on Vercel's side or the registrar's: DNS is a distributed system, and providers cache answers for a duration set by the TTL. Until the old records expire, part of the world sees the old state and part sees the new one. The practical takeaway: **let the domain propagate a day ahead, not on the day you plan to announce it.** The certificate for a secure connection is issued automatically once the records are correct; when that fails, check that the records match the values in your project settings (with no old `A` or `AAAA` record left behind), that no CAA record blocks Let's Encrypt, and that there's no proxy in front of Vercel.
 
 ### Two domains, two languages, no prefix
 
@@ -301,17 +301,17 @@ A multilingual site is usually built so the language is part of the address: `si
 
 This site does it differently. **The Czech edition lives on produktivni.cz and the English one on productive.tips — and neither has a language prefix in the URL.** A Czech reader sees `produktivni.cz/tipy/...`, an English one sees `productive.tips/tips/...`. Underneath, it's a single project, a single repository, and a single deployment.
 
-A file called `middleware.ts` handles this — code that runs on every request before the page starts building, and decides what should happen. The logic is short:
+A file called `proxy.ts` handles this (up to Next.js 15 it was called `middleware.ts`) — code that runs on a request before the page starts building, and decides what should happen. You can convert an older project with `npx @next/codemod@canary middleware-to-proxy .`. The logic is short:
 
-<Flow title="What the middleware does on every request" steps={[
+<Flow title="What the proxy does on a request" steps={[
   {title: "Read the domain", desc: "It checks whether the request arrived on the English domain or the Czech one. Both are held in environment variables, not hardcoded."},
   {title: "Internal rewrite", desc: "It internally rewrites the address to the matching language variant. The visitor never sees this — the address bar keeps a clean URL with no prefix."},
   {title: "A prefixed link", desc: "Anyone landing on the English address on the Czech domain gets a permanent redirect to the correct domain. One address, one piece of content."},
-  {title: "First visit to the homepage", desc: "With no stored preference, the browser's language decides which edition to offer, and the choice is saved to a cookie. On the second visit, there's no redirect."},
-  {title: "Exceptions", desc: "Images, the API, the sitemap, and files with an extension are skipped — the middleware has nothing to say about them."},
+  {title: "First visit to the homepage", desc: "If your browser is set to English and you have no stored preference, this site redirects you once from the homepage to the English edition. Google advises against automatic language redirects, though, so in your own project show a link to the other edition instead."},
+  {title: "Exceptions", desc: "Images, the API, the sitemap, and files with an extension are skipped — the proxy has nothing to say about them."},
 ]} />
 
-Why is this better than `/cs` and `/en` on one domain? **For readers**, the address is shorter and feels like home — `productive.tips` is an English site, not an English detour off a Czech one. **For search engines**, the separation is clearer, and the domain extension itself carries a signal about the target country. And **for you**, it's a safer bet long-term: if one language edition ever needs to split off or move elsewhere, that's a configuration change, not a rebuild.
+Why is this better than `/cs` and `/en` on one domain? **For readers**, the address is shorter and feels like home — `productive.tips` is an English site, not an English detour off a Czech one. **For search engines**, the separation is clearer, and a country code such as `.cz` also points to the target country. A generic extension such as `.tips` doesn't, so hreflang helps there. And **for you**, it's a safer bet long-term: if one language edition ever needs to split off or move elsewhere, that's a configuration change, not a rebuild.
 
 There's one cost: two domains and two language sets of content. Here, 302 tips in Czech and 300 in English — the gap isn't a mistake, it's just that new text gets written first and translated afterward.
 
@@ -320,16 +320,18 @@ I want a multilingual site on two domains, not one with prefixes:
 [domain.cz] = [Czech], [domain.tips] = [English]. Both domains
 should have URLs with no language prefix.
 
-Set up the middleware so it:
+Set up the proxy (proxy.ts) so it:
 - internally rewrites the address to the correct language version
   based on the domain, without changing the address shown in
   the browser
 - permanently redirects a prefixed address on the wrong domain to
   the correct, prefix-free domain (so only one address is ever valid)
-- on the homepage, on a first visit with no stored preference,
-  offers a language based on the browser and remembers the choice
+- never redirects automatically based on the browser language
 - skips images, the API, the sitemap, and files with an extension
 - reads both domains from environment variables, not hardcoded
+
+On the homepage, show a discreet link to the other language
+version and remember the visitor's choice.
 
 Add hreflang links and canonical URLs so search engines know these
 are two language versions of the same content.
@@ -350,7 +352,7 @@ The most valuable thing you get from this is a **preview deployment**. Every cha
 
 A website almost always needs some kind of key: for the newsletter, for analytics, for a service that computes something for you. One rule applies without exception: **keys never go into the repository.** It's not just that the repository might be public — even a private one keeps a leaked key in its history forever, and that history travels through backups, clones on other people's laptops, and every tool that ever pulls the repo. Once a key leaks, the only correct fix is to generate a new one.
 
-The right place is Vercel's environment variable settings, where you can set values separately for production and for preview deployments. Locally, you use a file excluded in `.gitignore`. On this site, that's where the newsletter key, the image service key, the site URL, and both domains used by the middleware are stored — the repository shows only the variable's name, never its value.
+The right place is Vercel's environment variable settings, where you can set values separately for production and for preview deployments. Locally, you use a file excluded in `.gitignore`. On this site, that's where the newsletter key, the image service key, the site URL, and both domains used by the proxy are stored — the repository shows only the variable's name, never its value.
 
 ```text
 Prepare the project for deployment to Vercel.
@@ -471,7 +473,7 @@ The same framework applies every time you give an agent access to your things �
 - **Only add connectors and tools you understand and that have a traceable author.** Connecting one grants access to your account. How to choose them is covered in the tip on [MCP connectors for everyday tools](/tipy/mcp-konektory-nastroje).
 - **Sensitive data only in an account with a data protection agreement.** And even there, what doesn't have to go out shouldn't go out.
 
-The best way to enforce this framework is to write it into the project. The agent reads the rules file on every run and behaves accordingly — on this site that's `AGENTS.md` and `CLAUDE.md`.
+Write this framework into the project. The agent reads the rules file on every run and follows it. On this site that's `AGENTS.md` and `CLAUDE.md`. If you have both, put the line `@AGENTS.md` into `CLAUDE.md`, otherwise Claude Code reads only `CLAUDE.md` by default. The file doesn't enforce anything, though. Block what must never happen in the permission settings (`permissions.deny`) or guard it with a hook.
 
 ```text
 Create a rules file in the project that you'll read on every run.
@@ -509,7 +511,7 @@ Reread that file after a month and add whatever you got burned on — it's the c
 - **Claude Code** — an agent that works directly with files, runs builds, reads error messages, and knows git. The core of the whole approach.
 - **Git and GitHub** — version control and backup in one. The project's history, the ability to return to any point, and the source hosting pulls from to deploy.
 - **Vercel** — hosting that watches the repository and builds and publishes automatically. Preview deployments on every change make fast work safe.
-- **Next.js** — the framework the generated site is built in from files. This one runs on version 16.3.0; what matters is that pages are built at deploy time and served as finished output.
+- **Next.js** — the framework the generated site is built in from files. This one runs on version 16.4.6; what matters is that pages are built at deploy time and served as finished output. Keep the version updated, security fixes come out.
 - **MDX and gray-matter** — the content format and how its headers get read. Text with the ability to embed a component, plus machine-readable metadata that lists, filters, and sitemaps get built from.
 - **A domain registrar** — the one recurring payment on this list. Pick one where you can easily find DNS management and renewal, not the one with the lowest first-year price.
 - **A custom check script** — a few dozen lines that scan the content and catch whatever keeps going wrong for you specifically. The agent can write it in five minutes.

@@ -7,7 +7,7 @@ audience: ["manazer"]
 keys: []
 saves: "~půl dne měsíčně"
 date: "2026-08-12"
-updated: "2026-08-12"
+updated: "2026-12-24"
 tldr: >-
   Report pro vedení není přehled dat, je to podklad pro rozhodnutí — data jsou
   důkaz, obsah je závěr a věc, kterou po vedení chcete. Návod vede od čísel
@@ -24,10 +24,10 @@ faq:
       padnout a kdo ho má udělat, není hotový.
   - q: "Můžu nechat model spočítat čísla do reportu přímo v chatu?"
     a: >-
-      Ne — model nepočítá, generuje text, a z dlouhé tabulky vidí jen výřez.
-      Agregace dělá skript, model dělá interpretaci: exportujte data do CSV,
-      ukažte modelu hlavičku a pár řádků a nechte si napsat skript, který dá
-      pokaždé stejná čísla.
+      Jen když číslo opravdu vzejde z kódu. Bez spuštěného kódu ho model
+      odhaduje. Exportujte data do CSV, ukažte modelu hlavičku a pár řádků a
+      nechte si napsat skript, který dá pokaždé stejná čísla. Skript si
+      uschovejte.
   - q: "Kam v reportu patří hlavní závěr?"
     a: >-
       Na první řádek — princip BLUF, „bottom line up front“. Exekutivní shrnutí
@@ -110,7 +110,7 @@ Vrátí tři různé úhly na stejná data a u každého i to nepříjemné — 
 
 ### Kde se berou čísla
 
-Platí to samé, co u jakékoli analýzy: **model nepočítá, model píše text.** Když do chatu vložíte tabulku s tisícem řádků a zeptáte se na průměr, dostanete číslo, které vypadá věrohodně — a občas je i správné. Do reportu pro vedení takové číslo nesmí. Podrobně je to v tipu [analýza dat s AI](/tipy/ai-analyza-dat); pro reporting stačí pravidlo **agregace dělá skript, model dělá interpretaci.** Exportujte surová data do CSV, ukažte modelu jen hlavičku a pár řádků a nechte si napsat skript.
+Platí to samé, co u jakékoli analýzy: **číslo do reportu musí vzejít z kódu, ne z odhadu modelu.** Když do chatu vložíte tabulku s tisícem řádků a zeptáte se na průměr, dostanete číslo, které vypadá věrohodně — a občas je i správné. Do reportu pro vedení takové číslo nesmí. Řada chatů už umí [kód sama spustit](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude). Zkontrolujte, že to opravdu udělala, a skript si uschovejte. Podrobně je to v tipu [analýza dat s AI](/tipy/ai-analyza-dat); pro reporting stačí pravidlo **agregace dělá skript, model dělá interpretaci.** Exportujte surová data do CSV, ukažte modelu jen hlavičku a pár řádků a nechte si napsat skript.
 
 ```text
 Tady je hlavička mého exportu z [helpdesku], prvních 5 řádků,
@@ -447,18 +447,20 @@ Vrátí kostru definičního listu i se seznamem otázek na vás. Otázky nepře
 
 ### Konektory na zdrojová data
 
-Když data žijí v systémech, ke kterým se AI dostane přímo, odpadá půlka práce s exportováním. Konektory (MCP) propojí chat s Gmailem, Kalendářem, Diskem, Notionem, Slackem i dalšími službami — a přes vlastní MCP server i s interním systémem, když ho máte. Princip a nastavení jsou v tipu [konektory jako USB-C pro AI](/tipy/mcp-konektory-usb-c-pro-ai).
+Když data žijí v systémech, ke kterým se AI dostane přímo, odpadá půlka práce s exportováním. Konektory (MCP) propojí chat s Gmailem, Kalendářem, Diskem, Notionem, Slackem i dalšími službami — a přes vlastní MCP server i s interním systémem, pokud ho IT zpřístupní. Server [musí být dostupný z internetu](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), interní síť za VPN sama o sobě nestačí. Princip a nastavení jsou v tipu [konektory jako USB-C pro AI](/tipy/mcp-konektory-usb-c-pro-ai).
 
-Pro měsíční report to znamená například: podklady se natáhnou z tabulky na Disku, kontext k mimořádným událostem z kanálu ve Slacku, termíny z Kalendáře. Dvě zásady u toho platí bez výjimky. **Čísla ať pořád počítá skript**, ne model při čtení. A **citlivá data patří jen do účtu se smluvní ochranou dat** — osobní údaje zákazníků, mzdové podklady a neveřejné finanční výsledky do volného chatu nepatří.
+Pro měsíční report to znamená například: podklady se natáhnou z tabulky na Disku, kontext k mimořádným událostem z kanálu ve Slacku, termíny z Kalendáře. Dvě zásady u toho platí bez výjimky. **Čísla ať pořád počítá skript**, ne model při čtení. A **citlivá data patří jen do firemního účtu se smlouvou o zpracování údajů** (u Claude plán Team, Enterprise nebo API s [DPA](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa)). Samotné placení nestačí, Pro a Max jsou osobní účty. Osobní údaje zákazníků, mzdové podklady a neveřejné finanční výsledky do osobního účtu nepatří.
 
 ### Plánovaná úloha, která připraví draft
 
-Poslední krok je nechat celou přípravu spustit podle rozvrhu. Plánované úlohy (rutiny) umí spustit zadání v daný čas a výsledek vám nechat připravený. Praktické nastavení popisuje [rutiny nad poštou a kalendářem](/tipy/claude-rutiny-posta-kalendar).
+Poslední krok je nechat celou přípravu spustit podle rozvrhu. Plánované úlohy (dříve rutiny) umí spustit zadání v daný čas a výsledek vám nechat připravený. V Claude Cowork jsou [jen v placených plánech](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork). Úloha, která čte složku ve vašem počítači, [běží jen tehdy](https://claude.com/docs/cowork/scheduled-tasks), když je počítač zapnutý a neuspaný a běží Claude Desktop. Praktické nastavení popisuje [rutiny nad poštou a kalendářem](/tipy/claude-rutiny-posta-kalendar).
 
 ```text
-Nastav opakovanou úlohu na první pracovní den v měsíci v 7:00.
+Nastav opakovanou úlohu na pracovní dny v 7:00.
 
 Zadání pro každé spuštění:
+Pokud dnes není první pracovní den v měsíci, nic nedělej a skonči.
+Státní svátky, které nejsou pracovní dny: [seznam].
 1. Načti soubor vystup.csv ze složky [cesta] — je to výstup mého
    analytického skriptu za uplynulý měsíc.
 2. Porovnej ukazatele s definičním listem v [soubor] a s hodnotami
@@ -482,7 +484,7 @@ Rytmus volte podle patra: měsíční report vedení, týdenní shrnutí přím�
 
 - **Report psaný na obranu místo na rozhodnutí.** Nejčastější a nejdražší vada. Dokument víc vysvětluje, než tvrdí, špatná čísla jsou zabalená do kontextu a na konci chybí žádost, protože se autor bojí říct, co potřebuje. Vedení to čte jako alibi. Rovná věta „nepovedlo se, příčina je tahle, tohle s tím děláme" buduje důvěru rychleji než tři odstavce okolností.
 - **Závěr až na konci.** Když adresát musí dočíst na poslední slide, aby zjistil, o co jde, většinou nedočte. Závěr patří na první řádek a zbytek je důkaz.
-- **Čísla spočítaná v chatu.** Model negeneruje výpočet, generuje text — a z dlouhé tabulky vidí jen výřez. Do reportu smí jen číslo ze skriptu nebo z tabulky, které jde spočítat znovu.
+- **Čísla spočítaná v chatu.** Bez spuštěného kódu model číslo jen odhaduje. Do reportu smí jen číslo ze skriptu nebo z tabulky, které jde spočítat znovu.
 - **Grafy, které jsou popisem místo sdělení.** Nadpis „Vývoj počtu tiketů" nechá čtenáře, aby si závěr udělal sám — a on si ho neudělá. Nadpis má být tvrzení, graf jeho důkaz. Totéž platí pro číslo bez srovnání s plánem, cílem nebo minulým obdobím: vedení ho stejně poměří, jen podle špatné referenční hodnoty, kterou má v hlavě.
 - **Report pro tři různé role najednou.** Snaha obsloužit generálního, finančního i provozního jedním dokumentem končí tím, že v něm každý hledá svoje a nikdo nenajde. Vyberte hlavního adresáta, ostatní obslužte přílohou.
 - **Nedefinované ukazatele.** Když se v každém oddělení počítá „doba vyřešení" jinak, srovnávání je fikce. Definiční list je půlhodina práce a předchází čtvrtletním sporům o to, čí číslo platí.
@@ -493,7 +495,7 @@ Rytmus volte podle patra: měsíční report vedení, týdenní shrnutí přím�
 - **Claude Code nebo Cowork** — práce nad složkou s daty: napsat a spustit analytický skript, vygenerovat grafy a sestavit draft reportu ze souborů.
 - **Python (pandas, matplotlib)** — agregace čísel a grafy v jednotném stylu; skript dá pokaždé stejný výsledek a při změně dat se překreslí sám.
 - **Konektory (MCP)** — přímý přístup k Disku, Notionu, Slacku nebo internímu systému, takže podklady se natahují samy místo ručního exportu.
-- **Plánované úlohy (rutiny)** — příprava reportu podle rozvrhu; draft je hotový, než si sednete, a vy dopisujete jen výklad a požadavek.
+- **Plánované úlohy** — příprava reportu podle rozvrhu; draft je hotový, než si sednete, a vy dopisujete jen výklad a požadavek.
 
 ## Co vám to přinese
 
