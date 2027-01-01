@@ -79,10 +79,13 @@ export function NewsletterForm({
   source = "web",
   locale = "cs",
   offer = "ebook",
+  place,
 }: {
   source?: string;
   locale?: "cs" | "en";
   offer?: NewsletterOffer;
+  /** Kde formulář stojí, jen pro měření. Kurz má source vždycky "kurz", takže by jinak nešlo poznat odkud. */
+  place?: string;
 }) {
   const t = T[locale] ?? T.cs;
   const o = t.offers[offer] ?? t.offers.ebook;
@@ -116,9 +119,9 @@ export function NewsletterForm({
         // Odeslaný formulář do Vercel Analytics i GA4 (GA jen se souhlasem) — podle
         // source je vidět, který formulář přihlášky přináší. Skutečné přihlášení
         // nastává až potvrzením e-mailu; to měří stránka /newsletter/potvrzeno.
-        track("newsletter-signup", { source, locale });
+        track("newsletter-signup", { source, locale, ...(place ? { place } : {}) });
         const w = window as typeof window & { gtag?: (...args: unknown[]) => void };
-        w.gtag?.("event", "sign_up", { method: "newsletter", source });
+        w.gtag?.("event", "sign_up", { method: "newsletter", source, ...(place ? { place } : {}) });
         try {
           // Přihlášeno — newsletter pop-up se už nikdy nemá ukazovat.
           window.localStorage.setItem("produktivni:subscribed", "1");
