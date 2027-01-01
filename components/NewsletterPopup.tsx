@@ -8,8 +8,8 @@ import { NewsletterForm } from "./NewsletterForm";
    mimo) ho umlčí na 30 dní; po úspěšném přihlášení (klíč
    produktivni:subscribed, nastavuje NewsletterForm) navždy.
    Desktop: karta vpravo dole (nepřekrývá obsah), mobil: bottom sheet.
-   Nekrade focus — čtenář čte dál. Vkládá se jen na detaily článků
-   a homepage, ne na /newsletter a /kurz. */
+   Nekrade focus — čtenář čte dál. Vkládá se jen na detaily článků,
+   ne na /newsletter a /kurz ani na homepage, kde je hlavní výzvou kurz. */
 
 const DISMISS_KEY = "produktivni:popup";
 const SUBSCRIBED_KEY = "produktivni:subscribed";
