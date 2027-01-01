@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { brevoListIds } from "@/lib/optin";
-import { rejectUnauthorizedCron } from "@/lib/api-guard";
+import { otisk, rejectUnauthorizedCron } from "@/lib/api-guard";
 
 /**
  * Denní rozesílka sedmidenního kurzu — náhrada za Brevo Automations,
@@ -85,7 +85,7 @@ export async function GET(req: Request) {
         });
         if (!send.ok) {
           errors++;
-          console.error("kurz-drip: odeslání selhalo", c.email, send.status, await send.text());
+          console.error("kurz-drip: odeslání selhalo", otisk(c.email), send.status, await send.text());
           continue;
         }
         sent++;
@@ -98,11 +98,11 @@ export async function GET(req: Request) {
           }).then((r) => r.ok, () => false);
         if (!(await mark()) && !(await mark())) {
           errors++;
-          console.error("kurz-drip: KURZ_DEN se neuložil, díl může odejít znovu", c.email, nextDay);
+          console.error("kurz-drip: KURZ_DEN se neuložil, díl může odejít znovu", otisk(c.email), nextDay);
         }
       } catch (e) {
         errors++;
-        console.error("kurz-drip: chyba u kontaktu", c.email, e);
+        console.error("kurz-drip: chyba u kontaktu", otisk(c.email), e);
       }
     }
     if (offset + 500 >= data.count) break;

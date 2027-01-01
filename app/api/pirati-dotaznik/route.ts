@@ -27,6 +27,7 @@ const ERR = {
   badChoice: "Některá z vybraných možností není platná. Obnovte stránku a zkuste to znovu.",
   noConsent: "Bez souhlasu se zpracováním odpovědi uložit nemůžeme.",
   notReady: "Dotazník právě spouštíme. Zkuste to prosím za chvíli, nebo napište na josef@josefpavlovic.cz.",
+  closed: "Dotazník už je uzavřený.",
   failed: "Uložení se nepovedlo. Zkuste to prosím znovu.",
 };
 
@@ -101,7 +102,11 @@ Josef Pavlovic`;
 // Když selže jen e-mail, odpověď zůstává uložená a formulář hlásí úspěch.
 // Anti-spam: honeypot pole `web`, časová pojistka (lib/api-guard.ts)
 // a povinné délky otevřených odpovědí.
+// Po školení stačí ve Vercelu nastavit PIRATI_DOTAZNIK_UZAVREN=1 a nové odpovědi se nepřijímají.
 export async function POST(req: Request) {
+  if (process.env.PIRATI_DOTAZNIK_UZAVREN === "1") {
+    return NextResponse.json({ error: ERR.closed }, { status: 410 });
+  }
   let data: Record<string, unknown>;
   try {
     data = await req.json();
@@ -179,7 +184,14 @@ export async function POST(req: Request) {
   const sql = neon(dbUrl);
 
   let id: number;
+  // E-mail jde na adresu, kterou nikdo neověřil: na jednu nejvýš jednou za den.
+  let uzPoslano = true;
   try {
+    const dnes = await sql`
+      SELECT 1 FROM pirati_dotaznik
+      WHERE lower(email) = lower(${email}) AND email_odeslan AND created_at > now() - interval '1 day'
+      LIMIT 1`;
+    uzPoslano = dnes.length > 0;
     const rows = await sql`
       INSERT INTO pirati_dotaznik (
         jmeno, prijmeni, email, vek, pro_koho, pouziti, zrout_casu, chyba_ai,
@@ -195,6 +207,8 @@ export async function POST(req: Request) {
     console.error("Neon insert pirati_dotaznik failed:", e);
     return NextResponse.json({ error: ERR.failed }, { status: 502 });
   }
+
+  if (uzPoslano) return NextResponse.json({ ok: true, emailSent: false });
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {

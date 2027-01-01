@@ -177,6 +177,10 @@ Po rozplánování spusť skript znovu a zkontroluj, že fronta odpovídá zám�
 
 ### 7. Pull request
 
+> Běh přes `.github/workflows/rutina.yml` PR sám neotvírá: nemá právo zápisu. Nechá
+> soubory v `content/` a popis PR v `$RUTINA_VYSTUP/pr.md`, PR otevře druhý job.
+> Projdou jen soubory `.mdx` v `content/tipy` a `content/ai`, včetně anglických verzí.
+
 - Větev: `rutina/obsah-YYYY-MM-DD` (datum běhu) ze **stávající výchozí větve**.
 - Nikdy netlač přímo do výchozí větve.
 - **Jeden PR na celou dávku**, ready for review, s popisem:

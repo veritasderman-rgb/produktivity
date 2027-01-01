@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
 /**
@@ -50,6 +50,11 @@ export function isBotSubmission(hp: unknown, elapsed: unknown): boolean {
 /** Text z formuláře: jen řetězec, oříznutý o mezery a na maximální délku. */
 export function clip(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+/** Otisk e-mailu do logu: pozná se opakovaná chyba u téhož kontaktu, adresa v logu není. */
+export function otisk(email: string): string {
+  return createHash("sha256").update(email.trim().toLowerCase()).digest("hex").slice(0, 12);
 }
 
 /** Horní limit délky e-mailové adresy (RFC 5321). */

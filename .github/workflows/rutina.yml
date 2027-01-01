@@ -23,19 +23,23 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
-  pull-requests: write
+# Model čte cizí weby a smí spouštět příkazy, proto běží jen s právem číst.
+# Zapisuje až druhý job: nic z výstupu nespouští a bere jen soubory z content/.
+permissions: {}
 
 jobs:
   rutina:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       # Pošle nejmenší možný dotaz a pozná prázdný nebo neplatný klíč.
       # Hodnotu klíče nikdy nevypisuje; repozitář i záznamy jsou veřejné.
@@ -70,12 +74,67 @@ jobs:
       - name: Redakcni rutina (Claude Agent SDK)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RUTINA_VYSTUP: ${{ runner.temp }}/vystup
           RUTINA_ZKOUSKA: ${{ inputs.zkouska }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p "$RUNNER_TEMP/rutina"
+          mkdir -p "$RUNNER_TEMP/rutina" "$RUTINA_VYSTUP"
           cp scripts/rutina.mjs "$RUNNER_TEMP/rutina/"
           npm install --prefix "$RUNNER_TEMP/rutina" --no-audit --no-fund @anthropic-ai/claude-agent-sdk@0.3.357
           node "$RUNNER_TEMP/rutina/rutina.mjs"
+
+      - name: Predat clanky dalsimu jobu
+        if: ${{ !inputs.zkouska }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/vystup/content"
+          git ls-files --modified --others --exclude-standard -- content | while IFS= read -r f; do
+            [ -f "$f" ] && [ ! -L "$f" ] && install -D -m 644 "$f" "$RUNNER_TEMP/vystup/$f"
+          done
+          ls -R "$RUNNER_TEMP/vystup"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.zkouska }}
+        with:
+          name: rutina-obsah
+          path: ${{ runner.temp }}/vystup
+          retention-days: 7
+
+  pull-request:
+    needs: rutina
+    if: ${{ !inputs.zkouska }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rutina-obsah
+          path: ${{ runner.temp }}/vystup
+
+      - name: Otevrit pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VYCHOZI: ${{ github.event.repository.default_branch }}
+        run: |
+          V="$RUNNER_TEMP/vystup"
+          if [ -n "$(find "$V" -type l)" ]; then echo "::error::Výstup obsahuje symbolické odkazy."; exit 1; fi
+          CIZI=$(cd "$V" && find . -type f ! -path ./pr.md | grep -vE '^\./content/(en/)?(tipy|ai)/[a-z0-9-]+\.mdx$' || true)
+          if [ -n "$CIZI" ]; then echo "::error::Nečekané soubory ve výstupu: $CIZI"; exit 1; fi
+          if [ -d "$V/content" ]; then cp -R "$V/content/." content/; fi
+          if [ -z "$(git status --porcelain -- content)" ]; then
+            echo "Rutina nic nenapsala, PR se neotvírá."
+            exit 0
+          fi
+          VETEV="rutina/obsah-$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$VETEV"
+          git add -- content
+          git commit -m "Redakční rutina: obsah na další týden ($(date -u +%F))"
+          git push origin "$VETEV"
+          [ -s "$V/pr.md" ] || echo "Popis rutina nedodala." > "$V/pr.md"
+          gh pr create --base "$VYCHOZI" --head "$VETEV" --title "Redakční rutina: obsah na další týden ($(date -u +%F))" --body-file "$V/pr.md"
