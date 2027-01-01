@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isBotSubmission, isRateLimited } from "@/lib/api-guard";
+import { isBotSubmission, isRateLimited, otisk } from "@/lib/api-guard";
 import { neon } from "@neondatabase/serverless";
 import {
   GRAFIKA,
@@ -222,7 +222,8 @@ export async function POST(req: Request) {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": `pirati-dotaznik-${id}`,
+        // Klíč podle adresy a dne: ze souběžných odeslání pošle Resend jen jedno.
+        "Idempotency-Key": `pirati-dotaznik-${otisk(email)}-${new Date().toISOString().slice(0, 10)}`,
       },
       body: JSON.stringify({
         from: process.env.PIRATI_DOTAZNIK_FROM ?? "Josef Pavlovic <skoleni@produktivni.cz>",
