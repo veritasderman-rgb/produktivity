@@ -39,6 +39,7 @@ CI (`.github/workflows/ci.yml`) na každém PR spouští typy, lint, testy a bui
 | `NEWSLETTER_AUTOSEND` | `0` = newsletter jen jako koncept, bez naplánování |
 | `DATABASE_URL` | Neon: dotazník ke školení a rubrika Flash |
 | `RESEND_API_KEY`, `PIRATI_DOTAZNIK_FROM` | dotazník ke školení |
+| `PIRATI_DOTAZNIK_UZAVREN` | `1` = dotazník ke školení už nepřijímá odpovědi |
 | `ANTHROPIC_API_KEY` | rubrika Flash (výběr, psaní a kontrola zpráv) |
 | `FLASH_ENABLED` | `0` = denní běh Flash se vypne, vydané zprávy zůstanou |
 | `FLASH_MODEL` | jiný model pro Flash (výchozí je v `lib/flash-ai.ts`) |
@@ -59,4 +60,4 @@ Všechny vyžadují hlavičku `Authorization: Bearer $CRON_SECRET` (Vercel ji po
 ## Bezpečnost
 
 - formuláře (`/api/subscribe`, `/api/lead`, `/api/practice`, `/api/pirati-dotaznik`) mají honeypot a časovou pojistku (`lib/api-guard.ts`); rate limit je potřeba nastavit ve Vercel Firewall
-- základní bezpečnostní hlavičky v `next.config.ts`; CSP zatím chybí (inline skripty Consent Mode a JSON-LD by potřebovaly nonce)
+- základní bezpečnostní hlavičky v `next.config.ts`; CSP omezuje `base-uri`, `object-src`, `frame-ancestors` a `form-action`; `script-src` chybí (inline skripty Consent Mode a JSON-LD by potřebovaly nonce)

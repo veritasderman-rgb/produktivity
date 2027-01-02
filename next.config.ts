@@ -4,10 +4,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Základní bezpečnostní hlavičky pro celý web. CSP zatím ne — inline
-        // skripty (Consent Mode, JSON-LD) by potřebovaly nonce; viz README.
+        // Základní bezpečnostní hlavičky pro celý web. CSP hlídá jen to, co jde
+        // bez nonce; inline skripty (Consent Mode, JSON-LD) script-src zatím nedovolí.
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

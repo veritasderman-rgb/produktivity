@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { leadAttributes } from "@/lib/lead";
 import { clip, isBotSubmission, isRateLimited, MAX_EMAIL_LENGTH } from "@/lib/api-guard";
 
 // Poptávka školení — kontakt jde do Brevo s tagem "skoleni-lead".
 // Vyžaduje env BREVO_API_KEY (a volitelně BREVO_SKOLENI_LIST_ID).
 // Anti-spam: honeypot `web` + časová pojistka (lib/api-guard.ts); texty mají
-// horní limit délky. Existujícímu kontaktu se nepřepisuje SOURCE — jinak by
+// horní limit délky. Existujícímu kontaktu se údaje nepřepisují (lib/lead.ts),
+// ani SOURCE — jinak by
 // účastník kurzu (SOURCE=kurz) vypadl z /api/kurz-drip.
 export async function POST(req: Request) {
   let data: Record<string, unknown>;
@@ -48,6 +50,14 @@ export async function POST(req: Request) {
   const existing = await fetch(`https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}`, {
     headers,
   });
+  // Bez jistoty, co v Brevu je, nezapisujeme: přepsali bychom údaje cizího kontaktu.
+  if (!existing.ok && existing.status !== 404) {
+    console.error("Brevo lead: čtení kontaktu selhalo", existing.status);
+    return NextResponse.json({ error: "Odeslání se nepovedlo. Zkuste to prosím znovu." }, { status: 502 });
+  }
+  const puvodni = existing.ok
+    ? ((await existing.json()) as { attributes?: Record<string, unknown> }).attributes ?? {}
+    : null;
   const res = await fetch("https://api.brevo.com/v3/contacts", {
     method: "POST",
     headers,
@@ -55,15 +65,16 @@ export async function POST(req: Request) {
       email,
       updateEnabled: true,
       ...(listId ? { listIds: [listId] } : {}),
-      attributes: {
-        JMENO: clip(data.name, 100),
-        FIRMA: clip(data.company, 150),
-        TYM: clip(data.teamSize, 40),
-        POZNAMKA: clip(data.note, 1000),
-        ...(existing.ok
-          ? {}
-          : { SOURCE: data.segment === "obce" ? "skoleni-obce" : "skoleni-lead" }),
-      },
+      attributes: leadAttributes(
+        {
+          JMENO: clip(data.name, 100),
+          FIRMA: clip(data.company, 150),
+          TYM: clip(data.teamSize, 40),
+          POZNAMKA: clip(data.note, 1000),
+        },
+        puvodni,
+        data.segment === "obce" ? "skoleni-obce" : "skoleni-lead",
+      ),
     }),
   });
 
